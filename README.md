@@ -1,6 +1,8 @@
-# 🏛️ ClearNote_Dev — Plantilla para desarrollo de aplicaciones (Spec-Driven)
+<div align="center">
 
-<p align="center">
+<img src="./assets/diagramas/banner.svg" alt="ClearNote_Dev — Plantilla para desarrollo de aplicaciones (Spec-Driven)" width="100%">
+
+<p>
   <img src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white" alt="Python 3.14">
   <img src="https://img.shields.io/badge/uv-package%20manager-DE5FE9" alt="uv">
   <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 18">
@@ -10,7 +12,13 @@
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT">
 </p>
 
-<p align="center"><em>Del spec al código — aplicaciones full-stack en Python, reproducibles y gobernadas.</em></p>
+<p><em>Del spec al código — aplicaciones full-stack en Python, reproducibles y gobernadas.</em></p>
+
+<a href="#-puesta-en-marcha-quickstart"><b>Puesta en marcha</b></a> &nbsp;·&nbsp; <a href="#-estructura-del-proyecto"><b>Estructura</b></a> &nbsp;·&nbsp; <a href="#-roster-de-agentes-de-ia-spec_agents"><b>Agentes</b></a> &nbsp;·&nbsp; <a href="./README_AGENTS.md"><b>Contrato de trabajo</b></a>
+
+</div>
+
+<br>
 
 Plantilla **insignia** para construir **aplicaciones full-stack en Python** de forma reproducible y portable
 (**VS Code + Dev Containers + Docker + `uv`**), siguiendo **Spec-Driven Development (SDD)**: el diseño y la
@@ -19,6 +27,17 @@ documentación guían el código, no al revés.
 > **¿Cómo se colabora con un agente de IA en este repo?** El agente entra por **`AGENTS.md`** (que auto-lee) y
 > desde ahí llega al contrato **`README_AGENTS.md`** (agnóstico de herramienta). Este archivo es *qué es el
 > proyecto y cómo está organizado*.
+
+---
+
+## 🔄 Flujo de trabajo
+
+El mismo recorrido para cualquier aplicación. Cada paso tiene su carpeta y su comprobación; nada se da por terminado sin pasar por la verificación.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagramas/flujo-trabajo-oscuro.svg">
+  <img alt="Diagrama del flujo de trabajo de la plantilla" src="./assets/diagramas/flujo-trabajo-claro.svg" width="100%">
+</picture>
 
 ---
 
@@ -209,7 +228,9 @@ ClearNote_Dev/
 ├── data/                        # 📦 datos (contenido no versionado): seeds · storage/{raw,processed,exports,mlmodels} · tests
 ├── notebooks/                   # 🔬 exploración interactiva (se promueve a src/ o tests/)
 ├── scripts/                     # 🔧 operación: bootstrap-env.sh · smoke-test.sh · nginx/
-├── infra/                       # 🏗️ infraestructura: db/ (imagen Postgres 18 + pgaudit/pg_cron)
+├── infra/                       # 🏗️ infraestructura: db/ (imagen Postgres 18 + pgaudit/pg_cron) · deploy/ (despliegue a servidor)
+├── packaging/                   # 📦 distribuir el producto: paquete, ejecutable, instalador, notas de versión
+├── assets/                      # 🎨 lo visual del proyecto: marca · imagenes · iconos · fuentes · diagramas
 ├── secrets/                     # 🔐 secretos de desarrollo (contenido en .gitignore)
 │
 ├── spec_agents/                 # 🤖 roster de agentes (spec agnóstico) → se materializa a .claude/ o .opencode
@@ -274,14 +295,9 @@ universales (anti-sobrediseño, no-asumir, cero-secretos). Detalle: [`spec_agent
 
 ---
 
-## ⚖️ Licencia
+<div align="center">
 
-Distribuido bajo licencia [MIT](https://opensource.org/license/MIT).
+<sub>Distribuido bajo licencia <a href="https://opensource.org/license/MIT">MIT</a> · Puedes copiar, modificar y reutilizar libremente esta plantilla.</sub><br>
+<sub>Hecho por <b>MSc. Nicolás Enrique Valencia Santiago</b> · Enriquecido con <a href="https://github.com/ftuga/helix_asisten">Helix</a>, el agente de IA de <a href="https://github.com/ftuga">ftuga</a>.</sub>
 
-## ✍️ Autor
-
-**MSc. Nicolás Enrique Valencia Santiago**
-
-## 🙏 Agradecimientos
-
-Plantilla enriquecida con la asistencia de [Helix — agente de IA](https://github.com/ftuga/helix_asisten) de [ftuga](https://github.com/ftuga).
+</div>

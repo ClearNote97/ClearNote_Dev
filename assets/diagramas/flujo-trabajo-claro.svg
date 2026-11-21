@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-label="Flujo de trabajo: Arranca → Constitución → Especifica → Construye → Verifica → Entrega">
+<g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+<rect x="1" y="1" width="1198" height="398" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+<rect x="40" y="40" width="5" height="40" rx="2.5" fill="#2563EB"/>
+<text x="60" y="58" font-size="24" font-weight="700" fill="#0F172A">Flujo de trabajo</text>
+<text x="60" y="80" font-size="15" fill="#475569">De la constitución del proyecto a una versión entregada</text>
+<rect x="40.0" y="112" width="165.0" height="196" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+<rect x="40.0" y="112" width="165.0" height="5" rx="2.5" fill="#2563EB"/>
+<circle cx="70.0" cy="152" r="17" fill="#2563EB"/><text x="70.0" y="158" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">1</text>
+<text x="58.0" y="200" font-size="19" font-weight="700" fill="#0F172A">Arranca</text>
+<text x="58.0" y="226" font-size="14" fill="#475569">Clona, renombra y abre</text>
+<text x="58.0" y="246" font-size="14" fill="#475569">en el contenedor</text>
+<rect x="58.0" y="262" width="63.8" height="28" rx="7" fill="#EEF2F7"/><text x="89.9" y="281" text-anchor="middle" font-size="12.5" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" fill="#0F172A">init.sh</text>
+<line x1="208.0" y1="210.0" x2="224.0" y2="210.0" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/><path d="M219.0 205.0 L225.0 210.0 L219.0 215.0" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="231.0" y="112" width="165.0" height="196" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+<rect x="231.0" y="112" width="165.0" height="5" rx="2.5" fill="#2563EB"/>
+<circle cx="261.0" cy="152" r="17" fill="#2563EB"/><text x="261.0" y="158" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">2</text>
+<text x="249.0" y="200" font-size="19" font-weight="700" fill="#0F172A">Constitución</text>
+<text x="249.0" y="226" font-size="14" fill="#475569">Propósito, principios</text>
+<text x="249.0" y="246" font-size="14" fill="#475569">y stack del proyecto</text>
+<rect x="249.0" y="262" width="129.0" height="28" rx="7" fill="#EEF2F7"/><text x="313.5" y="281" text-anchor="middle" font-size="12.5" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" fill="#0F172A">spec/constitution/</text>
+<line x1="399.0" y1="210.0" x2="415.0" y2="210.0" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/><path d="M410.0 205.0 L416.0 210.0 L410.0 215.0" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="422.0" y="112" width="165.0" height="196" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+<rect x="422.0" y="112" width="165.0" height="5" rx="2.5" fill="#2563EB"/>
+<circle cx="452.0" cy="152" r="17" fill="#2563EB"/><text x="452.0" y="158" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">3</text>
+<text x="440.0" y="200" font-size="19" font-weight="700" fill="#0F172A">Especifica</text>
+<text x="440.0" y="226" font-size="14" fill="#475569">Cada feature: spec,</text>
+<text x="440.0" y="246" font-size="14" fill="#475569">plan y tareas</text>
+<rect x="440.0" y="262" width="115.6" height="28" rx="7" fill="#EEF2F7"/><text x="497.8" y="281" text-anchor="middle" font-size="12.5" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" fill="#0F172A">spec/features/</text>
+<line x1="590.0" y1="210.0" x2="606.0" y2="210.0" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/><path d="M601.0 205.0 L607.0 210.0 L601.0 215.0" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="613.0" y="112" width="165.0" height="196" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+<rect x="613.0" y="112" width="165.0" height="5" rx="2.5" fill="#2563EB"/>
+<circle cx="643.0" cy="152" r="17" fill="#2563EB"/><text x="643.0" y="158" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">4</text>
+<text x="631.0" y="200" font-size="19" font-weight="700" fill="#0F172A">Construye</text>
+<text x="631.0" y="226" font-size="14" fill="#475569">Código por capas,</text>
+<text x="631.0" y="246" font-size="14" fill="#475569">con su prueba al lado</text>
+<rect x="631.0" y="262" width="108.2" height="28" rx="7" fill="#EEF2F7"/><text x="685.1" y="281" text-anchor="middle" font-size="12.5" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" fill="#0F172A">src/ · tests/</text>
+<line x1="781.0" y1="210.0" x2="797.0" y2="210.0" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/><path d="M792.0 205.0 L798.0 210.0 L792.0 215.0" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="804.0" y="112" width="165.0" height="196" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+<rect x="804.0" y="112" width="165.0" height="5" rx="2.5" fill="#2563EB"/>
+<circle cx="834.0" cy="152" r="17" fill="#2563EB"/><text x="834.0" y="158" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">5</text>
+<text x="822.0" y="200" font-size="19" font-weight="700" fill="#0F172A">Verifica</text>
+<text x="822.0" y="226" font-size="14" fill="#475569">Pruebas, smoke test</text>
+<text x="822.0" y="246" font-size="14" fill="#475569">y revisión de código</text>
+<rect x="822.0" y="262" width="108.2" height="28" rx="7" fill="#EEF2F7"/><text x="876.1" y="281" text-anchor="middle" font-size="12.5" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" fill="#0F172A">smoke-test.sh</text>
+<line x1="972.0" y1="210.0" x2="988.0" y2="210.0" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/><path d="M983.0 205.0 L989.0 210.0 L983.0 215.0" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="995.0" y="112" width="165.0" height="196" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+<rect x="995.0" y="112" width="165.0" height="5" rx="2.5" fill="#2563EB"/>
+<circle cx="1025.0" cy="152" r="17" fill="#2563EB"/><text x="1025.0" y="158" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">6</text>
+<text x="1013.0" y="200" font-size="19" font-weight="700" fill="#0F172A">Entrega</text>
+<text x="1013.0" y="226" font-size="14" fill="#475569">Empaqueta o despliega</text>
+<text x="1013.0" y="246" font-size="14" fill="#475569">una versión fijada</text>
+<rect x="1013.0" y="262" width="129.0" height="28" rx="7" fill="#EEF2F7"/><text x="1077.5" y="281" text-anchor="middle" font-size="12.5" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" fill="#0F172A">packaging/ · infra/</text>
+<path d="M886.5 312 C886.5 358 695.5 358 695.5 318" fill="none" stroke="#2563EB" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/><path d="M690.5 324 L695.5 317 L700.5 324" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="791.0" y="372" text-anchor="middle" font-size="13.5" font-style="italic" fill="#475569">si algo falla: prueba que lo reproduce y se corrige</text>
+</g></svg>

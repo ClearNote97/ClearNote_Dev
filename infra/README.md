@@ -6,6 +6,7 @@ de los servicios del `docker-compose`.
 | Carpeta | Rol |
 |---|---|
 | `db/` | Imagen propia de PostgreSQL 18 con las extensiones de gobernanza (pgaudit, pg_cron). |
+| `deploy/` | Despliegue a un servidor: compose de producción, proxy, scripts de despliegue y vuelta atrás. |
 
-> El `docker-compose.yml` (raíz) referencia estas piezas. La orquestación de despliegue real
-> (k8s/CI) va aparte; aquí vive solo lo necesario para levantar el entorno de la plantilla.
+> El `docker-compose.yml` (raíz) referencia estas piezas para **desarrollo**. Lo que cambia al llevar la
+> app a un servidor vive en `deploy/`. La distribución como paquete o ejecutable va en `packaging/` (raíz).
