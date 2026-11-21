@@ -32,7 +32,7 @@ documentación guían el código, no al revés.
 
 ## 🔄 Flujo de trabajo
 
-El mismo recorrido para cualquier aplicación. Cada paso tiene su carpeta y su comprobación; nada se da por terminado sin pasar por la verificación.
+El mismo recorrido para cualquier aplicación. Cada paso tiene su carpeta y su comprobación; nada se da por terminado sin pasar por la verificación. El carril de abajo muestra **qué queda documentado** en cada paso: `spec/` dice lo que debe ser verdad y `docs/` explica lo construido y por qué (§7 de [`README_AGENTS.md`](./README_AGENTS.md)).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/diagramas/flujo-trabajo-oscuro.svg">

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-label="Flujo de trabajo: Arranca → Constitución → Especifica → Construye → Verifica → Entrega">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="530" viewBox="0 0 1200 530" role="img" aria-label="Flujo de trabajo: Arranca → Constitución → Especifica → Construye → Verifica → Entrega">
 <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
-<rect x="1" y="1" width="1198" height="398" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+<rect x="1" y="1" width="1198" height="528" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
 <rect x="40" y="40" width="5" height="40" rx="2.5" fill="#2563EB"/>
 <text x="60" y="58" font-size="24" font-weight="700" fill="#0F172A">Flujo de trabajo</text>
 <text x="60" y="80" font-size="15" fill="#475569">De la constitución del proyecto a una versión entregada</text>
@@ -53,5 +53,24 @@
 <text x="1013.0" y="246" font-size="14" fill="#475569">una versión fijada</text>
 <rect x="1013.0" y="262" width="129.0" height="28" rx="7" fill="#EEF2F7"/><text x="1077.5" y="281" text-anchor="middle" font-size="12.5" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" fill="#0F172A">packaging/ · infra/</text>
 <path d="M886.5 312 C886.5 358 695.5 358 695.5 318" fill="none" stroke="#2563EB" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/><path d="M690.5 324 L695.5 317 L700.5 324" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="791.0" y="372" text-anchor="middle" font-size="13.5" font-style="italic" fill="#475569">si algo falla: prueba que lo reproduce y se corrige</text>
+<text x="791.0" y="372" text-anchor="middle" font-size="13.5" font-style="italic" fill="#475569">si algo falla: prueba que lo reproduce, se corrige y, si hubo decisión, queda en un ADR</text>
+<text x="40" y="412" font-size="12.5" font-weight="700" letter-spacing="1.6" fill="#2563EB">QUÉ QUEDA DOCUMENTADO</text><line x1="236" y1="408" x2="1160" y2="408" stroke="#CBD5E1" stroke-dasharray="2 5" stroke-linecap="round"/>
+<rect x="231.0" y="428" width="165.0" height="86" rx="12" fill="#E9EFFD" stroke="#2563EB" stroke-opacity="0.55" stroke-dasharray="5 4"/>
+<text x="245.0" y="453" font-size="12.0" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-weight="600" fill="#0F172A">README.md</text>
+<text x="245.0" y="501" font-size="12.5" fill="#475569">se reescribe: el real</text>
+<rect x="422.0" y="428" width="165.0" height="86" rx="12" fill="#E9EFFD" stroke="#2563EB" stroke-opacity="0.55" stroke-dasharray="5 4"/>
+<text x="436.0" y="453" font-size="12.0" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-weight="600" fill="#0F172A">docs/decisions/</text>
+<text x="436.0" y="470" font-size="12.0" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-weight="600" fill="#0F172A">docs/business/</text>
+<text x="436.0" y="501" font-size="12.5" fill="#475569">ADR y glosario</text>
+<rect x="613.0" y="428" width="165.0" height="86" rx="12" fill="#E9EFFD" stroke="#2563EB" stroke-opacity="0.55" stroke-dasharray="5 4"/>
+<text x="627.0" y="453" font-size="12.0" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-weight="600" fill="#0F172A">docs/architecture/</text>
+<text x="627.0" y="470" font-size="10.9" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-weight="600" fill="#0F172A">docs/data-dictionary/</text>
+<text x="627.0" y="501" font-size="12.5" fill="#475569">el sistema y sus tablas</text>
+<rect x="804.0" y="428" width="165.0" height="86" rx="12" fill="#E9EFFD" stroke="#2563EB" stroke-opacity="0.55" stroke-dasharray="5 4"/>
+<text x="818.0" y="453" font-size="12.0" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-weight="600" fill="#0F172A">docs/audit/</text>
+<text x="818.0" y="501" font-size="12.5" fill="#475569">seguridad y dependencias</text>
+<rect x="995.0" y="428" width="165.0" height="86" rx="12" fill="#E9EFFD" stroke="#2563EB" stroke-opacity="0.55" stroke-dasharray="5 4"/>
+<text x="1009.0" y="453" font-size="12.0" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-weight="600" fill="#0F172A">packaging/</text>
+<text x="1009.0" y="470" font-size="12.0" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-weight="600" fill="#0F172A">RELEASE_NOTES.md</text>
+<text x="1009.0" y="501" font-size="12.5" fill="#475569">qué cambia en la versión</text>
 </g></svg>
