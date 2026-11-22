@@ -58,3 +58,24 @@ def set_local_role(session: Session, role: str) -> None:
     """
     safe = '"' + role.replace('"', '""') + '"'  # identificador Postgres citado
     session.execute(text(f"SET LOCAL ROLE {safe}"))
+
+
+def set_local_tenant(session: Session, tenant_id: str) -> None:
+    """Fija el tenant del RLS SOLO para la transacción actual. Único punto autorizado.
+
+    Las políticas leen `app.current_tenant` (vía `admin.current_tenant()`). Mismo riesgo que
+    `SET ROLE`: un `SET` de sesión (o `set_config(..., false)`) queda pegado en la conexión del
+    pool y la siguiente petición hereda el tenant anterior. `set_config(..., true)` dura lo que
+    dura la transacción. Ningún otro lugar del código debe fijar `app.current_tenant`.
+
+    Si nadie lo fija, `current_tenant()` es NULL y la política deja cero filas: falla cerrado.
+
+    Ejemplo:
+        with Session(engine) as s:
+            set_local_tenant(s, usuario.tenant_id)
+            s.exec(...)      # el RLS filtra por ese tenant
+            s.commit()       # aquí el contexto desaparece
+    """
+    session.execute(
+        text("SELECT set_config('app.current_tenant', :t, true)"), {"t": str(tenant_id)}
+    )

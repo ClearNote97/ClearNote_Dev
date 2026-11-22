@@ -173,6 +173,11 @@ cortando por la **frontera de confianza** (no por read/write):
 - Grupo A de extensiones = superpoderes internos (vía ORM/migraciones), neutrales a la arquitectura.
 - `pg_partman` + pgBackRest = capa **admin/ops** (DB/infra), nunca la app.
 
+**Regla de exposición:** toda vista que lean terceros (schema `api`, vistas sobre `gold`, lo que sirvan PostgREST o
+`pg_graphql`) se crea `WITH (security_invoker = true)`. Una vista normal consulta con los permisos de **su dueño**, y
+el RLS no aplica al lector. Costo: el lector necesita `SELECT` sobre la tabla de abajo (en `gold` ya lo tiene), por
+eso no se exponen así `bronze`/`silver`. El `smoke-test` vigila la regla y `tests/database/` la prueba con datos.
+
 ## Paso 6 — Audit (en curso)
 
 **Tres patas:** trigger `fn_audit`→`admin.audit_log` (cambios de datos) · `pgaudit` (sentencias→log del servidor) ·

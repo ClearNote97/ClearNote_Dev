@@ -102,7 +102,7 @@ assert f(Obj(None), "t", "table", False, None) is True, "debe incluir tablas sin
 assert f(Obj("bronze"), "t", "table", True, None) is False, "debe EXCLUIR bronze (si no, propone DROP)"
 assert f(Obj("gold"), "c", "column", True, None) is False, "debe EXCLUIR columnas de gold"
 
-ns = load("src/database/session.py", {"set_local_role"})
+ns = load("src/database/session.py", {"set_local_role", "set_local_tenant"})
 ns["text"] = lambda q: q
 calls = []
 class Sess:
@@ -112,14 +112,53 @@ ns["set_local_role"](Sess(), "data_owner")
 assert calls[-1] == 'SET LOCAL ROLE "data_owner"', calls[-1]
 ns["set_local_role"](Sess(), 'x"y')
 assert calls[-1] == 'SET LOCAL ROLE "x""y"', "el nombre del rol debe ir citado"
+class SessP:
+    def execute(self, q, params=None):
+        calls.append((q, params))
+ns["set_local_tenant"](SessP(), "t-1")
+q, params = calls[-1]
+assert "set_config('app.current_tenant'" in q and q.rstrip(")").rstrip().endswith("true"), \
+    "set_local_tenant debe usar set_config(..., true) (solo la transacción)"
+assert params == {"t": "t-1"}, "el tenant va como parámetro, no interpolado"
 PY
   )"; then
-    ok "include_object protege el medallion · set_local_role usa SET LOCAL y cita el rol"
+    ok "include_object protege el medallion · set_local_role y set_local_tenant duran solo la transacción"
   else
     ko "guard de DB roto:"; echo "$out" | tail -1 | sed 's/^/       /'
   fi
 else
   wa "sin capa de DB o sin Python → se omiten los guards"
+fi
+
+# Gobernanza en el SQL (solo líneas activas, no los ejemplos comentados):
+#   * membresía de data_owner SIN herencia (si no, el miembro es "dueño" y se salta el RLS);
+#   * toda tabla con ENABLE ROW LEVEL SECURITY también lleva FORCE;
+#   * toda vista en api/gold lleva security_invoker (si no, consulta como su dueño).
+if [ -n "$PY" ] && [ -d src/database/admin ]; then
+  if out="$("$PY" -I - <<'PY' 2>&1
+import glob, re
+files = sorted(glob.glob("src/database/admin/*.sql") + glob.glob("src/database/migrations/versions/*.py"))
+probs = []
+for f in files:
+    lines = open(f, encoding="utf-8").read().splitlines()
+    code = "\n".join(l.split("--")[0] for l in lines if not l.lstrip().startswith(("--", "#")))
+    for m in re.finditer(r"GRANT\s+data_owner\s+TO\s+[^;]+;", code, re.I):
+        if not re.search(r"INHERIT\s+FALSE", m.group(0), re.I):
+            probs.append(f"{f}: membresía de data_owner con herencia → {' '.join(m.group(0).split())}")
+    tabla = r"ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?([\w.\"]+)\s+"
+    enabled = {t.lower() for t in re.findall(tabla + r"ENABLE\s+ROW\s+LEVEL\s+SECURITY", code, re.I)}
+    forced = {t.lower() for t in re.findall(tabla + r"FORCE\s+ROW\s+LEVEL\s+SECURITY", code, re.I)}
+    probs += [f"{f}: {t} activa RLS sin FORCE" for t in sorted(enabled - forced)]
+    for m in re.finditer(r"CREATE\s+(?:OR\s+REPLACE\s+)?VIEW\s+\"?(?:api|gold)\"?\.[^;]*?\bAS\b", code, re.I | re.S):
+        if not re.search(r"security_invoker\s*=\s*(true|on)", m.group(0), re.I):
+            probs.append(f"{f}: vista sin security_invoker → {' '.join(m.group(0).split())[:70]}")
+print("\n".join(probs))
+PY
+  )" && [ -z "$out" ]; then
+    ok "SQL de gobernanza: membresías sin herencia · RLS con FORCE · vistas security_invoker"
+  else
+    ko "regla de gobernanza rota:"; echo "$out" | sed 's/^/       /'
+  fi
 fi
 
 # --- 4. bootstrap-env en una carpeta temporal -------------------------------

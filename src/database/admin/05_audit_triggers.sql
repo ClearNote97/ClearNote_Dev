@@ -83,6 +83,52 @@ CREATE TABLE IF NOT EXISTS admin.governance_registry (
   superseded_at   timestamptz
 );
 
+-- --- Append-only: la auditoría no se reescribe ------------------------------
+-- audit_log: nada de UPDATE/DELETE/TRUNCATE (ni siquiera el superusuario, salvo que desactive
+--   el trigger a propósito: ver el límite en las notas del final).
+-- governance_registry: es bitemporal -> se permite UNA sola cosa: CERRAR una versión vigente
+--   (superseded_at de NULL a un valor, y valid_to si aún no tenía). Reescribir o borrar, no.
+-- Borrar auditoría vieja = retención por partición (06 §A: DETACH + DROP), que sigue funcionando.
+CREATE OR REPLACE FUNCTION admin.forbid_mutation()
+RETURNS trigger LANGUAGE plpgsql AS $fn$
+BEGIN
+  RAISE EXCEPTION '%.% es append-only: % bloqueado', TG_TABLE_SCHEMA, TG_TABLE_NAME, TG_OP;
+END $fn$;
+
+CREATE OR REPLACE FUNCTION admin.allow_close_only()
+RETURNS trigger LANGUAGE plpgsql AS $fn$
+BEGIN
+  IF TG_OP = 'UPDATE'
+     AND OLD.superseded_at IS NULL AND NEW.superseded_at IS NOT NULL
+     AND (OLD.valid_to IS NULL OR NEW.valid_to IS NOT DISTINCT FROM OLD.valid_to)
+     AND (to_jsonb(NEW) - 'superseded_at' - 'valid_to') = (to_jsonb(OLD) - 'superseded_at' - 'valid_to')
+  THEN
+    RETURN NEW;                      -- cerrar la versión vigente: permitido una vez
+  END IF;
+  RAISE EXCEPTION '%.% solo admite cerrar una versión vigente: % bloqueado',
+    TG_TABLE_SCHEMA, TG_TABLE_NAME, TG_OP;
+END $fn$;
+
+-- Las partición(es) de audit_log necesitan su propio trigger de TRUNCATE: el de sentencia del
+-- padre NO cubre un `TRUNCATE admin.audit_log_<mes>` directo (los de fila sí se propagan).
+CREATE OR REPLACE FUNCTION admin.protect_partition(p_part regclass)
+RETURNS void LANGUAGE plpgsql AS $fn$
+BEGIN
+  EXECUTE format('CREATE OR REPLACE TRIGGER trg_no_truncate BEFORE TRUNCATE ON %s
+                  FOR EACH STATEMENT EXECUTE FUNCTION admin.forbid_mutation()', p_part);
+END $fn$;
+
+CREATE OR REPLACE TRIGGER trg_append_only BEFORE UPDATE OR DELETE ON admin.audit_log
+  FOR EACH ROW EXECUTE FUNCTION admin.forbid_mutation();
+CREATE OR REPLACE TRIGGER trg_no_truncate BEFORE TRUNCATE ON admin.audit_log
+  FOR EACH STATEMENT EXECUTE FUNCTION admin.forbid_mutation();
+SELECT admin.protect_partition('admin.audit_log_default');   -- y cada mensual que cree pg_partman (06 §A)
+
+CREATE OR REPLACE TRIGGER trg_close_only BEFORE UPDATE OR DELETE ON admin.governance_registry
+  FOR EACH ROW EXECUTE FUNCTION admin.allow_close_only();
+CREATE OR REPLACE TRIGGER trg_no_truncate BEFORE TRUNCATE ON admin.governance_registry
+  FOR EACH STATEMENT EXECUTE FUNCTION admin.forbid_mutation();
+
 -- --- Redacción de PII: transforma un JSONB según admin.pii_columns -----------
 CREATE OR REPLACE FUNCTION admin.redact(data jsonb, p_schema text, p_table text)
 RETURNS jsonb LANGUAGE plpgsql STABLE AS $fn$
@@ -165,6 +211,12 @@ GRANT USAGE ON SCHEMA admin TO data_engineer, data_analyst;
 GRANT SELECT, INSERT, UPDATE ON admin.job_run, admin.job_step TO data_engineer, data_analyst;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA admin TO data_engineer, data_analyst;
 
+-- Funciones de admin: nadie las ejecuta "por defecto" (PUBLIC). Se otorga solo lo necesario:
+-- los dueños de tablas enchufan la auditoría a las suyas (enable_audit crea un trigger sobre
+-- fn_audit, y crear el trigger exige EXECUTE sobre la función).
+REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA admin FROM PUBLIC;
+GRANT  EXECUTE ON FUNCTION admin.enable_audit(regclass), admin.fn_audit() TO app_owner, data_owner;
+
 RESET ROLE;  -- volvemos a superusuario para el event trigger (requiere superusuario)
 
 -- --- Event trigger: auto-escribe governance_registry ------------------------
@@ -187,4 +239,9 @@ CREATE EVENT TRIGGER trg_governance ON ddl_command_end
 --     un manejo específico. El command_tag sí queda registrado.
 --   * Bitemporalidad: las columnas están; la lógica de "cerrar la versión previa" (superseded_at/valid_to)
 --     se implementa en la migración/proceso que administra cada tabla de estado.
+--   * Append-only tiene un límite: protege contra errores y contra los roles de la aplicación, NO
+--     contra el administrador (un superusuario puede `ALTER TABLE ... DISABLE TRIGGER` y borrar).
+--     En proyectos regulados, enviar además la auditoría (pgaudit + audit_log) a un almacenamiento
+--     externo de solo-escritura, fuera del control del DBA (06 §D, capa OPS).
+--   * job_run/job_step NO son append-only a propósito: el pipeline actualiza su estado y su fin.
 -- =============================================================================

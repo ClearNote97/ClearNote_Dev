@@ -75,9 +75,14 @@ DO $$ BEGIN
 END $$;
 
 -- --- Membresías: los operadores de datos crean objetos bajo el paraguas de data_owner ---
--- (idempotente: re-otorgar una membresía existente no falla)
-GRANT data_owner TO data_engineer;
-GRANT data_owner TO data_analyst;
+-- INHERIT FALSE: ser miembro NO da los privilegios del dueño de forma implícita. Con herencia
+--   (el valor por defecto), Postgres trata al miembro como DUEÑO de las tablas de data_owner, y el
+--   dueño se salta el RLS: data_engineer veía todas las filas aunque la política dejara una.
+-- SET TRUE: conserva `SET ROLE data_owner` para crear objetos y escribir el medallion a propósito
+--   (desde la app: session.set_local_role). Lo que lee cada uno se otorga explícito en 03_grants.
+-- Idempotente: re-otorgar con otras opciones actualiza la membresía existente (PG16+).
+GRANT data_owner TO data_engineer WITH INHERIT FALSE, SET TRUE;
+GRANT data_owner TO data_analyst  WITH INHERIT FALSE, SET TRUE;
 
 -- =============================================================================
 -- Provisión de contraseñas — AL DESPLEGAR, no aquí. Ejemplo (desde Docker secret / vault):

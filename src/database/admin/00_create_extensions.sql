@@ -14,7 +14,10 @@
 --       shared_preload_libraries = 'pg_stat_statements,pgaudit,pg_cron'
 --     + reiniciar el servidor.  (Tarea de infra: ver PENDIENTES / capa OPS.)
 --
--- NOTA: uuid-ossp NO se instala — gen_random_uuid() es nativo desde PG13.
+-- NOTA UUID: uuid-ossp NO se instala. Nativos en PG18: gen_random_uuid() (v4) y uuidv7() (v7,
+--   ordenable por tiempo: buena PK). La identidad DETERMINISTA (v5, mismo valor -> mismo id) NO es
+--   nativa: uuid_generate_v5 solo existe con uuid-ossp. Recomendado generarla en la app
+--   (Python: uuid.uuid5(namespace, valor)) para que el determinismo viva en un solo lugar.
 -- =============================================================================
 
 -- --- Baseline (siempre activas) ---
@@ -30,4 +33,5 @@ CREATE EXTENSION IF NOT EXISTS pg_cron;              -- scheduler dentro de la D
 -- CREATE EXTENSION IF NOT EXISTS postgres_fdw;      -- puente entre bases (Nivel 2)
 -- CREATE EXTENSION IF NOT EXISTS pg_graphql;        -- GraphQL nativo (DBaaB, lecturas internas)
 -- TimescaleDB: NO es un simple CREATE EXTENSION aquí -> requiere la imagen timescale
---   (ver el servicio `timescaledb` comentado en docker-compose.yml).
+--   (ver el servicio `timescaledb` comentado en docker-compose.yml: tag fijo, preload y licencia).
+--   La imagen la crea en `public`: dar USAGE sobre public a quien cree hipertablas (03_grants).

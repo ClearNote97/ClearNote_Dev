@@ -57,13 +57,24 @@ services:
   # 1b. TIMESCALEDB (Opcional - Reemplaza al servicio 'db')
   # Usar cuando el proyecto requiera series de tiempo, datos IoT o analítica temporal.
   # IMPORTANTE: Comenta el servicio 'db' de arriba antes de descomentar este.
+  # Verificado (PG 18.7 + TimescaleDB 2.32.1): la imagen -ha YA trae pgaudit y pg_cron, así que la
+  # gobernanza (src/database/admin/) corre tal cual, sin imagen propia. Notas:
+  #   * Tag FIJO (Postgres + TimescaleDB), nunca `pg18` flotante. PG18 exige TimescaleDB >= 2.23.
+  #   * La imagen crea la extensión en `public`, y 03_grants le quita ese schema a PUBLIC: quien cree
+  #     hipertablas necesita `GRANT USAGE ON SCHEMA public TO data_owner, app_owner;` (en 03).
+  #   * Licencia: compresión y continuous aggregates van bajo la Timescale License (TSL), que no
+  #     permite ofrecer TimescaleDB como servicio de base de datos a terceros.
   # timescaledb:
-  #   # NOTA: si usas la gobernanza (pgaudit/pg_cron), extiende esta imagen igual que
-  #   #       infra/db/Dockerfile y replica el `command:` con shared_preload_libraries.
-  #   image: timescale/timescaledb-ha:pg18
+  #   image: timescale/timescaledb-ha:pg18.7-ts2.32.1
   #   container_name: ${APP_NAME:-clearnote}_timescaledb
   #   restart: unless-stopped
   #   env_file: [.env]
+  #   command:
+  #     - "postgres"
+  #     - "-c"
+  #     - "shared_preload_libraries=timescaledb,pg_stat_statements,pgaudit,pg_cron"
+  #     - "-c"
+  #     - "cron.database_name=${DB_NAME:-postgres}"
   #   environment:
   #     POSTGRES_USER: ${DB_USER:-postgres}
   #     POSTGRES_DB: ${DB_NAME:-postgres}

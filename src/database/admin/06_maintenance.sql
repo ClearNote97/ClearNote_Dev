@@ -27,6 +27,13 @@
 --    SET retention = '24 months', retention_keep_table = false
 --  WHERE parent_table = 'admin.audit_log';
 --
+-- Append-only por partición (05): el trigger de TRUNCATE del padre no cubre las hijas. Tras cada
+-- run_maintenance, proteger las particiones nuevas (idempotente):
+-- SELECT admin.protect_partition(c.oid::regclass)
+--   FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid
+--  WHERE i.inhparent = 'admin.audit_log'::regclass;
+-- La retención (DETACH + DROP de la partición vieja) sigue siendo el único camino para borrar auditoría.
+--
 -- (Sin pg_partman, la partición DEFAULT sigue funcionando; solo no hay rotación/purga automática.)
 
 -- =============================================================================
@@ -40,8 +47,14 @@
 -- SELECT cron.schedule('analytics-refresh', '0 2 * * *', $$CALL app.run_pipeline()$$);
 --
 -- Nota de rol: pg_cron corre el job como el usuario que lo agenda. Para que el refresh corra con
--- los privilegios correctos, el SP orquestador puede ser SECURITY DEFINER (dueño data_analyst/
--- data_engineer, miembros de data_owner). Así el job no necesita ser superusuario.
+-- los privilegios correctos, el SP orquestador puede ser SECURITY DEFINER con dueño data_owner
+-- (ALTER PROCEDURE app.run_pipeline() OWNER TO data_owner). No con dueño data_engineer/data_analyst:
+-- son miembros SIN herencia (01), así que un SP suyo no tendría los permisos del dueño. Como las
+-- tablas llevan FORCE RLS (04), escribe gracias a la política explícita <tabla>_owner.
+--
+-- Varias bases en el mismo servidor: pg_cron vive en UNA (cron.database_name, en el compose).
+-- Los jobs de las demás se agendan desde esa con:
+-- SELECT cron.schedule_in_database('refresh-otra', '0 3 * * *', $$CALL app.run_pipeline()$$, 'otra_base');
 
 -- =============================================================================
 -- C) AUTOVACUUM + ANALYZE
@@ -61,3 +74,7 @@
 -- Los logs del servidor Postgres (incl. pgaudit), de la app, de contenedores y de nginx se
 -- tratan con rotación + retención + (opcional) agregación en el docker-compose/despliegue.
 -- Ver docs/architecture/gobernanza-db.md (§ Recordatorio — logs).
+--
+-- Proyectos regulados: el append-only de 05 no detiene a un superusuario. Enviar la auditoría
+-- (log de pgaudit + exportación periódica de admin.audit_log) a un almacenamiento externo de
+-- solo-escritura (bucket con bloqueo de objetos/WORM), con credenciales que el DBA no controla.
