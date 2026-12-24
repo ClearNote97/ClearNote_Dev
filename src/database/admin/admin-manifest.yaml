@@ -69,7 +69,7 @@ files:
       (admin.subtree, via ltree), enable RLS and the SINGLE subtree policy on app + gold.
       Per-table policies live in migrations (born with their table). Multi-tenancy is a MODULE:
       mono-tenant projects can skip it. See multi-tenancy.md.
-    notes: "Owner bypasses RLS -> app runs as a NON-owner role. FORCE ROW LEVEL SECURITY documented as an extra-strict option."
+    notes: "Owner bypasses RLS -> app runs as a NON-owner role. ENABLE always goes with FORCE ROW LEVEL SECURITY (mandatory; the smoke test enforces it)."
 
   - filename: "05_audit_triggers.sql"
     exec_order: 5

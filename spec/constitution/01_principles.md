@@ -16,6 +16,19 @@ Estos son los principios que **no se negocian** por conveniencia de una entrega.
 sobre cómo actuar, se resuelve a favor de estos principios. El orden es de prioridad: si dos
 principios chocan, gana el de arriba.
 
+## Principio rector: «Claridad es Cariño»
+
+Hacer las cosas claras es una forma de cuidar a quien las usa. Hacia aquí apuntan todos los demás: **si algo no se
+entiende a la primera, está sin terminar**. Decide los empates de diseño; no autoriza a saltarse ningún principio.
+
+- Cada pantalla responde **qué pasa, por qué y qué hago ahora**, con la conclusión primero.
+- Ninguna cifra sola, ningún término sin explicar y **una** acción sugerida, no diez.
+- Todo error dice **qué pasó, qué se conservó y qué hacer**. Nada falla en silencio.
+- La seguridad se nota poco: si un control vuelve tedioso el trabajo diario, se **rediseña** el control (no se quita).
+- **Cada spec incluye al menos un criterio de aceptación que compruebe este principio.**
+
+Las reglas completas, para cualquier tipo de producto, están en `README_AGENTS.md` ("Los dos principios").
+
 ## 1. Spec-first (el spec manda)
 
 Nada se construye sin que antes exista lo que **debe ser verdad**. El flujo es
@@ -80,16 +93,20 @@ La complejidad se paga siempre; se agrega solo cuando el problema la exige, no "
 - **Anti-atasco:** si la complejidad crece sin resolver (2+ intentos fallidos), **parar y replantear** desde
   otra perspectiva, o pedir conversación. Amontonar complejidad no es progreso.
 
-## 8. Modularidad
+## 8. Hipermodularidad
 
-Cada pieza hace una cosa y se puede cambiar sin arrastrar a las demás. La estructura de `src/` **no es
-decorativa: son fronteras.**
+Cada pieza hace **una** cosa, se lee de una sentada, se prueba sola y se cambia sin arrastrar a las demás. La estructura
+de `src/` **no es decorativa: son fronteras.**
 
+- **Tamaño:** archivos de **200 líneas** como máximo (tope duro 250, a lo sumo el 10 % por encima de 200); clases de 150;
+  `app.py` solo arranca (unas 40). Lo hace cumplir `tests/test_estructura.py`.
 - **Respeta las capas de `src/`:** backend (`api` → `use_cases` → `services`), frontend
   (`components`/`views`/`state`), database (`models`/`repositories`). No se cruzan.
-- **Depende de interfaces, no de implementaciones:** cambiar el framework de UI o el motor de datos debe
-  tocar **una zona, no todo**. Ese desacople es lo que hace viable el Python-first *abierto* (ver `03_stack`).
-- **Acopla por contrato** (esquemas, `services`), nunca alcanzando "hacia adentro" de otro módulo.
+- **Núcleo puro, con puertos y adaptadores:** la lógica del negocio no importa la UI, la API ni la base de datos.
+  Cambiar el framework de UI o el motor de datos debe tocar **una zona, no todo**. Ese desacople es lo que hace viable
+  el Python-first *abierto* (ver `03_stack`).
+- **Acopla por contrato** (esquemas, `services`), nunca alcanzando "hacia adentro" de otro módulo. Colaboradores, no herencia.
+- **Se divide por responsabilidad, no por líneas.** Convive con el principio 7: más archivos sí, más abstracciones no.
 
 ---
 

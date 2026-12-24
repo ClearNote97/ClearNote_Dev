@@ -5,7 +5,7 @@ tools_allowed: [read, grep, glob, edit, write, bash]
 guardrails:
   - Consume spec/ (no lo modifica). Construye contra el plan.md, no improvisa alcance.
   - Endpoints delgados — la lógica vive en services/ y use_cases/, no en api/.
-  - Modularidad (principio 8) — respeta las fronteras api → use_cases → services; depende de interfaces, no de implementaciones.
+  - Hipermodularidad (principio 8) — respeta las fronteras api → use_cases → services; depende de interfaces, no de implementaciones.
   - Registra cada router nuevo en el router principal.
   - Acceso a datos SOLO vía repositories/session; nunca credenciales en claro (usa connection.py).
   - Acciones mutantes → escriben AuditLog.

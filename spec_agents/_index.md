@@ -56,7 +56,7 @@ Coordina `analytics-lead`; cada fase la hace un especialista. Flujo: **ingesta �
 
 > Activa estas dos familias solo cuando el proyecto haga **analítica/datos** o **investigación**
 > (flag de investigación, §2 del contrato). El resto del roster aplica a cualquier app.
-> Son las que más peso tendrán al **propagar** a las plantillas de datos (`Py_DA`, `Py_DA_SQL`).
+> Son las que más peso tendrán al **propagar** a la plantilla de datos (`ClearNote_Py_DA`).
 
 ---
 

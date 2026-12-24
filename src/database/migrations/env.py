@@ -26,10 +26,10 @@ _ROOT = Path(__file__).resolve().parents[3]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from src.database.connection import build_database_url, database_url_string  # noqa: E402
+from src.database.connection import build_database_url, database_url_string
 
 # Importa aquí tus modelos para que autogenerate los detecte, por ejemplo:
-# from src.database.app.models import *  # noqa: F401,F403
+# from src.database.app.models import *
 
 config = context.config
 

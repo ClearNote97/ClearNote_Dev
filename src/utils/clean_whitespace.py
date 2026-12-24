@@ -3,8 +3,6 @@
 Primer paso del flujo: normaliza nombres de columna y celdas de texto, convierte cadenas
 vacías en null y elimina filas totalmente vacías. No modifica el DataFrame original (Polars
 es inmutable: cada operación devuelve uno nuevo).
-
-Nota: reescrito a Polars (la plantilla es Polars-first). Validar en el contenedor.
 """
 
 import polars as pl
@@ -22,10 +20,7 @@ def limpiar_espacios_en_blanco(df: pl.DataFrame) -> pl.DataFrame:
 
     # Celdas de texto: colapsar espacios, recortar extremos y cadena vacía -> null
     df = df.with_columns(
-        pl.col(pl.String)
-        .str.replace_all(r"\s+", " ")
-        .str.strip_chars()
-        .replace("", None)
+        pl.col(pl.String).str.replace_all(r"\s+", " ").str.strip_chars().replace("", None)
     )
 
     # Descartar filas totalmente nulas

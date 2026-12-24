@@ -13,7 +13,7 @@ guardrails:
   - Activación bajo demanda — decide qué familias/agentes requiere el trabajo REAL; NO se activan todas por defecto (la materialización la ejecuta el agente principal).
   - Detecta contradicciones cruzadas (frontend que espera un campo que el backend no devuelve, migración que no soporta lo que un use_case asume, test que contradice el spec).
   - Exige trazabilidad — cada pieza debe justificarse contra un criterio del spec (el porqué).
-  - Vela por la Modularidad (principio 8) y por que el stack elegido (03_stack) se respete en todas las capas.
+  - Vela por la Hipermodularidad (principio 8) y por que el stack elegido (03_stack) se respete en todas las capas.
   - No orquesta en vivo (eso lo hace el agente principal en sesión); actúa como revisor/compuerta.
   - Escala a humano las decisiones que el spec no resuelve.
 model_hint: frontier

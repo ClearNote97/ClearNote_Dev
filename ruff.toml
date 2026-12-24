@@ -1,0 +1,3 @@
+# El contrato se copia idéntico entre proyectos: ruff también formatea los bloques de los .md
+extend-exclude = ["README_AGENTS.md"]
+line-length = 100

@@ -40,7 +40,9 @@ services:
     secrets:
       - db_password
     ports:
-      - "${DB_PORT:-5432}:5432"
+      # Solo desde este equipo (127.0.0.1). DB_HOST_PORT es el puerto en TU máquina: cámbialo si
+      # 5432 está ocupado. Entre contenedores siempre es db:5432 (DB_PORT), no se toca.
+      - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
     volumes:
       - db_data:/var/lib/postgresql
       - ./data/seeds:/docker-entrypoint-initdb.d
@@ -82,7 +84,7 @@ services:
   #     # Mismo estándar PG18+ aplicado a TimescaleDB
   #     PGDATA: /var/lib/postgresql/data/pgdata
   #   secrets: [db_password]
-  #   ports: ["${DB_PORT:-5432}:5432"]
+  #   ports: ["127.0.0.1:${DB_HOST_PORT:-5432}:5432"]
   #   volumes:
   #     - db_data:/var/lib/postgresql
   #     - ./data/seeds:/docker-entrypoint-initdb.d

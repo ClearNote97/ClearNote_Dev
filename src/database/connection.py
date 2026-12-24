@@ -83,7 +83,9 @@ def read_secret(
 def db_password() -> str | None:
     """Contraseña de la base de datos."""
     return read_secret(
-        "DB_PASSWORD_FILE", dev_filename="db_password.txt", prod_name="db_password",
+        "DB_PASSWORD_FILE",
+        dev_filename="db_password.txt",
+        prod_name="db_password",
         plain_var="DB_PASSWORD",  # último recurso: no recomendado
     )
 
@@ -91,14 +93,18 @@ def db_password() -> str | None:
 def app_secret_key() -> str | None:
     """Clave secreta de la aplicación (firmas de sesión/tokens)."""
     return read_secret(
-        "SECRET_KEY_FILE", dev_filename="app_secret_key.txt", prod_name="app_secret_key",
+        "SECRET_KEY_FILE",
+        dev_filename="app_secret_key.txt",
+        prod_name="app_secret_key",
     )
 
 
 def ai_api_key() -> str | None:
     """API key del proveedor de IA (opcional; None si no está configurada)."""
     return read_secret(
-        "AI_API_KEY_FILE", dev_filename="ai_api_key.txt", prod_name="ai_api_key",
+        "AI_API_KEY_FILE",
+        dev_filename="ai_api_key.txt",
+        prod_name="ai_api_key",
     )
 
 

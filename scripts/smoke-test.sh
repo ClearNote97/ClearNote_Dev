@@ -190,7 +190,14 @@ if ! $in_container && command -v docker >/dev/null 2>&1 && [ -f docker-compose.y
   sed 's/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=db/' .env.example > "$tmp/on.env"
   off="$(env -u COMPOSE_PROFILES docker compose --env-file "$tmp/off.env" config --services 2>/dev/null | tr '\n' ' ')"
   on="$(env -u COMPOSE_PROFILES docker compose --env-file "$tmp/on.env"  config --services 2>/dev/null | tr '\n' ' ')"
+  sed -i 's/^DB_HOST_PORT=[0-9]*/DB_HOST_PORT=55439/' "$tmp/on.env"
+  red="$(env -u COMPOSE_PROFILES -u DB_HOST_PORT -u DB_PORT docker compose --env-file "$tmp/on.env" config 2>/dev/null)"
   rm -rf "$tmp"
+  if grep -q 'host_ip: 127.0.0.1' <<<"$red" && grep -q 'published: "55439"' <<<"$red" && grep -q 'target: 5432' <<<"$red"; then
+    ok "la DB se publica solo en 127.0.0.1 y DB_HOST_PORT no cambia el puerto interno"
+  else
+    ko "puertos de la DB: se espera 127.0.0.1:\${DB_HOST_PORT}:5432"
+  fi
   if [[ " $off " == *" app-dev "* && " $off " != *" db "* ]]; then ok "sin DB: solo app-dev"; else ko "sin DB: servicios inesperados [$off]"; fi
   if [[ " $on " == *" db "* && " $on " == *" app-dev "* ]]; then ok "con DB: db + app-dev"; else ko "con DB: servicios inesperados [$on]"; fi
 else

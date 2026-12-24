@@ -1,7 +1,7 @@
 """Consolidación de identificadores únicos entre varios DataFrames de Polars.
 
 Nota: reescrito a Polars (la plantilla es Polars-first). A diferencia de pandas, Polars
-NO tiene índice, así que se eliminó el parámetro `set_index`. Validar en el contenedor.
+NO tiene índice, así que se eliminó el parámetro `set_index`.
 """
 
 from typing import Literal
@@ -42,6 +42,9 @@ def consolidar_ids_unicos(
         if col_id not in df.columns:
             raise KeyError(f"La columna '{col_id}' no existe en uno de los DataFrames")
         unique_ids |= set(df.get_column(col_id).drop_nulls().unique().to_list())
+
+    if return_as != "set" and len({isinstance(i, str) for i in unique_ids}) > 1:
+        raise TypeError(f"'{col_id}' mezcla texto y números: lee los identificadores como texto")
 
     print(f"✅ Total de IDs únicos consolidados: {len(unique_ids)}")
 

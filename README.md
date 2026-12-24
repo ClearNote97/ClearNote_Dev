@@ -196,7 +196,7 @@ ClearNote_Dev/
 ├── spec/                        # 📜 lo que DEBE ser verdad (prescriptivo)
 │   ├── constitution/            #   Nivel 1 — la capa que gobierna todo
 │   │   ├── 00_purpose.md        #     por qué existe (misión + problema + para quién)
-│   │   ├── 01_principles.md     #     lo NO-negociable (spec-first, test-first, repro, seguridad, modularidad…)
+│   │   ├── 01_principles.md     #     lo NO-negociable (claridad es cariño, spec-first, test-first, seguridad, hipermodularidad…)
 │   │   ├── 02_scope.md          #     qué está dentro y qué NO
 │   │   └── 03_stack.md          #     fundación técnica y restricciones
 │   ├── roadmap.md               #   hacia dónde va (planificación viva)

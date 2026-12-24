@@ -20,7 +20,7 @@ back reduce fricción y contexto. Todo lo que sigue es *default*, no *ley*.
 
 **Otros lenguajes NO están descartados**, pero viven en los **bordes** y con justificación (ADR): p. ej. un
 front web en TypeScript, SQL, o un binario en Rust/Go. El núcleo sigue siendo Python; el borde poliglota se
-decide en la **conversación de arranque** (abajo) y se registra. La **modularidad** (principio 8) es lo que
+decide en la **conversación de arranque** (abajo) y se registra. La **hipermodularidad** (principio 8) es lo que
 hace barato ese borde: añadir/cambiar un lenguaje en una zona no debe arrastrar al resto.
 
 ## Stack por defecto (recomendado — ajustable por proyecto)

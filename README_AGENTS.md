@@ -6,6 +6,54 @@
 
 ---
 
+## Los dos principios
+
+Orientan **todo** lo que hacemos aquí, sea una aplicación, un tablero, un informe, un modelo o una consulta. La
+**hipermodularidad** es cómo construimos para que funcione; **«Claridad es Cariño»** es para qué lo construimos.
+
+### 💛 Claridad es Cariño (el principio rector)
+
+Hacer las cosas claras es una forma de cuidar a quien las recibe. No se asume que esa persona sea experta: **si algo no
+se entiende a la primera, está sin terminar**. Ante dos opciones correctas, gana la más clara.
+
+1. **La conclusión primero**, en una frase. Después el detalle, de lo general a lo específico.
+2. **Ninguna cifra sola.** Todo número lleva su comparación, su periodo o su significado.
+3. **Ningún término sin explicar**, en el mismo lugar donde aparece (nunca solo al pasar el mouse).
+4. **Los errores ayudan:** qué pasó, qué se conservó y qué hacer ahora.
+5. **Nada falla en silencio.** Un resultado equivocado sin aviso es el peor daño: lo dudoso, lo incompleto y lo que no
+   se verificó se dicen.
+6. **Una acción sugerida, no diez.** Cada opción o control extra debe justificarse.
+7. **Tono amable y respetuoso**, sin alarmismo.
+
+Cambia la forma, no el principio: en una **pantalla** se responde qué pasa, por qué y qué hago ahora; en un **informe o
+tablero**, cada hoja dice cómo leerla; en el **código**, los nombres dicen qué hacen y el README de la carpeta por qué
+existe; en mis **respuestas**, primero el resultado y luego lo que necesitas decidir.
+
+### 🧩 Hipermodularidad (la forma de construir)
+
+Piezas pequeñas, con un solo propósito, que se leen de una sentada, se prueban solas y se cambian sin arrastrar a las demás.
+
+- **Tamaño:** un `.py` apunta a **200 líneas** como máximo; tope duro **250**, y a lo sumo el 10 % pasa de 200. Una clase,
+  máximo 150. El punto de entrada (`app.py`, `run_pipeline.py`) solo arranca: unas 40 líneas.
+- **Núcleo puro, bordes aparte:** la lógica del negocio no importa la interfaz, la base de datos ni el formato del
+  archivo. Esos son adaptadores: cambiar uno toca **una zona, no todo**.
+- **Las capas van en una sola dirección** y se hablan por contrato (funciones, esquemas), nunca metiendo la mano en el
+  interior de otro módulo. Colaboradores, no herencia.
+- **Vale para todo:** una consulta por `.sql`, un notebook por pregunta, una hoja de tablero por tema, un `README.md` por
+  carpeta.
+- **Sin trampa:** se divide por **responsabilidad**, no por número de líneas. Un módulo de menos de ~40 líneas explica en
+  su docstring por qué existe solo.
+
+La vigila una prueba (`tests/test_estructura.py`), no la buena voluntad. `sandbox/` y `notebooks/` quedan libres: ahí se explora.
+
+### Antes de decir «listo»
+
+- [ ] Quien lo recibe lo entiende **sin preguntarme**.
+- [ ] Lo corrí de verdad, y digo qué verifiqué y qué no.
+- [ ] Cada pieza hace una cosa y tiene su prueba.
+
+---
+
 ## Índice
 
 1. [El modelo mental: dos mundos separados](#1-el-modelo-mental-dos-mundos-separados)
@@ -22,7 +70,7 @@
 12. [Tratamiento de las tablas materializadas — bitácora de jobs (estándar pendiente)](#12-tratamiento-de-las-tablas-materializadas--bitácora-de-ejecución-de-jobs-estándar-pendiente)
 13. [Acelerador opcional: mapa de código para agentes (`graft`)](#13-acelerador-opcional-mapa-de-código-para-agentes-graft)
 
-> **Secciones 1–10:** la **dinámica de trabajo** (agente ⇄ Dev Container). **Sección 11:** mi **estándar de código** para SQL. **Sección 12:** tratamiento de tablas materializadas. Las secciones 11–12 solo aplican cuando el proyecto se conecta a SQL (ver Eje 2 en §2).
+> **[Los dos principios](#los-dos-principios)** (arriba) rigen todas las secciones. **Secciones 1–10:** la **dinámica de trabajo** (agente ⇄ Dev Container). **Sección 11:** mi **estándar de código** para SQL. **Sección 12:** tratamiento de tablas materializadas. Las secciones 11–12 solo aplican cuando el proyecto se conecta a SQL (ver Eje 2 en §2).
 
 ---
 
@@ -53,7 +101,7 @@ Antes de trabajar, yo (el agente) me sitúo con **dos ejes independientes**. Est
 
 > Los tres trabajos con datos son la **misma base**. La **investigación académica** es un **flag** encima de "trabajo con datos": enciende una capa extra de rigor (trazabilidad de fuentes, control de alucinaciones, revisión de literatura) y hace aparecer la subestructura de `docs/` del artículo (§7). No es un tercer tipo.
 
-**Eje 2 — ¿SQL o no?** Independiente del anterior. Hay plantillas pensadas para **conectarse a bases SQL** y plantillas que **no**. Lo detecto **mirando las carpetas** (`data/sql/`, `src/config/`, prefijos `PG_`/`MSSQL_` en `.env`); si hay duda, **te pregunto**. Si el proyecto es SQL, aplican las §11–12.
+**Eje 2 — ¿SQL o no?** Independiente del anterior. Hay plantillas pensadas para **conectarse a bases SQL** y plantillas que **no**. Lo detecto por los **grupos encendidos** en `pyproject.toml` (`default-groups` con `mssql`, `postgres` u `oracle`) o, si el proyecto no usa grupos, por sus carpetas y los prefijos `PG_`/`MSSQL_` en `.env`; si hay duda, **te pregunto**. Si el proyecto es SQL, aplican las §11–12.
 
 ---
 
@@ -69,7 +117,7 @@ El arranque tiene **dos manos**: lo que haces **tú** (setup físico) y lo que h
    "Veo que es un proyecto de datos con SQL, ¿vamos hoy por analítica?"
    Siempre hay un momento de confirmación. Si es investigación, lo marco como flag.
 
-2. SQL (Eje 2) — lo detecto de las carpetas; si hay duda, te pregunto.
+2. SQL (Eje 2) — lo detecto por los grupos encendidos o las carpetas (§2); si hay duda, te pregunto.
 
 3. MEMORIA del proyecto — la cargo si existe. Si es la primera vez, la creo con esta dinámica
    (scope de proyecto, no global) y la apunto a la fuente de verdad en docs/ (§7).
@@ -229,6 +277,9 @@ Con el flag de investigación encendido (§2), en `docs/` vive **todo lo que se 
 - **Los identificadores son texto.** Se leen con `dtype=str` y nunca pasan por `astype(int)` (se pierden los ceros a
   la izquierda y aparece `.0` cuando hay vacíos). Una llave compuesta se arma en **un solo lugar**, de forma
   idempotente (armarla dos veces no le vuelve a poner el prefijo).
+- **Las fechas y los decimales se leen con su formato declarado** (`%d/%m/%Y`, coma decimal), nunca adivinado:
+  `03/04/2026` puede salir como 3 de abril o como 4 de marzo sin dar error. Lo que no convierte **falla**; perder
+  valores es una decisión explícita y queda contada.
 - **Los insumos cambian sin avisar.** Al leer se valida el esquema y se reporta la **lista exacta** de columnas
   faltantes; la hoja se reconoce por sus columnas, no solo por su nombre; el encoding es explícito (`utf-8` →
   `utf-8-sig` → `cp1252`). Antes de dar por lista una fuente, un **piloto con un archivo real**: «cargó sin error»
@@ -255,14 +306,14 @@ Esta es la diferencia clave al arrancar. **El comportamiento del `postCreateComm
 
 ### 🟢 Estado 0 — Proyecto recién nacido (antes del primer `uv`)
 
-**Cómo se reconoce:** solo existe `requirements.txt`. No hay `pyproject.toml`, ni `uv.lock`, ni `.venv`. El contenedor nunca se ha construido.
+**Cómo se reconoce:** no hay `uv.lock` ni `.venv`. El contenedor nunca se ha construido.
 
-> La plantilla se entrega **a propósito** en Estado 0: `requirements.txt` es la **única** fuente de dependencias. `pyproject.toml` y `uv.lock` **no faltan** — se generan al construir el contenedor (abajo). No hay que crearlos a mano ni "arreglar" su ausencia.
+> La plantilla se entrega **a propósito** en Estado 0, con una **única** fuente de dependencias según la plantilla: la de análisis trae `pyproject.toml` (con **grupos** que se encienden en `default-groups`); la de aplicaciones trae `requirements.txt`. Lo que falta (`uv.lock` y, en la segunda, `pyproject.toml`) se genera al construir el contenedor. No hay que crearlo a mano ni "arreglar" su ausencia.
 
 **Qué pasa al hacer Reopen in Container (primera vez):**
-- El `postCreateCommand` detecta que solo hay `requirements.txt` y ejecuta:
-  `uv init --no-package --no-workspace .` → elimina el `main.py` por defecto → `uv add -r requirements.txt`.
-- **Resultado:** se generan `pyproject.toml` y `uv.lock` por primera vez. **Esto es un cambio que hay que commitear** (consolida el entorno reproducible).
+- Con `pyproject.toml`: `uv lock` → `uv sync` (instala la base y solo los grupos encendidos).
+- Solo con `requirements.txt`: `uv init --no-package --no-workspace .` → elimina el `main.py` por defecto → `uv add -r requirements.txt`.
+- **Resultado:** quedan `pyproject.toml` y `uv.lock`. **Esto es un cambio que hay que commitear** (consolida el entorno reproducible).
 
 **Qué hacemos juntos en esta primera sesión:**
 1. Definir el **objetivo concreto** del proyecto (qué ingiere, qué produce).
@@ -337,9 +388,9 @@ versión de Python, se verifica que las dependencias del proyecto tengan *wheels
 Mi forma de trabajar SQL desde Python es siempre la misma, **solo con SQLAlchemy** (sin ORM, sin drivers manuales por fuera):
 
 1. **Credenciales en `.env`** → las lee `src/config/config.py` con `python-dotenv` (`load_dotenv()` + `os.getenv`), expuestas como constantes de módulo.
-2. **Fábrica de engine en `src/db/connection.py`** → una función `get_engine…()` arma la URL con `sqlalchemy.engine.URL.create()` y devuelve `create_engine(url)`. Un motor por origen de datos. El código de conexión es **código**, por eso vive en `src/`, **no** en `data/`.
+2. **Fábrica de engine en `src/db/connection.py`** → una función `get_engine…()` por motor devuelve el engine: con `sqlalchemy.engine.URL.create()` en PostgreSQL y Oracle, y con `creator=` en SQL Server (ver abajo). Un motor por origen de datos. El código de conexión es **código**, por eso vive en `src/`, **no** en `data/`.
 3. **Las consultas viven en archivos `.sql`** (en `data/sql/`), nunca embebidas en el código Python. `data/sql/` contiene **solo `.sql`** (dato), nunca módulos Python.
-4. **Ejecución con pandas** → `pd.read_sql(query, engine)`.
+4. **Ejecución con pandas** → `pd.read_sql`, con los valores siempre **enlazados** (Modo B), nunca pegados en el texto.
 
 ### Credenciales separadas por motor
 
@@ -369,7 +420,7 @@ Y en `src/db/connection.py`, **un engine por motor con nombre propio**: `get_eng
 | **PostgreSQL** | `postgresql+psycopg` | `psycopg[binary]` | ninguna con `[binary]`; `libpq-dev` solo si compila de fuente |
 | **Oracle** | `oracle+oracledb` | `oracledb` | ninguna en modo *thin*; Oracle Instant Client (+`libaio1`) en modo *thick* |
 
-> La plantilla SQL trae **SQL Server activo** como ejemplo; PostgreSQL y Oracle van **comentados** en `src/db/connection.py`, `requirements.txt`, `.env.example` y el `Dockerfile`. Para cambiar de motor: descomentar su función, su driver, su grupo de variables y (si aplica) sus system deps.
+> La plantilla de análisis trae los tres motores **listos y apagados**: cada función carga su driver al usarla. Para usar uno, agregar su grupo (`mssql`, `postgres`, `oracle`) a `default-groups` en `pyproject.toml`, llenar sus variables en `.env` y correr `bash init.sh`. Con `mssql`, además Rebuild Container (el driver ODBC va en la imagen).
 
 ### Dos casos de conexión
 
@@ -422,25 +473,19 @@ query = open("../data/sql/mi_consulta.sql", encoding="utf-8").read()
 df = pd.read_sql(query, engine)
 ```
 
-**Modo B — SQL parametrizado:** el `.sql` trae un marcador fijo que **reemplazo** por una **variable** o una **lista** definida en Python, antes de ejecutar.
+**Modo B — SQL parametrizado:** el `.sql` trae marcadores `:nombre` y los valores viajan **aparte** del texto (parámetros enlazados). Nunca `.format()`, `.replace()` ni f-strings para meter un valor: un apóstrofo (`O'Higgins`) rompe la consulta y un texto malicioso la reescribe.
 ```python
-# Con una variable escalar (p. ej. filtrar por periodo), vía .format():
-query = (
-    open("../data/sql/mi_consulta.sql", encoding="utf-8")
-    .read()
-    .format(ano_reporte=2026, mes_reporte=8)
-)
+from sqlalchemy import bindparam, text
 
-# Con una lista (p. ej. inyectar un IN (...)), vía .replace():
-ids = [101, 102, 103]
-query = (
-    open("../data/sql/mi_consulta.sql", encoding="utf-8")
-    .read()
-    .replace("{lista_ids}", ",".join(map(str, ids)))
-)
+# data/sql/ventas.sql:  SELECT ... WHERE ano = :ano AND id_sede IN :ids_sede
+query = text(open("../data/sql/ventas.sql", encoding="utf-8").read())
+query = query.bindparams(bindparam("ids_sede", expanding=True))   # solo para las listas
 
-df = pd.read_sql(query, engine)
+df = pd.read_sql(query, engine, params={"ano": 2026, "ids_sede": [101, 102, 103]})
 ```
+La plantilla de análisis ya lo trae hecho: `consultar("ventas.sql", engine, ano=2026, ids_sede=[101, 102, 103])` (`src/db/consultas.py`).
+
+> **Lo que no se puede enlazar** son los nombres de tabla o columna. Si uno debe variar, se elige de una lista cerrada escrita en el código; nunca llega de afuera.
 
 ### Catálogo de consultas: un `.sql` por propósito
 
@@ -449,7 +494,7 @@ Toda consulta vive en `data/sql/` como archivo `.sql` independiente, **nunca emb
 1. **Fuente única.** Toda consulta en `data/sql/*.sql`. Cero SQL embebido en `.py`.
 2. **Un archivo, un propósito.** Cada `.sql` resuelve **una** intención completa. Dos intenciones → dos archivos; nada de un mega-`.sql` con todo.
 3. **Nombre autodescriptivo.** El nombre dice **qué hace** (acción + objeto), no el nombre de una tabla ni un correlativo opaco. `snake_case`, minúsculas, `.sql` (ej: `listar_vistas_y_esquemas.sql`). Listar `data/sql/` revela el repertorio completo **sin abrir un solo archivo**.
-4. **Parámetros por marcador.** Si la consulta varía, marcador fijo (`{ano}`, `{lista_ids}`) reemplazado desde Python (Modo B), nunca concatenación ad-hoc.
+4. **Parámetros enlazados.** Si la consulta varía, marcador `:nombre` y el valor en `params` (Modo B); nunca se pega en el texto.
 5. **UTF-8 y un statement por archivo** (salvo que el propósito mismo sea un lote).
 6. **(Opcional, al crecer)** agrupar por fase en subcarpetas: `data/sql/descubrimiento/`, `data/sql/extraccion/`.
 7. **Consistencia de idioma en los nombres:** elegir un idioma para el catálogo y sostenerlo (no mezclar `listar_vistas` con `extract_views`).
@@ -506,6 +551,6 @@ Por defecto `graft` ignora `graft/`. Recomiendo lo contrario para conocimiento d
 
 ---
 
-> **Nota para el agente que lea este archivo:** si estoy en un proyecto con este README, mi runtime de ejecución es el Dev Container vía `docker exec`, no el host. Al arrancar sigo el ritual de §3: **infiero-y-confirmo el tipo de trabajo** (Eje 1) y detecto si es SQL (Eje 2); cargo la memoria del proyecto y aviso si está desactualizada; confirmo el puente con `docker ps` antes de ejecutar (si el contenedor no está arriba, se lo pido al usuario en vez de correr en el host); distingo Estado 0 (solo `requirements.txt`) de Estado N (`pyproject.toml` + `uv.lock`).
+> **Nota para el agente que lea este archivo:** si estoy en un proyecto con este README, mi runtime de ejecución es el Dev Container vía `docker exec`, no el host. Al arrancar sigo el ritual de §3: **infiero-y-confirmo el tipo de trabajo** (Eje 1) y detecto si es SQL (Eje 2); cargo la memoria del proyecto y aviso si está desactualizada; confirmo el puente con `docker ps` antes de ejecutar (si el contenedor no está arriba, se lo pido al usuario en vez de correr en el host); distingo Estado 0 (sin `uv.lock`) de Estado N (`pyproject.toml` + `uv.lock`).
 >
 > **Instrucción de persistencia:** la primera vez que encuentre este README en un proyecto, guardo esta dinámica en la **memoria del agente de ESE proyecto** (scope de proyecto, no global) y la cargo al inicio de cada sesión, para no depender de releer este archivo cada vez. La **fuente de verdad de las decisiones** vive en `docs/` (§7); mi memoria **apunta a ella**, no guarda copia divergente. Si la memoria ya existe, la respeto y la actualizo solo si la dinámica cambia.

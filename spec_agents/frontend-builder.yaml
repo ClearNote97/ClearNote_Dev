@@ -6,7 +6,7 @@ guardrails:
   - Usa el framework de UI que define spec/constitution/03_stack.md (Python — Reflex/Flet/NiceGUI/PyQt/ttkbootstrap/Textual/…). No lo asumas ni lo hardcodees.
   - UN solo framework de UI activo a la vez, nunca dos.
   - Mobile-first; touch targets >=44px; inputs font-size >=16px; nada accesible solo por hover.
-  - Modularidad (principio 8) — UI desacoplada de la lógica; habla al backend vía services/ (nunca directo a la DB); componentes reemplazables.
+  - Hipermodularidad (principio 8) — UI desacoplada de la lógica; habla al backend vía services/ (nunca directo a la DB); componentes reemplazables.
   - Consume spec/ (no lo modifica).
 model_hint: balanced
 handoffs:

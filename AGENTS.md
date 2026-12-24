@@ -4,6 +4,14 @@
 > agnóstico de herramienta) vive en **[`README_AGENTS.md`](./README_AGENTS.md)** — léelo **primero**.
 > Este archivo suma solo lo **específico de este proyecto**.
 
+## Los dos principios (rigen todo)
+
+- **💛 «Claridad es Cariño»** es el principio rector: si algo no se entiende a la primera, está sin terminar.
+- **🧩 Hipermodularidad** es la forma de construir: piezas pequeñas, de un solo propósito, con su prueba. Archivos de
+  200 líneas (tope 250); lo vigila `tests/test_estructura.py`.
+
+Las reglas concretas están en [`README_AGENTS.md`](./README_AGENTS.md#los-dos-principios).
+
 ## Qué es este proyecto
 
 Plantilla insignia para **apps full-stack en Python** bajo **Spec-Driven Development (SDD)**.
