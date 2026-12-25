@@ -9,4 +9,4 @@ Documenta la **realidad construida**. Si los `docs/` no coinciden con el código
 | `data-dictionary/` | Diccionario de datos: qué significa cada tabla/columna, por schema. |
 | `decisions/` | ADRs (Architecture Decision Records): decisiones no triviales y su porqué. |
 | `business/` | Contexto de negocio: reglas, glosario del dominio, stakeholders. |
-| `audit/` | Notas de auditoría/cumplimiento y evidencias. |
+| `audit/` | Notas de auditoría/cumplimiento, evidencias e informes de las **juntas de auditoría**. |

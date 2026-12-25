@@ -107,5 +107,4 @@ Además de sus guardrails propios, cada agente materializado incluye estos, comu
 
 ## Alcance
 
-Prototipo en `ClearNote_Dev`; una vez sólido se **propaga a las demás plantillas** como artefacto portable
-(igual que `README_AGENTS.md`). El roster (ver [`_index.md`](./_index.md)) es el de esta plantilla; cada proyecto ajusta el suyo.
+Nace en `ClearNote_Dev` y se propaga a las demás plantillas como artefacto portable (igual que `README_AGENTS.md`). El roster (ver [`_index.md`](./_index.md)) es el de esta plantilla; cada proyecto ajusta el suyo.

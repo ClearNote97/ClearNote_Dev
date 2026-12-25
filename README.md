@@ -24,6 +24,10 @@ Plantilla **insignia** para construir **aplicaciones full-stack en Python** de f
 (**VS Code + Dev Containers + Docker + `uv`**), siguiendo **Spec-Driven Development (SDD)**: el diseño y la
 documentación guían el código, no al revés.
 
+Dos principios la orientan: **«Claridad es Cariño»** (lo que se entrega se entiende a la primera) e
+**hipermodularidad** (piezas pequeñas, de un solo propósito, con su prueba). Están en
+[`README_AGENTS.md`](./README_AGENTS.md#los-dos-principios).
+
 > **¿Cómo se colabora con un agente de IA en este repo?** El agente entra por **`AGENTS.md`** (que auto-lee) y
 > desde ahí llega al contrato **`README_AGENTS.md`** (agnóstico de herramienta). Este archivo es *qué es el
 > proyecto y cómo está organizado*.
@@ -147,6 +151,9 @@ bash scripts/smoke-test.sh      # salud: carpeta↔APP_NAME, sintaxis, guards de
 placeholder se derivan de ella (`<carpeta>_db`, `<carpeta>_admin`). La contraseña se genera sola en
 `secrets/db_password.txt` (nunca se versiona).
 
+> **¿El puerto 5432 ya está ocupado?** Cambia `DB_HOST_PORT` en `.env`: es el puerto en tu máquina, abierto solo para ti
+> (`127.0.0.1`). `DB_PORT` es el interno de los contenedores y no se toca.
+
 > ⚠️ **Si quieres otros nombres o tu propia contraseña de DB, fíjalos ANTES del primer `up`.** Postgres bautiza la
 > base, el usuario y la contraseña en su **primera** inicialización; cambiarlos después exige recrear el volumen.
 > Y si renombras la carpeta, `smoke-test.sh` te avisa (el mount y el workspace dejarían de coincidir).
@@ -211,7 +218,7 @@ ClearNote_Dev/
 │   ├── architecture/            #   el sistema ensamblado, narrado (incluye doc del esquema DB)
 │   ├── decisions/               #   ADRs (un archivo por decisión) + maestro consolidado a futuro
 │   ├── business/                #   dominio: glosario, reglas de negocio explicadas
-│   ├── audit/                   #   revisiones de seguridad/dependencias, cumplimiento
+│   ├── audit/                   #   revisiones de seguridad, cumplimiento e informes de las juntas de auditoría
 │   └── data-dictionary/         #   índice maestro + 1 archivo por tabla (subcarpeta por schema)
 │
 ├── src/                         # ⚙️ Nivel 5 — implementación (cumple el spec)
@@ -223,7 +230,8 @@ ClearNote_Dev/
 │
 ├── tests/                       # ✅ verifica el spec
 │   ├── backend/ … database/ … frontend/ … analytics/ … utils/   (unit — espejo de src/)
-│   └── acceptance/              #   "prueba de fuego" por feature (traza a spec/features/NNN)
+│   ├── acceptance/              #   "prueba de fuego" por feature (traza a spec/features/NNN)
+│   └── test_estructura.py · test_capas.py   (vigilan la hipermodularidad: tamaño y dirección de las capas)
 │
 ├── data/                        # 📦 datos (contenido no versionado): seeds · storage/{raw,processed,exports,mlmodels} · tests
 ├── notebooks/                   # 🔬 exploración interactiva (se promueve a src/ o tests/)
@@ -233,9 +241,11 @@ ClearNote_Dev/
 ├── assets/                      # 🎨 lo visual del proyecto: marca · imagenes · iconos · fuentes · diagramas
 ├── secrets/                     # 🔐 secretos de desarrollo (contenido en .gitignore)
 │
-├── spec_agents/                 # 🤖 roster de agentes (spec agnóstico) → se materializa a .claude/ o .opencode
+├── spec_agents/                 # 🤖 roster de agentes (spec agnóstico) → se materializa a .claude/ o .opencode · juntas de auditoría
+├── .github/workflows/           # 🧪 pruebas automáticas en GitHub
 ├── init.sh                      # 🚀 un comando: build+up+wait → gobernanza → deps → migraciones → smoke-test
 ├── docker-compose.yml           # db (imagen propia) + app-dev + servicios opcionales comentados
+├── ruff.toml                    # lint y formato
 ├── AGENTS.md · CLAUDE.md        # entrada para agentes de IA → apuntan al contrato
 └── README_AGENTS.md             # contrato de colaboración (agnóstico de herramienta)
 ```
@@ -244,6 +254,11 @@ ClearNote_Dev/
 
 **Constitución** gobierna → **Spec** define el *qué* → **Plan** el *cómo* → **Tareas** descomponen →
 **`src/`** implementa → **`tests/`** verifica contra los criterios → **`docs/`** explica lo construido.
+
+### Integración continua
+
+`.github/workflows/pruebas.yml` levanta el proyecto con `init.sh` en cada `push` a `main` y en cada PR: arranque completo,
+salud, lint, formato y pruebas, incluidas las de aislamiento contra PostgreSQL real.
 
 ### Un patrón que se repite: *granular + maestro*
 
@@ -289,6 +304,9 @@ Tres familias, alineadas con los tipos de trabajo del contrato (§2):
 - **Datos / analítica (opt-in):** pipeline `analytics-lead` → `data-ingestor` → `data-cleaner` → `sql-analyst` →
   `stats-analyst` / `ml-engineer` → `viz-specialist` → `insight-reporter`.
 - **Investigación (opt-in):** `literature-reviewer` + `academic-writer`.
+
+Aparte, las **juntas de auditoría** (`board-auditor`, `board-conciliator`): agentes nuevos que revisan el producto antes de
+entregarlo. Se convocan solo con tu aprobación ([procedimiento](./spec_agents/juntas-de-auditoria.md)).
 
 Se activan **bajo demanda** (lo decide `lead-architect`), nunca todos por defecto, y cada uno hereda guardrails
 universales (anti-sobrediseño, no-asumir, cero-secretos). Detalle: [`spec_agents/README.md`](./spec_agents/README.md).

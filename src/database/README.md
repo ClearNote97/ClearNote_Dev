@@ -6,7 +6,7 @@ Todo lo relativo a la base de datos.
 |---|---|
 | `admin/` | **Gobernanza**: roles, schemas, grants, RLS, audit, mantenimiento (SQL idempotente). |
 | `app/` | Modelos (SQLModel) y repositorios del schema transaccional `app`. |
-| `analytics/` | Queries y datasets del lado analítico (`gold`). |
+| `medallion/` | Warehouse por capas: `bronze` → `silver` → `gold` (DDL a mano, fuera de Alembic). |
 | `migrations/` | Entorno **Alembic**; las migraciones generadas van a `versions/`. |
 
 > **`connection.py`** es la **fuente única** de la resolución de conexión (gira sobre `APP_ENV`, secreto por

@@ -75,7 +75,7 @@ La vigila una prueba (`tests/test_estructura.py`), no la buena voluntad. `sandbo
 13. [Acelerador opcional: mapa de código para agentes (`graft`)](#13-acelerador-opcional-mapa-de-código-para-agentes-graft)
 14. [Juntas de auditoría](#14-juntas-de-auditoría)
 
-> **[Los dos principios](#los-dos-principios)** (arriba) rigen todas las secciones. **Secciones 1–10:** la **dinámica de trabajo** (agente ⇄ Dev Container). **Sección 11:** mi **estándar de código** para SQL. **Sección 12:** tratamiento de tablas materializadas. Las secciones 11–12 solo aplican cuando el proyecto se conecta a SQL (ver Eje 2 en §2).
+> **[Los dos principios](#los-dos-principios)** (arriba) rigen todas las secciones. **Secciones 1–10:** la **dinámica de trabajo** (agente ⇄ Dev Container). **Sección 11:** mi **estándar de código** para SQL. **Sección 12:** tratamiento de tablas materializadas. **Sección 13:** acelerador opcional. **Sección 14:** juntas de auditoría. Las 11–12 solo aplican cuando el proyecto se conecta a SQL (ver Eje 2 en §2).
 
 ---
 
