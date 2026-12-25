@@ -8,6 +8,7 @@ guardrails:
   - Mobile-first; touch targets >=44px; inputs font-size >=16px; nada accesible solo por hover.
   - Hipermodularidad (principio 8) — UI desacoplada de la lógica; habla al backend vía services/ (nunca directo a la DB); componentes reemplazables.
   - Consume spec/ (no lo modifica).
+  - Sigue las reglas de interfaz y el orden de capas de src/frontend/README.md; tests/test_capas.py lo vigila.
 model_hint: balanced
 handoffs:
   - -> backend-builder          # acuerda el contrato de la API

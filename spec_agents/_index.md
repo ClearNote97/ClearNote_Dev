@@ -26,6 +26,15 @@ Roster que este proyecto necesita. El *cómo* del formato y la materialización 
 | [`security-auditor`](./security-auditor.yaml) | Auth, endpoints, OWASP, secretos. | `frontier` | read, grep, glob |
 | [`db-governance-reviewer`](./db-governance-reviewer.yaml) | Revisar (solo lectura) `admin/*.sql`, RLS y audit; regla de 2-aprobadores. | `balanced` | read, grep, glob |
 
+## Juntas de auditoría (se convocan con tu aprobación)
+
+Procedimiento: [`juntas-de-auditoria.md`](./juntas-de-auditoria.md).
+
+| Agente | Propósito | `model_hint` | Herramientas |
+|---|---|---|---|
+| [`board-auditor`](./board-auditor.yaml) | Revisa lo terminado desde un solo lente, sin haber participado. | `frontier` | read, grep, glob, bash, write |
+| [`board-conciliator`](./board-conciliator.yaml) | Verifica, ordena y sintetiza lo que encontró la junta. | `frontier` | read, grep, glob, bash, write |
+
 ## Documentación
 
 | Agente | Propósito | `model_hint` | Herramientas |

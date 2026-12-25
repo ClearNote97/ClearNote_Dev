@@ -2,6 +2,9 @@
 
 La regla y su porqué están en README_AGENTS.md ("Los dos principios"). Si esta prueba falla, la
 salida es dividir por responsabilidad; no subir el número ni partir el archivo en dos mitades.
+
+¿Adoptas la plantilla en un proyecto con archivos largos? Anótalos en HEREDADOS con su tamaño de
+hoy. Desde ahí solo pueden encogerse: si crecen falla, y si bajan se actualiza el número.
 """
 
 import ast
@@ -11,54 +14,83 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 CARPETAS = ("src", "tests")
-META, TOPE, EXCEPCIONES = 200, 250, 0.10  # líneas por archivo; proporción que puede pasar de META
-TOPE_CLASE = 150
+ENTRADAS = "src/frontend/**/app.py"  # puntos de entrada: solo arrancan
+META, TOPE, TOLERANCIA = 200, 250, 0.10  # líneas por archivo; proporción que puede pasar de META
+TOPE_CLASE, TOPE_ENTRADA = 150, 40
+HEREDADOS: dict[str, int] = {}  # {"src/viejo.py": 612, "src/viejo.py::Clase": 300}
 
 
-def archivos(raiz: Path) -> list[Path]:
-    """Los .py del proyecto. Las migraciones generadas (versions/) no cuentan."""
-    todos = [p for carpeta in CARPETAS for p in (raiz / carpeta).rglob("*.py")]
-    return [p for p in todos if "versions" not in p.parts]
-
-
-def incumplimientos(raiz: Path) -> list[str]:
-    malos, largos, rutas = [], [], archivos(raiz)
-    for ruta in rutas:
+def medir(raiz: Path) -> list[tuple[str, int, int, int]]:
+    """(nombre, líneas, meta, tope) de cada archivo y clase. Las migraciones (versions/) no cuentan."""
+    medidas = []
+    entradas = set(raiz.glob(ENTRADAS))
+    for ruta in (p for carpeta in CARPETAS for p in (raiz / carpeta).rglob("*.py")):
+        if "versions" in ruta.parts:
+            continue
         nombre, texto = ruta.relative_to(raiz).as_posix(), ruta.read_text(encoding="utf-8")
-        lineas = len(texto.splitlines())
-        if lineas > TOPE:
-            malos.append(f"{nombre}: {lineas} líneas (tope {TOPE})")
-        elif lineas > META:
-            largos.append(f"{nombre}: {lineas} líneas")
+        limites = (TOPE_ENTRADA, TOPE_ENTRADA) if ruta in entradas else (META, TOPE)
+        medidas.append((nombre, len(texto.splitlines()), *limites))
         for nodo in ast.walk(ast.parse(texto)):
             if isinstance(nodo, ast.ClassDef):
-                tamano = nodo.end_lineno - nodo.lineno + 1
-                if tamano > TOPE_CLASE:
-                    malos.append(
-                        f"{nombre}: clase {nodo.name}, {tamano} líneas (tope {TOPE_CLASE})"
-                    )
-    if len(largos) > max(1, EXCEPCIONES * len(rutas)):
+                lineas = nodo.end_lineno - nodo.lineno + 1
+                medidas.append((f"{nombre}::{nodo.name}", lineas, TOPE_CLASE, TOPE_CLASE))
+    return medidas
+
+
+def incumplimientos(raiz: Path, heredados: dict[str, int]) -> list[str]:
+    medidas = medir(raiz)
+    malos, largos = [], []
+    for nombre, lineas, meta, tope in medidas:
+        if nombre in heredados:
+            antes = heredados[nombre]
+            if lineas > antes:
+                malos.append(f"{nombre}: creció de {antes} a {lineas} líneas; solo puede encogerse")
+            elif lineas <= meta:
+                malos.append(f"{nombre}: ya cumple ({lineas} líneas); quítalo de HEREDADOS")
+            elif lineas < antes:
+                malos.append(f"{nombre}: bajó a {lineas} líneas; actualiza su número en HEREDADOS")
+        elif lineas > tope:
+            malos.append(f"{nombre}: {lineas} líneas (tope {tope})")
+        elif lineas > meta:
+            largos.append(f"{nombre}: {lineas} líneas")
+    nombres = {nombre for nombre, *_ in medidas}
+    malos += [f"{n}: ya no existe; quítalo de HEREDADOS" for n in heredados if n not in nombres]
+    archivos = sum("::" not in nombre for nombre in nombres)
+    if len(largos) > max(1, TOLERANCIA * archivos):
         malos.append(f"Demasiados archivos por encima de {META} líneas: {largos}")
     return malos
 
 
 def test_el_proyecto_es_hipermodular():
-    assert incumplimientos(RAIZ) == []
+    assert incumplimientos(RAIZ, HEREDADOS) == []
+
+
+def proyecto(raiz: Path, archivos: dict[str, int | str]) -> Path:
+    for nombre, contenido in archivos.items():
+        ruta = raiz / nombre
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        texto = "x = 1\n" * contenido if isinstance(contenido, int) else contenido
+        ruta.write_text(texto, encoding="utf-8")
+    return raiz
 
 
 @pytest.mark.parametrize(
-    ("contenidos", "esperado"),
+    ("archivos", "heredados", "esperado"),
     [
-        ([], None),
-        (["x = 1\n" * TOPE], None),
-        (["x = 1\n" * (TOPE + 1)], "tope 250"),
-        (["x = 1\n" * (META + 1)] * 2, "Demasiados archivos"),
-        (["class A:\n" + "    x = 1\n" * TOPE_CLASE], "clase A"),
+        ({}, {}, None),
+        ({"src/a.py": TOPE}, {}, None),
+        ({"src/a.py": TOPE + 1}, {}, "tope 250"),
+        ({"src/a.py": META + 1, "src/b.py": META + 1}, {}, "Demasiados archivos"),
+        ({"src/a.py": "class A:\n" + "    x = 1\n" * TOPE_CLASE}, {}, "::A: 151 líneas"),
+        ({"src/frontend/app/app.py": TOPE_ENTRADA}, {}, None),
+        ({"src/frontend/app/app.py": TOPE_ENTRADA + 1}, {}, "tope 40"),
+        ({"src/a.py": 600}, {"src/a.py": 600}, None),
+        ({"src/a.py": 601}, {"src/a.py": 600}, "creció"),
+        ({"src/a.py": 599}, {"src/a.py": 600}, "actualiza su número"),
+        ({"src/a.py": META}, {"src/a.py": 600}, "ya cumple"),
+        ({}, {"src/a.py": 600}, "ya no existe"),
     ],
 )
-def test_la_regla_detecta_lo_que_debe(tmp_path, contenidos, esperado):
-    (tmp_path / "src").mkdir()
-    for i, contenido in enumerate(contenidos):
-        (tmp_path / "src" / f"m{i}.py").write_text(contenido, encoding="utf-8")
-    malos = incumplimientos(tmp_path)
+def test_la_regla_detecta_lo_que_debe(tmp_path, archivos, heredados, esperado):
+    malos = incumplimientos(proyecto(tmp_path, archivos), heredados)
     assert (malos == []) if esperado is None else (len(malos) == 1 and esperado in malos[0])

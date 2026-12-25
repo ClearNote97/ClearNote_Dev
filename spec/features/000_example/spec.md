@@ -14,6 +14,12 @@ _Una frase: qué problema del usuario resuelve esta feature._
 - [ ] **Claridad es Cariño:** _<quién>_, sin ayuda ni explicación previa, _<logra o entiende qué>_.
 - [ ] …
 
+## Honestidad
+_Lo que más daña la confianza no es un error: es un resultado que se da por bueno sin serlo._
+
+- **Lo que la persona no puede comprobar por su cuenta:** _p. ej. que no faltó ninguna fila._
+- **Cómo se lo demuestra el producto, o cómo le dice que no puede:** _p. ej. «Se cargaron 1.204 de 1.210; estas 6 no»._
+
 ## Actores y datos
 - **Actores/roles:** …
 - **Datos tocados:** _¿tabla nueva? ¿bitemporal? ¿PII? ¿tenant-scoped (RLS)?_

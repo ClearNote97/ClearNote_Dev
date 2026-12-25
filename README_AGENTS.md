@@ -19,10 +19,12 @@ se entiende a la primera, está sin terminar**. Ante dos opciones correctas, gan
 1. **La conclusión primero**, en una frase. Después el detalle, de lo general a lo específico.
 2. **Ninguna cifra sola.** Todo número lleva su comparación, su periodo o su significado.
 3. **Ningún término sin explicar**, en el mismo lugar donde aparece (nunca solo al pasar el mouse).
-4. **Los errores ayudan:** qué pasó, qué se conservó y qué hacer ahora.
-5. **Nada falla en silencio.** Un resultado equivocado sin aviso es el peor daño: lo dudoso, lo incompleto y lo que no
-   se verificó se dicen.
-6. **Una acción sugerida, no diez.** Cada opción o control extra debe justificarse.
+4. **Los errores ayudan:** qué pasó, qué se conservó y qué hacer ahora. **Un mensaje no adivina la causa:** si el código no
+   comprobó que el archivo está dañado, no lo dice. Una pista falsa es peor que una vaga.
+5. **Nada falla en silencio.** Un resultado equivocado sin aviso es el peor daño. **Un resultado vacío no es un éxito**,
+   aunque no haya dado error, y **lo parcial se dice parcial**, nunca «listo».
+6. **Una acción sugerida, no diez.** Ningún control sin función detrás, y se pregunta solo lo que únicamente la persona
+   puede responder; lo demás se decide bien por ella.
 7. **Tono amable y respetuoso**, sin alarmismo.
 
 Cambia la forma, no el principio: en una **pantalla** se responde qué pasa, por qué y qué hago ahora; en un **informe o
@@ -50,6 +52,8 @@ La vigila una prueba (`tests/test_estructura.py`), no la buena voluntad. `sandbo
 
 - [ ] Quien lo recibe lo entiende **sin preguntarme**.
 - [ ] Lo corrí de verdad, y digo qué verifiqué y qué no.
+- [ ] Lo probé con el **caso difícil**, no con el cómodo.
+- [ ] Los textos que describen lo que cambió (ayuda, README, mensajes) dicen lo de ahora.
 - [ ] Cada pieza hace una cosa y tiene su prueba.
 
 ---
@@ -69,6 +73,7 @@ La vigila una prueba (`tests/test_estructura.py`), no la buena voluntad. `sandbo
 11. [Estándar de conexión a SQL desde Python](#11-estándar-de-conexión-a-sql-desde-python-mío)
 12. [Tratamiento de las tablas materializadas — bitácora de jobs (estándar pendiente)](#12-tratamiento-de-las-tablas-materializadas--bitácora-de-ejecución-de-jobs-estándar-pendiente)
 13. [Acelerador opcional: mapa de código para agentes (`graft`)](#13-acelerador-opcional-mapa-de-código-para-agentes-graft)
+14. [Juntas de auditoría](#14-juntas-de-auditoría)
 
 > **[Los dos principios](#los-dos-principios)** (arriba) rigen todas las secciones. **Secciones 1–10:** la **dinámica de trabajo** (agente ⇄ Dev Container). **Sección 11:** mi **estándar de código** para SQL. **Sección 12:** tratamiento de tablas materializadas. Las secciones 11–12 solo aplican cuando el proyecto se conecta a SQL (ver Eje 2 en §2).
 
@@ -179,6 +184,14 @@ Me entero de lo que pasa por **dos vías**:
 1. **`docker exec`** → para *ejecutar* y capturar comportamiento vivo (una query, un traceback, un `df.shape`).
 2. **Lectura de archivos** → todo el workspace lo leo directo desde el host (no necesito `docker exec` para leer, solo para correr).
 
+### Un «procede» autoriza una sola etapa
+
+- Te muestro el plan **por etapas**. Tu «procede» vale para la etapa propuesta; al terminarla te digo qué quedó, qué no,
+  y espero tu visto bueno para la siguiente.
+- **La excepción es explícita** («procede con todo», «sigue hasta terminar»). Vale para lo que el plan mostró y termina
+  donde el plan dijo. Si aparece algo nuevo, pregunto.
+- Publicar, borrar o escribir fuera del proyecto se confirma siempre aparte.
+
 ---
 
 ## 6. Convención de carpetas: proteger el entregable
@@ -271,6 +284,9 @@ Con el flag de investigación encendido (§2), en `docs/` vive **todo lo que se 
 
 - **Reproducibilidad** — estándar universal, no exclusivo de datos: `uv.lock` versionado, semillas fijas, entorno determinista. Si `uv.lock` cambia, se commitea.
 - **Tests** — SIEMPRE fundamentales para la rigurosidad, en las tres ramas. Todo bug corregido lleva un **test que lo reproduce antes del fix**; cubrir happy path + edge case + caso vacío.
+- **Un arreglo se prueba con el caso difícil.** Antes de darlo por hecho: ¿esta prueba falla con el código viejo?, ¿y con
+  una entrada más corta, más grande o más rara? Si un arreglo rompe una prueba vieja, se lee la prueba contra lo
+  acordado antes de tocar el código: a veces la equivocada es ella.
 - **Corridas deterministas.** La **fecha de corte entra por parámetro**, nunca `now()`/`today()`, y queda sellada
   en el entregable y en el reporte de la corrida: correr dos veces el mismo corte da el mismo resultado. Ojo: el
   contenedor vive en **UTC**; una fecha de negocio se calcula en la zona horaria del negocio.
@@ -360,6 +376,7 @@ versión de Python, se verifica que las dependencias del proyecto tengan *wheels
 - **Reproducibilidad siempre.** `uv.lock` se versiona; el `.env` nunca.
 - **El `.env` nunca se versiona.** Credenciales solo en local; `.env.example` con placeholders.
 - **Una sola fuente de verdad para las decisiones** (`docs/`); mi memoria apunta a ella.
+- **Lo que se descarta también queda escrito** («no hacemos X, porque…»). Reabrirlo exige evidencia nueva.
 - **Al terminar, botas contenedor + imagen.** El host (WSL + tu agente) queda intacto y limpio para la próxima.
 - Siempre trabajamos desde **WSL**.
 
@@ -548,6 +565,25 @@ DO_NOT_TRACK=1 graft init
 
 ### Versionado del grafo
 Por defecto `graft` ignora `graft/`. Recomiendo lo contrario para conocimiento de equipo: **versiona los nodos** `graft/*.md` (viajan en el clone → el agente los lee al instante) y deja en `.gitignore` **solo el caché** `graft/.graph/`.
+
+---
+
+## 14. Juntas de auditoría
+
+Varios agentes **nuevos**, que no participaron en el trabajo, lo revisan desde ángulos distintos y lo contrastan con la
+realidad. Cuestan, y es un costo aceptado: encuentran lo que ni las pruebas ni quien lo construyó alcanzan a ver, sobre
+todo **resultados que se dan por buenos sin serlo**.
+
+- **Cuándo:** antes de entregar un producto a otras personas, al cerrar una versión y cuando tú la pidas. En los dos
+  primeros casos **la propongo yo**; convocarla es una etapa y espera tu «procede» (§5).
+- **Quiénes:** dos juntas de hasta cinco expertos (cómo está hecho · lo que recibe la persona) y tres conciliadores
+  en cadena (verdad → valor para la persona → doctrina). **«Claridad es Cariño» tiene silla en las dos juntas** y obliga
+  también al informe.
+- **Qué recibes:** qué mejoró, qué todavía no es cierto y qué te toca decidir, en palabras sencillas.
+- **Las decisiones son tuyas.** Lo que ya decidiste entra como restricción y no se vuelve a proponer.
+
+El procedimiento completo está en [`spec_agents/juntas-de-auditoria.md`](./spec_agents/juntas-de-auditoria.md); los
+informes quedan en `docs/audit/`.
 
 ---
 

@@ -10,7 +10,11 @@
 - **🧩 Hipermodularidad** es la forma de construir: piezas pequeñas, de un solo propósito, con su prueba. Archivos de
   200 líneas (tope 250); lo vigila `tests/test_estructura.py`.
 
-Las reglas concretas están en [`README_AGENTS.md`](./README_AGENTS.md#los-dos-principios).
+Las reglas concretas están en [`README_AGENTS.md`](./README_AGENTS.md#los-dos-principios). Dos más del contrato que conviene
+tener presentes desde el inicio:
+
+- **Un «procede» autoriza una sola etapa**, salvo que el usuario diga expresamente lo contrario (§5).
+- **Antes de entregar o cerrar versión, propón una junta de auditoría** (§14).
 
 ## Qué es este proyecto
 

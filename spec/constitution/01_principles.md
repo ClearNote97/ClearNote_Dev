@@ -25,7 +25,8 @@ entiende a la primera, está sin terminar**. Decide los empates de diseño; no a
 - Ninguna cifra sola, ningún término sin explicar y **una** acción sugerida, no diez.
 - Todo error dice **qué pasó, qué se conservó y qué hacer**. Nada falla en silencio.
 - La seguridad se nota poco: si un control vuelve tedioso el trabajo diario, se **rediseña** el control (no se quita).
-- **Cada spec incluye al menos un criterio de aceptación que compruebe este principio.**
+- **Cada spec incluye al menos un criterio de aceptación que compruebe este principio**, y llena su sección
+  **Honestidad**: qué no puede comprobar la persona y cómo se lo demuestra el producto.
 
 Las reglas completas, para cualquier tipo de producto, están en `README_AGENTS.md` ("Los dos principios").
 
@@ -106,6 +107,7 @@ de `src/` **no es decorativa: son fronteras.**
   Cambiar el framework de UI o el motor de datos debe tocar **una zona, no todo**. Ese desacople es lo que hace viable
   el Python-first *abierto* (ver `03_stack`).
 - **Acopla por contrato** (esquemas, `services`), nunca alcanzando "hacia adentro" de otro módulo. Colaboradores, no herencia.
+- La dirección de las capas la vigila `tests/test_capas.py`.
 - **Se divide por responsabilidad, no por líneas.** Convive con el principio 7: más archivos sí, más abstracciones no.
 
 ---

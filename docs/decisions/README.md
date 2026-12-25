@@ -7,7 +7,8 @@ Un archivo por decisión no trivial: `NNNN-titulo-corto.md`. Formato mínimo:
 - Estado: propuesta | aceptada | reemplazada por ADR-XXXX
 - Contexto: qué problema/fuerzas motivan la decisión
 - Decisión: qué se decidió
-- Consecuencias: qué se gana y qué se paga
+- No hacemos: opciones descartadas y por qué (reabrirlas exige evidencia nueva)
+- Consecuencias: qué se gana, qué se paga y qué textos hay que actualizar (ayuda, README, mensajes)
 ```
 
 > Las decisiones ya cerradas de gobernanza están narradas en `docs/architecture/gobernanza-db.md`;

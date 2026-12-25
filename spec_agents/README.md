@@ -74,7 +74,7 @@ plantillas de datos.
 > el trabajo real; **solo esos se materializan** (no todos por defecto).
 
 1. **Detecta el harness**: Claude Code/Helix → `.claude/agents/`; OpenCode → `.opencode/agent/`.
-2. **Por cada `<id>.yaml`** de esta carpeta (salvo `README.md` y `_index.md`):
+2. **Por cada `<id>.yaml`** de esta carpeta (los `.md` son documentación, no agentes):
    1. **¿Ya existe** un agente para ese rol (por `id` o por una capacidad equivalente que el harness ya traiga,
       p. ej. Helix ya tiene `code-reviewer`)? → **PREGUNTA** al usuario: *reusar el existente*, *reemplazar*, o
       *complementar*. **Nunca pisar en silencio.**
@@ -97,6 +97,7 @@ Además de sus guardrails propios, cada agente materializado incluye estos, comu
   (2+ intentos fallidos, o la solución crece más rápido que el problema), **DETENTE**. Replantea desde otra
   perspectiva (más simple) **o** escribe `BLOCKED: <qué falta o qué disyuntiva>` y **pide una conversación** con
   quien coordina. Amontonar complejidad no es progreso (principio 7, Simplicidad).
+- **Una aprobación, una etapa:** haz solo lo que te encargaron. Lo que veas fuera de tu tarea lo reportas, no lo cambias.
 - **No asumas el stack ni el alcance:** ante ambigüedad real, pregunta; no inventes (respeta `spec/` y `03_stack`).
 - **Los dos principios del contrato aplican a cada agente:** «Claridad es Cariño» (lo que entrega se entiende a la
   primera) e hipermodularidad (piezas pequeñas, un propósito, con su prueba). Van en el encargo de todo subagente,
