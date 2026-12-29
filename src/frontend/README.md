@@ -19,7 +19,9 @@ de abajo. Al backend se llega únicamente por `services/`, y a la base de datos 
 
 ## Reglas de interfaz
 
-Son «Claridad es Cariño» llevada a la pantalla. Cada una se comprueba, no se supone.
+Son «Claridad es Cariño» llevada a la pantalla. Cada una se comprueba, no se supone. **Antes de diseñar**, lee el tema del
+estándar que te sirva: [pantallas y tableros](../../estandar/temas/pantallas.md) (jerarquía, color, gráficos) o
+[acciones y mensajes](../../estandar/temas/acciones.md) (botones, «Deshacer», esperas). Aquí va lo que esos no cubren:
 
 - **Tamaño mínimo e idioma más largo, desde el inicio.** Se fija la pantalla más pequeña que se soporta y se prueba ahí,
   con los textos más largos: nada se corta y la acción principal se ve.

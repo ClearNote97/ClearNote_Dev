@@ -20,7 +20,8 @@ se entiende a la primera, está sin terminar**. Ante dos opciones correctas, gan
 2. **Ninguna cifra sola.** Todo número lleva su comparación, su periodo o su significado.
 3. **Ningún término sin explicar**, en el mismo lugar donde aparece (nunca solo al pasar el mouse).
 4. **Los errores ayudan:** qué pasó, qué se conservó y qué hacer ahora. **Un mensaje no adivina la causa:** si el código no
-   comprobó que el archivo está dañado, no lo dice. Una pista falsa es peor que una vaga.
+   comprobó que el archivo está dañado, no lo dice. Una pista falsa es peor que una vaga. Va junto a lo que falló y no
+   culpa a la persona.
 5. **Nada falla en silencio.** Un resultado equivocado sin aviso es el peor daño. **Un resultado vacío no es un éxito**,
    aunque no haya dado error, y **lo parcial se dice parcial**, nunca «listo».
 6. **Una acción sugerida, no diez.** Ningún control sin función detrás, y se pregunta solo lo que únicamente la persona
@@ -36,17 +37,27 @@ existe; en mis **respuestas**, primero el resultado y luego lo que necesitas dec
 Piezas pequeñas, con un solo propósito, que se leen de una sentada, se prueban solas y se cambian sin arrastrar a las demás.
 
 - **Tamaño:** un `.py` apunta a **200 líneas** como máximo; tope duro **250**, y a lo sumo el 10 % pasa de 200. Una clase,
-  máximo 150. El punto de entrada (`app.py`, `run_pipeline.py`) solo arranca: unas 40 líneas.
+  máximo 150. Pasar de 200 es una **alarma para revisar**, no una orden de cortar. El punto de entrada (`app.py`,
+  `run_pipeline.py`) solo arranca: unas 40 líneas.
 - **Núcleo puro, bordes aparte:** la lógica del negocio no importa la interfaz, la base de datos ni el formato del
   archivo. Esos son adaptadores: cambiar uno toca **una zona, no todo**.
 - **Las capas van en una sola dirección** y se hablan por contrato (funciones, esquemas), nunca metiendo la mano en el
   interior de otro módulo. Colaboradores, no herencia.
 - **Vale para todo:** una consulta por `.sql`, un notebook por pregunta, una hoja de tablero por tema, un `README.md` por
   carpeta.
-- **Sin trampa:** se divide por **responsabilidad**, no por número de líneas. Un módulo de menos de ~40 líneas explica en
-  su docstring por qué existe solo.
+- **Sin trampa:** se divide por **responsabilidad**, no por número de líneas, y solo si **el conjunto queda más simple**: lo
+  que siempre cambia junto se queda junto. Un módulo de menos de ~40 líneas explica en su docstring por qué existe solo.
 
 La vigila una prueba (`tests/test_estructura.py`), no la buena voluntad. `sandbox/` y `notebooks/` quedan libres: ahí se explora.
+
+### 📐 El estándar (el detalle, cuando haga falta)
+
+Los principios dicen hacia dónde; [`estandar/`](./estandar/INICIO.md) trae las **buenas prácticas concretas**, cada una con
+su fuente. **Antes de** partir un módulo, nombrar algo, o diseñar una pantalla, un gráfico, un botón o un mensaje, el
+agente lee `INICIO.md` y abre **solo** el tema que le sirve. No carga la carpeta completa.
+
+- **Manda este contrato** (y la constitución, si el proyecto la tiene). Si una regla choca con ellos, se dice.
+- **Una excepción se anota como decisión** (§7), con el código de la regla y el porqué.
 
 ### Antes de decir «listo»
 
@@ -55,6 +66,7 @@ La vigila una prueba (`tests/test_estructura.py`), no la buena voluntad. `sandbo
 - [ ] Lo probé con el **caso difícil**, no con el cómodo.
 - [ ] Los textos que describen lo que cambió (ayuda, README, mensajes) dicen lo de ahora.
 - [ ] Cada pieza hace una cosa y tiene su prueba.
+- [ ] Cumple el tema del [estándar](./estandar/INICIO.md) que le corresponde, o la excepción quedó anotada.
 
 ---
 
@@ -221,7 +233,8 @@ infra/deploy/ → desplegar a un servidor (compose de producción, proxy). Se bo
 **Sin `output/`:** el entregable es el código / la app corriendo. Los outputs de analítica van a su casa
 (la DB `gold`, `data/storage/`), **nunca** a una carpeta única ni dentro de `src/`.
 
-**Universal en ambas variantes:** `tests/` siempre, `docs/` siempre, `assets/` para todo lo visual del proyecto
+**Universal en ambas variantes:** `tests/` siempre, `docs/` siempre, `estandar/` (buenas prácticas, copia idéntica
+en todos), `assets/` para todo lo visual del proyecto
 (marca, imágenes, íconos, fuentes, diagramas), `README.md` por carpeta, y el patrón de placeholders. Las salidas de
 empaquetado (`build/`, `dist/`) nunca se versionan.
 
@@ -246,7 +259,7 @@ La documentación debe ser **fácil de entender para tus yos futuros y para mí 
 
 | Capa | Archivo(s) | Qué contiene | Audiencia |
 |---|---|---|---|
-| **1. Cómo trabajamos** | `README_AGENTS.md` | El contrato agente ⇄ tú (este archivo; genérico, igual en cada repo) | Tú + yo |
+| **1. Cómo trabajamos** | `README_AGENTS.md` y `estandar/` | El contrato agente ⇄ tú (este archivo) y las buenas prácticas al detalle. Genéricos, iguales en cada repo | Tú + yo |
 | **2. Qué es el proyecto** | `README.md` (raíz) | Objetivo, qué ingiere/produce, cómo se corre, stack (único por repo) — **documento vivo** | Todos |
 | **3. Por qué se decidió** | Bitácora de decisiones en `docs/` | Decisiones de diseño no triviales + su *por qué* | Tú + yo (futuro) |
 | **4. Qué hace cada carpeta** | `README.md` por carpeta | Los mini-READMEs de §6 | Quien entra a la carpeta |
@@ -279,6 +292,9 @@ Con el flag de investigación encendido (§2), en `docs/` vive **todo lo que se 
 ---
 
 ## 8. Mejores prácticas: transversales + por tipo de trabajo
+
+Las de módulos, lenguaje, pantallas, tableros y mensajes están en [`estandar/`](./estandar/INICIO.md); aquí, las de datos,
+pruebas y operación.
 
 ### Transversales (aplican a TODO tipo de trabajo)
 

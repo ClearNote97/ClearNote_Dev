@@ -23,12 +23,14 @@ entiende a la primera, está sin terminar**. Decide los empates de diseño; no a
 
 - Cada pantalla responde **qué pasa, por qué y qué hago ahora**, con la conclusión primero.
 - Ninguna cifra sola, ningún término sin explicar y **una** acción sugerida, no diez.
-- Todo error dice **qué pasó, qué se conservó y qué hacer**. Nada falla en silencio.
+- Todo error dice **qué pasó, qué se conservó y qué hacer**, junto a lo que falló y sin culpar. Nada falla en silencio.
 - La seguridad se nota poco: si un control vuelve tedioso el trabajo diario, se **rediseña** el control (no se quita).
 - **Cada spec incluye al menos un criterio de aceptación que compruebe este principio**, y llena su sección
   **Honestidad**: qué no puede comprobar la persona y cómo se lo demuestra el producto.
 
-Las reglas completas, para cualquier tipo de producto, están en `README_AGENTS.md` ("Los dos principios").
+Las reglas completas, para cualquier tipo de producto, están en `README_AGENTS.md` ("Los dos principios"). Cómo se aplican a
+pantallas, botones, esperas y nombres está en [`estandar/`](../../estandar/INICIO.md), que detalla esta constitución y nunca
+manda sobre ella.
 
 ## 1. Spec-first (el spec manda)
 
@@ -65,7 +67,11 @@ La opción segura es la que viene de fábrica; relajarla es una decisión explí
 - **Least-privilege** en la base de datos: roles acotados, `REVOKE public`, RLS activo (ver `docs/architecture/gobernanza-db.md`).
 - ⭐ **Regla de dos aprobadores:** cualquier cambio que **desactive o altere RLS o auditoría** exige
   **dos revisores humanos** (branch protection + CODEOWNERS). No hay atajo de una sola persona.
-- Las **acciones destructivas** se confirman antes de ejecutarse. Endpoints de test/debug no llegan a producción.
+- **En el producto, lo irreversible se confirma** y dice exactamente qué se pierde. Lo que se puede revertir no pregunta:
+  se hace y ofrece «Deshacer» o papelera, porque una pregunta que sale siempre se acepta sin leer
+  ([CB-011](../../estandar/reglas/CB-011.md)).
+- **El agente sí pide permiso siempre** antes de borrar, publicar o escribir fuera del proyecto (contrato §5).
+- Endpoints de test/debug no llegan a producción.
 
 ## 5. Gobernanza de datos explícita
 
@@ -91,6 +97,8 @@ La complejidad se paga siempre; se agrega solo cuando el problema la exige, no "
 - Los opcionales del stack (frameworks, orquestadores) se **activan cuando se necesitan**, no antes.
 - **Un** framework por rol (una UI, un ORM). No mezclar motores que compiten (ver `03_stack`).
 - Preferir lo explícito y legible sobre lo ingenioso.
+- **Empezar junto y separar después:** otro servicio, base o repositorio exige una razón escrita
+  ([CB-003](../../estandar/reglas/CB-003.md)).
 - **Anti-atasco:** si la complejidad crece sin resolver (2+ intentos fallidos), **parar y replantear** desde
   otra perspectiva, o pedir conversación. Amontonar complejidad no es progreso.
 
@@ -108,7 +116,9 @@ de `src/` **no es decorativa: son fronteras.**
   el Python-first *abierto* (ver `03_stack`).
 - **Acopla por contrato** (esquemas, `services`), nunca alcanzando "hacia adentro" de otro módulo. Colaboradores, no herencia.
 - La dirección de las capas la vigila `tests/test_capas.py`.
-- **Se divide por responsabilidad, no por líneas.** Convive con el principio 7: más archivos sí, más abstracciones no.
+- **Se divide por responsabilidad, no por líneas,** y solo si el conjunto queda más simple
+  ([módulos y límites](../../estandar/temas/modulos.md)). Pasar de 200 es una alarma para revisar. Convive con el
+  principio 7: más archivos sí, más abstracciones no.
 
 ---
 

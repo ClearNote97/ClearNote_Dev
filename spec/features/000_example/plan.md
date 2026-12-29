@@ -13,6 +13,10 @@ _Componentes tocados (frontend / backend / database / analytics) y cómo se cone
 ## Contratos
 _Endpoints / esquemas / eventos. Si es transversal, va también en `spec/contracts/`._
 
+## Estándar
+_Temas de [`estandar/`](../../../estandar/INICIO.md) que aplican, y las excepciones con su porqué, p. ej. «CB-010: dos hojas,
+porque…»._
+
 ## Estrategia de pruebas
 - Unit (espejo de `src/`): …
 - Acceptance (contra el `spec.md`): `tests/acceptance/…`

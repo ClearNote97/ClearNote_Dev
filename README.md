@@ -26,7 +26,8 @@ documentación guían el código, no al revés.
 
 Dos principios la orientan: **«Claridad es Cariño»** (lo que se entrega se entiende a la primera) e
 **hipermodularidad** (piezas pequeñas, de un solo propósito, con su prueba). Están en
-[`README_AGENTS.md`](./README_AGENTS.md#los-dos-principios).
+[`README_AGENTS.md`](./README_AGENTS.md#los-dos-principios). El detalle de cómo aplicarlos,
+con la fuente de cada regla, está en [`estandar/`](./estandar/INICIO.md).
 
 > **¿Cómo se colabora con un agente de IA en este repo?** El agente entra por **`AGENTS.md`** (que auto-lee) y
 > desde ahí llega al contrato **`README_AGENTS.md`** (agnóstico de herramienta). Este archivo es *qué es el
@@ -214,6 +215,8 @@ ClearNote_Dev/
 │           ├── plan.md          #     Nivel 3 — el CÓMO
 │           └── tasks.md         #     Nivel 4 — descomposición
 │
+├── estandar/                    # 📐 buenas prácticas con su fuente: INICIO.md → tema → regla (se abre solo lo necesario)
+│
 ├── docs/                        # 📖 cómo y por qué es así (descriptivo)
 │   ├── architecture/            #   el sistema ensamblado, narrado (incluye doc del esquema DB)
 │   ├── decisions/               #   ADRs (un archivo por decisión) + maestro consolidado a futuro
@@ -231,7 +234,7 @@ ClearNote_Dev/
 ├── tests/                       # ✅ verifica el spec
 │   ├── backend/ … database/ … frontend/ … analytics/ … utils/   (unit — espejo de src/)
 │   ├── acceptance/              #   "prueba de fuego" por feature (traza a spec/features/NNN)
-│   └── test_estructura.py · test_capas.py   (vigilan la hipermodularidad: tamaño y dirección de las capas)
+│   └── test_estructura.py · test_capas.py · test_estandar.py   (vigilan tamaño, dirección de las capas y el estándar)
 │
 ├── data/                        # 📦 datos (contenido no versionado): seeds · storage/{raw,processed,exports,mlmodels} · tests
 ├── notebooks/                   # 🔬 exploración interactiva (se promueve a src/ o tests/)
