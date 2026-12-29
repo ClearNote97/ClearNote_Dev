@@ -1,6 +1,6 @@
 """Hipermodularidad: un archivo, un propósito, y que se lea de una sentada.
 
-La regla y su porqué están en README_AGENTS.md ("Los dos principios"). Si esta prueba falla, la
+La regla y su porqué están en docs/contrato/principios.md. Si esta prueba falla, la
 salida es dividir por responsabilidad; no subir el número ni partir el archivo en dos mitades.
 
 ¿Adoptas la plantilla en un proyecto con archivos largos? Anótalos en HEREDADOS con su tamaño de

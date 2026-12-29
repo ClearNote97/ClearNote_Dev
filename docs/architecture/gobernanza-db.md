@@ -212,7 +212,8 @@ El trigger lee `current_setting('app.current_user_id', true)`, `current_setting(
   completa (PII redactada) + `changed_fields` opcional; campo `layer`. (U/D serán raras por diseño.)
 - **`admin.job_run`** + **`admin.job_step`** — **EJECUCIÓN** de la analítica (bronze/silver/gold). Patrón
   *1 job → SP orquestador → SPs hijos*: `job_run` (corrida) padre de `job_step` (cada SP: `status`,
-  `rows_affected`, `error_message`) → **pinpoint del paso que falló**. Consistente con §9 (EN_CURSO/EXITO/FALLO).
+  `rows_affected`, `error_message`) → **pinpoint del paso que falló**. Consistente con la
+  [bitácora de jobs](../contrato/sql/jobs.md) (EN_CURSO/EXITO/FALLO).
 - **Vista `admin.v_execution_timeline`** — une audit_log + job_run + job_step (el "panel único" sin forzar una sola tabla).
 - Todo en `admin`, append-only, monotemporal.
 

@@ -70,7 +70,7 @@ Python-first es el punto de partida; cada respuesta se **registra aquí**. Pregu
 6. **Ejecución / despliegue:** ¿basta dev local con Docker, o hay orquestación (Prefect) / reverse proxy / deploy?
 
 > El agente en sesión **dispara** esta conversación en el arranque (Estado 0) y **no asume**: pregunta y, al
-> decidir, actualiza este archivo. El ritual está en `README_AGENTS.md` §9.
+> decidir, actualiza este archivo. El ritual está en [`proyecto-nuevo.md`](../../docs/contrato/proyecto-nuevo.md).
 >
 > *(Opcional, según el harness: para conducir bien esta interrogación puedes apoyarte en una skill de
 > levantamiento de requisitos — p. ej. `grill-me` en Helix. Es un mecanismo del harness, no una dependencia

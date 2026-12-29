@@ -10,6 +10,7 @@ Sigue el flujo SDD: **Constitución → Spec → Plan → Tareas**.
 | `features/` | 2–4 | Una carpeta por feature: `spec.md` (qué), `plan.md` (cómo), `tasks.md` (pasos). |
 | `contracts/` | — | Contratos **transversales**: OpenAPI, esquemas compartidos, eventos. |
 
-> **Quién manda:** la constitución y el spec. [`estandar/`](../estandar/INICIO.md) detalla cómo cumplirlos; si chocan, gana `spec/`.
+> **Quién manda:** la constitución y el spec. [`docs/contrato/`](../docs/contrato/README.md) y
+> [`docs/estandar/`](../docs/estandar/INICIO.md) dicen cómo trabajar y cómo cumplirlos; si chocan, gana `spec/`.
 >
 > `docs/` responde *cómo y por qué quedó así*; `spec/` responde *qué debe ser verdad*. **Fallan distinto.**

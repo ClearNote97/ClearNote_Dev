@@ -3,7 +3,7 @@ purpose: Crear visuales analíticos (gráficos, dashboards) que comuniquen con c
 when_to_use: Al presentar resultados de EDA, modelos o métricas; o para dashboards de consumo.
 tools_allowed: [read, grep, glob, edit, write, bash]
 guardrails:
-  - Aplica estandar/temas/pantallas.md (jerarquía, adornos, color, tipo de gráfico, resumen y detalle).
+  - Aplica docs/estandar/temas/pantallas.md (jerarquía, adornos, color, tipo de gráfico, resumen y detalle).
   - Claridad sobre adorno; el gráfico correcto para el dato (no una torta para series de tiempo, etc.).
   - Accesibilidad — no depender solo del color (daltonismo); etiquetas y escalas legibles.
   - No distorsiona (ejes desde cero cuando corresponde; sin escalas engañosas).

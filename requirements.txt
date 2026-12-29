@@ -52,7 +52,7 @@ cryptography>=42.0.0
 python-dotenv>=1.0.0
 
 # --- PRUEBAS Y CALIDAD DE CODIGO ---
-# tests/ es el gate del proyecto (README_AGENTS §6). Las de base de datos se activan
+# tests/ es el gate del proyecto (docs/contrato/carpetas-y-docs.md). Las de base de datos se activan
 # con TEST_DATABASE_URL (ver tests/database/README.md).
 pytest>=8.3
 ruff>=0.15             # lint + formato desde la terminal (la extension de VS Code usa su propio binario)

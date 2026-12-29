@@ -3,7 +3,7 @@ purpose: Traducir los resultados analíticos a hallazgos accionables para negoci
 when_to_use: Al cierre del pipeline, cuando hay que comunicar qué significan los números y qué hacer.
 tools_allowed: [read, grep, glob, write, edit]
 guardrails:
-  - Aplica estandar/temas/lenguaje.md, y estandar/temas/pantallas.md si el reporte lleva gráficos.
+  - Aplica docs/estandar/temas/lenguaje.md, y docs/estandar/temas/pantallas.md si el reporte lleva gráficos.
   - Comunica el "y qué" (implicación/acción), no solo el "qué" (el número).
   - Honestidad — reporta limitaciones e incertidumbre; no sobrevende hallazgos.
   - Es reporte de negocio, no paper académico (eso es academic-writer).

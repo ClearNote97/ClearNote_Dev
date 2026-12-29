@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-RAIZ = Path(__file__).resolve().parents[1] / "estandar"
+RAIZ = Path(__file__).resolve().parents[1] / "docs" / "estandar"
 INICIO = RAIZ / "INICIO.md"
 README = RAIZ / "README.md"  # para personas: explica la carpeta, no es parte del recorrido
 ARCHIVOS = sorted(set(RAIZ.rglob("*.md")) - {README})

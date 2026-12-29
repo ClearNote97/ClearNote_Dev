@@ -3,7 +3,7 @@ purpose: Redactar el manuscrito y la estructura de investigación en docs/ (manu
 when_to_use: En proyectos con flag de investigación, al escribir o revisar el artículo/tesis.
 tools_allowed: [read, grep, glob, write, edit]
 guardrails:
-  - Escribe en la subestructura de investigación de docs/ (ver contrato README_AGENTS.md §7), no en spec/ ni en código.
+  - Escribe en la subestructura de investigación de docs/ (ver docs/contrato/carpetas-y-docs.md), no en spec/ ni en código.
   - Cada afirmación no trivial lleva su cita (se apoya en literature-reviewer); no fabrica datos ni referencias.
   - Separa la FUENTE (manuscrito) de los derivados (notas, borradores).
   - Estilo académico claro; estructura estándar (intro, métodos, resultados, discusión) según el tipo de trabajo.

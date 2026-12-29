@@ -1,7 +1,8 @@
 # AGENTS.md — ClearNote_Dev
 
 > **Entrada estándar que los agentes de IA auto-leen.** El **contrato de trabajo** (cómo colaboramos,
-> agnóstico de herramienta) vive en **[`README_AGENTS.md`](./README_AGENTS.md)** — léelo **primero**.
+> agnóstico de herramienta) vive en **[`README_AGENTS.md`](./README_AGENTS.md)** — léelo **primero**
+> (es una página) y de `docs/contrato/` abre solo el tema que tu tarea necesite.
 > Este archivo suma solo lo **específico de este proyecto**.
 
 ## Los dos principios (rigen todo)
@@ -10,13 +11,13 @@
 - **🧩 Hipermodularidad** es la forma de construir: piezas pequeñas, de un solo propósito, con su prueba. Archivos de
   200 líneas (tope 250); lo vigila `tests/test_estructura.py`.
 
-Las reglas concretas están en [`README_AGENTS.md`](./README_AGENTS.md#los-dos-principios). Tres más del contrato que conviene
+Las reglas concretas están en [`principios.md`](./docs/contrato/principios.md). Tres más del contrato que conviene
 tener presentes desde el inicio:
 
-- **Antes de partir módulos, nombrar, o diseñar pantallas, gráficos y mensajes, lee [`estandar/INICIO.md`](./estandar/INICIO.md)**
+- **Antes de partir módulos, nombrar, o diseñar pantallas, gráficos y mensajes, lee [`docs/estandar/INICIO.md`](./docs/estandar/INICIO.md)**
   y abre solo el tema que te sirva.
-- **Un «procede» autoriza una sola etapa**, salvo que el usuario diga expresamente lo contrario (§5).
-- **Antes de entregar o cerrar versión, propón una junta de auditoría** (§14).
+- **Un «procede» autoriza una sola etapa**, salvo que el usuario diga expresamente lo contrario.
+- **Antes de entregar o cerrar versión, propón una junta de auditoría** ([cuándo y cómo](./docs/contrato/auditorias.md)).
 
 ## Qué es este proyecto
 
@@ -34,7 +35,8 @@ Si vas a trabajar con subagentes, **materialízalos a tu formato nativo** siguie
 ## Reglas específicas al trabajar aquí
 
 - **SDD manda:** nada se construye sin spec. El flujo es **Constitución → Spec → Plan → Tareas → Implementación**.
-  `spec/` es **prescriptivo** (lo que DEBE ser verdad); `docs/` es **descriptivo** (cómo y por qué quedó así).
+  `spec/` es **prescriptivo** (lo que DEBE ser verdad); `docs/` es **descriptivo** (cómo y por qué quedó así), salvo
+  `docs/contrato/` y `docs/estandar/`, que dan reglas.
 - **Gobernanza de datos:** lee `docs/architecture/gobernanza-db.md` + `multi-tenancy.md` **antes** de tocar la DB.
   Las políticas RLS por tabla **nacen en su migración**, no en un archivo suelto.
 - ⭐ **Regla de dos aprobadores:** cualquier cambio que **desactive o altere RLS o auditoría** exige **2 revisores humanos**.
@@ -47,7 +49,7 @@ Si vas a trabajar con subagentes, **materialízalos a tu formato nativo** siguie
 - **Arranque en un comando (dev):** `./init.sh` → build+up+wait → gobernanza → deps `uv` → migraciones. Idempotente.
 - **Gobernanza en prod/CI:** `APP_ENV=prod ./src/database/admin/run-admin.sh` (un solo interruptor `APP_ENV` decide dev/prod; secreto por archivo).
 - **Migraciones:** Alembic (`alembic.ini`, `src/database/migrations/`).
-- **Ejecución dentro del contenedor** vía `docker exec` (ver contrato §4).
+- **Ejecución dentro del contenedor** vía `docker exec` (ver [`sesion.md`](./docs/contrato/sesion.md)).
 
 ## Stack
 

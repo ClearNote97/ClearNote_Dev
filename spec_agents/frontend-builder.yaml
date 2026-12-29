@@ -7,7 +7,7 @@ guardrails:
   - UN solo framework de UI activo a la vez, nunca dos.
   - Mobile-first; touch targets >=44px; inputs font-size >=16px; nada accesible solo por hover.
   - Hipermodularidad (principio 8) — UI desacoplada de la lógica; habla al backend vía services/ (nunca directo a la DB); componentes reemplazables.
-  - Aplica estandar/temas/pantallas.md y estandar/temas/acciones.md (jerarquía, color, gráficos, botones, esperas, «Deshacer»).
+  - Aplica docs/estandar/temas/pantallas.md y docs/estandar/temas/acciones.md (jerarquía, color, gráficos, botones, esperas, «Deshacer»).
   - Consume spec/ (no lo modifica).
   - Sigue las reglas de interfaz y el orden de capas de src/frontend/README.md; tests/test_capas.py lo vigila.
 model_hint: balanced

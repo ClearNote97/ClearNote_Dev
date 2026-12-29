@@ -26,8 +26,8 @@ documentación guían el código, no al revés.
 
 Dos principios la orientan: **«Claridad es Cariño»** (lo que se entrega se entiende a la primera) e
 **hipermodularidad** (piezas pequeñas, de un solo propósito, con su prueba). Están en
-[`README_AGENTS.md`](./README_AGENTS.md#los-dos-principios). El detalle de cómo aplicarlos,
-con la fuente de cada regla, está en [`estandar/`](./estandar/INICIO.md).
+[`principios.md`](./docs/contrato/principios.md). El detalle de cómo aplicarlos,
+con la fuente de cada regla, está en [`docs/estandar/`](./docs/estandar/INICIO.md).
 
 > **¿Cómo se colabora con un agente de IA en este repo?** El agente entra por **`AGENTS.md`** (que auto-lee) y
 > desde ahí llega al contrato **`README_AGENTS.md`** (agnóstico de herramienta). Este archivo es *qué es el
@@ -37,7 +37,7 @@ con la fuente de cada regla, está en [`estandar/`](./estandar/INICIO.md).
 
 ## 🔄 Flujo de trabajo
 
-El mismo recorrido para cualquier aplicación. Cada paso tiene su carpeta y su comprobación; nada se da por terminado sin pasar por la verificación. El carril de abajo muestra **qué queda documentado** en cada paso: `spec/` dice lo que debe ser verdad y `docs/` explica lo construido y por qué (§7 de [`README_AGENTS.md`](./README_AGENTS.md)).
+El mismo recorrido para cualquier aplicación. Cada paso tiene su carpeta y su comprobación; nada se da por terminado sin pasar por la verificación. El carril de abajo muestra **qué queda documentado** en cada paso: `spec/` dice lo que debe ser verdad y `docs/` explica lo construido y por qué ([carpetas y documentación](./docs/contrato/carpetas-y-docs.md)).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/diagramas/flujo-trabajo-oscuro.svg">
@@ -169,7 +169,7 @@ placeholder se derivan de ella (`<carpeta>_db`, `<carpeta>_admin`). La contrase�
 > en `docker-compose.yml` ni en `devcontainer.json`. Para reactivarla: `COMPOSE_PROFILES=db`.
 
 > **Estado 0 → N:** en un proyecto recién nacido, `init.sh` **genera** `pyproject.toml` + `uv.lock` (consolidan el
-> entorno reproducible: **commitéalos**). Detalle en el contrato `README_AGENTS.md` §9.
+> entorno reproducible: **commitéalos**). Detalle en [`proyecto-nuevo.md`](./docs/contrato/proyecto-nuevo.md).
 
 ---
 
@@ -215,12 +215,12 @@ ClearNote_Dev/
 │           ├── plan.md          #     Nivel 3 — el CÓMO
 │           └── tasks.md         #     Nivel 4 — descomposición
 │
-├── estandar/                    # 📐 buenas prácticas con su fuente: INICIO.md → tema → regla (se abre solo lo necesario)
-│
 ├── docs/                        # 📖 cómo y por qué es así (descriptivo)
 │   ├── architecture/            #   el sistema ensamblado, narrado (incluye doc del esquema DB)
 │   ├── decisions/               #   ADRs (un archivo por decisión) + maestro consolidado a futuro
 │   ├── business/                #   dominio: glosario, reglas de negocio explicadas
+│   ├── contrato/                #   🤝 cómo trabajamos, por temas (el inicio es README_AGENTS.md)
+│   ├── estandar/                #   📐 buenas prácticas con su fuente: INICIO.md → tema → regla (se abre solo lo necesario)
 │   ├── audit/                   #   revisiones de seguridad, cumplimiento e informes de las juntas de auditoría
 │   └── data-dictionary/         #   índice maestro + 1 archivo por tabla (subcarpeta por schema)
 │
@@ -234,7 +234,7 @@ ClearNote_Dev/
 ├── tests/                       # ✅ verifica el spec
 │   ├── backend/ … database/ … frontend/ … analytics/ … utils/   (unit — espejo de src/)
 │   ├── acceptance/              #   "prueba de fuego" por feature (traza a spec/features/NNN)
-│   └── test_estructura.py · test_capas.py · test_estandar.py   (vigilan tamaño, dirección de las capas y el estándar)
+│   └── test_estructura.py · test_capas.py · test_estandar.py · test_contrato.py   (vigilan tamaño, capas, estándar y contrato)
 │
 ├── data/                        # 📦 datos (contenido no versionado): seeds · storage/{raw,processed,exports,mlmodels} · tests
 ├── notebooks/                   # 🔬 exploración interactiva (se promueve a src/ o tests/)
@@ -250,7 +250,7 @@ ClearNote_Dev/
 ├── docker-compose.yml           # db (imagen propia) + app-dev + servicios opcionales comentados
 ├── ruff.toml                    # lint y formato
 ├── AGENTS.md · CLAUDE.md        # entrada para agentes de IA → apuntan al contrato
-└── README_AGENTS.md             # contrato de colaboración (agnóstico de herramienta)
+└── README_AGENTS.md             # el contrato, página de inicio (el detalle, en docs/contrato/)
 ```
 
 ### La lógica en una frase
@@ -300,7 +300,7 @@ necesita**, de forma **agnóstica de herramienta**, en [`spec_agents/`](./spec_a
 agentes*. El agente en sesión (Claude Code / Helix **o** OpenCode) **materializa** ese spec a su formato nativo
 (`.claude/agents/*.md` o `.opencode/agent/*.yaml`), reutilizando lo que el harness ya traiga.
 
-Tres familias, alineadas con los tipos de trabajo del contrato (§2):
+Tres familias, alineadas con los tipos de trabajo del [contrato](./docs/contrato/practicas.md):
 
 - **Núcleo (app):** `lead-architect` (coordina y decide el roster activo), `spec-author`, `backend-builder`,
   `frontend-builder`, `migration-writer`, `test-writer`, `code-reviewer`, `security-auditor`, `db-governance-reviewer`, `doc-writer`.

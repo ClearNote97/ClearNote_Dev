@@ -6,7 +6,7 @@
 #
 # Corre en el host o dentro del devcontainer (donde no hay Docker CLI, los chequeos
 # de compose se omiten). Lo invoca init.sh al final (sin bloquear) y es parte del
-# ritual de arranque (README_AGENTS §3). Nada está atado al nombre de la plantilla:
+# ritual de arranque (docs/contrato/sesion.md). Nada está atado al nombre de la plantilla:
 # todo se deriva de la carpeta donde vive el proyecto.
 #
 # Salida: ✅ ok · ⚠️ aviso (no falla) · ❌ falla (exit 1).

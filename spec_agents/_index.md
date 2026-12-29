@@ -64,7 +64,7 @@ Coordina `analytics-lead`; cada fase la hace un especialista. Flujo: **ingesta �
 | [`academic-writer`](./academic-writer.yaml) | Redactar el manuscrito y la investigación en `docs/`. | `frontier` | read, grep, glob, write, edit |
 
 > Activa estas dos familias solo cuando el proyecto haga **analítica/datos** o **investigación**
-> (flag de investigación, §2 del contrato). El resto del roster aplica a cualquier app.
+> (flag de investigación, en `docs/contrato/practicas.md`). El resto del roster aplica a cualquier app.
 > Son las que más peso tendrán al **propagar** a la plantilla de datos (`ClearNote_Py_DA`).
 
 ---

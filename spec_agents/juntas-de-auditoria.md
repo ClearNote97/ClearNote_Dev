@@ -1,6 +1,6 @@
 # Juntas de auditoría — procedimiento
 
-Cómo se convoca, se corre y se aplica una junta. El cuándo y el para qué están en `README_AGENTS.md` §14.
+Cómo se convoca, se corre y se aplica una junta. El cuándo y el para qué están en [`auditorias.md`](../docs/contrato/auditorias.md).
 Los roles se materializan desde [`board-auditor.yaml`](./board-auditor.yaml) y
 [`board-conciliator.yaml`](./board-conciliator.yaml): el mismo rol, con un lente distinto cada vez.
 
@@ -18,7 +18,7 @@ los ángulos nuevos encuentran lo que los de siempre no ven.
 
 1. Se fija **qué se audita** (commit o versión) y nadie lo cambia mientras dure.
 2. Se reúnen las **restricciones**: las decisiones vigentes (ADR en `docs/decisions/`) y todo lo que ya se descartó. Van en cada encargo.
-   También va el tema de `estandar/` que le sirva a cada lente, para citar la regla (CB-NNN) y no una opinión.
+   También va el tema de `docs/estandar/` que le sirva a cada lente, para citar la regla (CB-NNN) y no una opinión.
 3. Se reúnen los **pendientes** de la auditoría anterior, para decir cuáles se resolvieron.
 4. Se te muestra el alcance, los lentes y cuántos agentes son. **Empieza con tu «procede».**
 
