@@ -8,7 +8,7 @@ Documenta la **realidad construida**. Si los `docs/` no coinciden con el código
 | Carpeta | Contiene |
 |---|---|
 | `architecture/` | Diseño del sistema y **gobernanza de datos** (roles, RLS, audit, multi-tenancy). |
-| `data-dictionary/` | Diccionario de datos: qué significa cada tabla/columna, por schema. |
+| `data-dictionary/` | Diccionario de datos: qué significa cada tabla/columna, por schema, y cómo se define cada **indicador**. |
 | `decisions/` | ADRs (Architecture Decision Records): decisiones no triviales y su porqué. |
 | `business/` | Contexto de negocio: reglas, glosario del dominio, stakeholders. |
 | `contrato/` | Cómo trabajamos, por temas. El inicio es [`README_AGENTS.md`](../README_AGENTS.md). |

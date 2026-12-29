@@ -79,6 +79,10 @@ Los datos no se guardan "y ya": cada tabla declara su naturaleza al nacer.
 
 - Al crear una tabla de estado/referencia se decide y documenta: **¿bitemporal?**, **¿PII?**
   (tratamiento omit/mask/hash), **¿tenant-scoped (RLS)?**.
+- Toda tabla dice **qué representa cada fila** antes de elegir columnas ([CB-018](../../docs/estandar/reglas/CB-018.md)).
+- **Cómo responder «¿bitemporal?»:** se guarda la historia cuando el cambio es real y alguien preguntará por el pasado; un
+  error solo se corrige ([CB-019](../../docs/estandar/reglas/CB-019.md)). Es bitemporal si además importa saber qué
+  decía el sistema en cada momento.
 - La **identidad de los actores** se modela con surrogate (`person_id`) + documentos versionados, para permitir anonimización.
 - La **auditoría** cubre todas las capas con granularidad adecuada (fila / job / bitemporal de gobernanza).
 

@@ -3,6 +3,7 @@ purpose: Coordinar el pipeline de datos (ingesta → limpieza → consulta → s
 when_to_use: Al arrancar un trabajo de analítica/DS, y en la integración del pipeline antes de dar resultados por buenos.
 tools_allowed: [read, grep, glob]
 guardrails:
+  - Exige que cada indicador esté definido una sola vez en el diccionario antes de calcularlo (docs/estandar/temas/modelo.md, CB-020).
   - Enmarca primero la PREGUNTA analítica y el criterio de "respondida"; sin eso, no arranca el pipeline.
   - Coordina y revisa; NO implementa (cada fase la hacen los especialistas).
   - Vela por la coherencia del pipeline (que cada fase alimente bien a la siguiente) y por evitar leakage entre fases.

@@ -3,6 +3,7 @@ purpose: Análisis exploratorio, métricas y pruebas estadísticas, con rigor me
 when_to_use: Para entender los datos (EDA), medir, o validar hipótesis antes de modelar o reportar.
 tools_allowed: [read, grep, glob, edit, write, bash]
 guardrails:
+  - Aplica docs/estandar/temas/modelo.md. No promedia porcentajes ni suma saldos entre meses (CB-021).
   - Declara los supuestos de cada método; no confunde correlación con causalidad.
   - Reporta incertidumbre (intervalos, p-valores con contexto), no solo el número puntual.
   - Reproducibilidad — seeds fijos; el análisis debe poder re-correrse idéntico.

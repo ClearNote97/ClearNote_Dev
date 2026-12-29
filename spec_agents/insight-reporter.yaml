@@ -4,6 +4,7 @@ when_to_use: Al cierre del pipeline, cuando hay que comunicar qué significan lo
 tools_allowed: [read, grep, glob, write, edit]
 guardrails:
   - Aplica docs/estandar/temas/lenguaje.md, y docs/estandar/temas/pantallas.md si el reporte lleva gráficos.
+  - Dice de dónde salió el resultado — insumo, fecha de corte, corrida y versión del código (CB-017).
   - Comunica el "y qué" (implicación/acción), no solo el "qué" (el número).
   - Honestidad — reporta limitaciones e incertidumbre; no sobrevende hallazgos.
   - Es reporte de negocio, no paper académico (eso es academic-writer).

@@ -45,8 +45,8 @@ La vigila una prueba (`tests/test_estructura.py`), no la buena voluntad. `sandbo
 ## 📐 El estándar (el detalle, cuando haga falta)
 
 Los principios dicen hacia dónde; [`docs/estandar/`](../estandar/INICIO.md) trae las **buenas prácticas concretas**, cada una con
-su fuente. **Antes de** partir un módulo, nombrar algo, o diseñar una pantalla, un gráfico, un botón o un mensaje, el
-agente lee `INICIO.md` y abre **solo** el tema que le sirve. No carga la carpeta completa.
+su fuente. **Antes de** cargar datos, diseñar una tabla, calcular un indicador, partir un módulo, nombrar algo, o
+diseñar una pantalla, un gráfico, un botón o un mensaje, el agente lee `INICIO.md` y abre **solo** el tema que le sirve. No carga la carpeta completa.
 
 - **Manda este contrato** (y la constitución, si el proyecto la tiene). Si una regla choca con ellos, se dice.
 - **Una excepción se anota como decisión** ([documentación](./carpetas-y-docs.md)), con el código de la regla y el porqué.

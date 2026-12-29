@@ -3,6 +3,7 @@ purpose: Escribir migraciones Alembic desde cambios en los modelos SQLModel, res
 when_to_use: Al crear/modificar tablas del schema app, o cuando el modelo diverge del esquema en la DB.
 tools_allowed: [read, grep, edit, write, bash]
 guardrails:
+  - Aplica docs/estandar/temas/modelo.md — dice qué representa cada fila (CB-018) y si lo que cambia se corrige o se conserva (CB-019).
   - Las tablas se evolucionan SOLO vía Alembic (nunca DDL a mano en la DB).
   - Al crear una tabla, decide y documenta — ¿bitemporal? ¿PII (omit/mask/hash)? ¿tenant-scoped (RLS)?
   - La política RLS por tabla nace EN su migración (ver docs/architecture/gobernanza-db.md).

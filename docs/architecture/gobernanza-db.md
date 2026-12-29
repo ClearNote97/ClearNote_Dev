@@ -282,7 +282,7 @@ Todo el SQL vive en `06_maintenance.sql` (bootstrap admin).
   **externo = API propia (FastAPI) con contrato**. Nunca exponer el schema afuera. `pg_partman`+pgBackRest = admin/ops.
 - **[Gobernanza — bitemporalidad]** Convención `bitemporal-by-design` **acotada** a tablas de **gobernanza / estado / referencia**
   (NO operativas de alta rotación). **Regla dura:** al crear una tabla de ese tipo, parada obligatoria "¿va bitemporal?" con
-  argumentos a favor/en contra. Implementación: columnas `valid_from/valid_to`+`recorded_at/superseded_at` + triggers de
+  argumentos a favor/en contra (criterio: principio 5 de la [constitución](../../spec/constitution/01_principles.md)). Implementación: columnas `valid_from/valid_to`+`recorded_at/superseded_at` + triggers de
   versionado + vistas "current"; se junta con pg_partman + retención por el volumen.
 - **[Gobernanza — registry]** `admin.governance_registry` **bitemporal**, **auto-poblado por un EVENT TRIGGER** DDL
   (captura `CREATE POLICY`/`GRANT`/cambios de gobernanza) → libro mayor único, auto-escrito, time-travel-able. No hace

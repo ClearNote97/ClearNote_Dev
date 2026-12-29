@@ -14,8 +14,8 @@
 Las reglas concretas están en [`principios.md`](./docs/contrato/principios.md). Tres más del contrato que conviene
 tener presentes desde el inicio:
 
-- **Antes de partir módulos, nombrar, o diseñar pantallas, gráficos y mensajes, lee [`docs/estandar/INICIO.md`](./docs/estandar/INICIO.md)**
-  y abre solo el tema que te sirva.
+- **Antes de cargar datos, diseñar tablas, calcular indicadores, partir módulos, nombrar, o diseñar pantallas, gráficos y
+  mensajes, lee [`docs/estandar/INICIO.md`](./docs/estandar/INICIO.md)** y abre solo el tema que te sirva.
 - **Un «procede» autoriza una sola etapa**, salvo que el usuario diga expresamente lo contrario.
 - **Antes de entregar o cerrar versión, propón una junta de auditoría** ([cuándo y cómo](./docs/contrato/auditorias.md)).
 
@@ -40,7 +40,8 @@ Si vas a trabajar con subagentes, **materialízalos a tu formato nativo** siguie
 - **Gobernanza de datos:** lee `docs/architecture/gobernanza-db.md` + `multi-tenancy.md` **antes** de tocar la DB.
   Las políticas RLS por tabla **nacen en su migración**, no en un archivo suelto.
 - ⭐ **Regla de dos aprobadores:** cualquier cambio que **desactive o altere RLS o auditoría** exige **2 revisores humanos**.
-- **Convenciones de arranque de datos:** al crear una tabla de estado/referencia, preguntar *"¿va bitemporal?"*;
+- **Convenciones de arranque de datos:** al crear una tabla de estado/referencia, preguntar *"¿va bitemporal?"*
+  (criterio en el principio 5 de la [constitución](./spec/constitution/01_principles.md));
   modelar la **identidad de los actores** (surrogate `person_id` + documentos versionados) para permitir anonimización.
 
 ## Cómo correr (nada se ejecuta por defecto)
