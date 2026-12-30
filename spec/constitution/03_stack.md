@@ -54,7 +54,7 @@ Se activan descomentando en `requirements.txt` / `docker-compose.yml`. **Nunca**
 | Analítica / ML | scikit-learn, xgboost, statsmodels, **MLflow** | Según complejidad; artefactos a `data/storage/mlmodels/`. |
 | Orquestación | **Prefect** | Para pipelines con reintentos/monitoreo. |
 | Series de tiempo | **TimescaleDB** | Servicio aparte en compose; activar solo si hay series. |
-| Reverse proxy | **Nginx** | Config en `scripts/nginx/`; revisar TLS antes de producción. |
+| Reverse proxy | **Nginx** | Config en `infra/nginx/`; revisar TLS antes de producción. |
 | pandas (legacy) | pandas, numpy, xlrd | **Solo compatibilidad**; nunca como motor principal junto a Polars. |
 
 ## Preguntas de arranque del stack (conversación de sesión 1)

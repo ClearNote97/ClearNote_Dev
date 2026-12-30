@@ -14,7 +14,7 @@
 
 <p><em>Del spec al código — aplicaciones full-stack en Python, reproducibles y gobernadas.</em></p>
 
-<a href="#-puesta-en-marcha-quickstart"><b>Puesta en marcha</b></a> &nbsp;·&nbsp; <a href="#-estructura-del-proyecto"><b>Estructura</b></a> &nbsp;·&nbsp; <a href="#-roster-de-agentes-de-ia-spec_agents"><b>Agentes</b></a> &nbsp;·&nbsp; <a href="./README_AGENTS.md"><b>Contrato de trabajo</b></a>
+<a href="#-puesta-en-marcha-quickstart"><b>Puesta en marcha</b></a> &nbsp;·&nbsp; <a href="#-estructura-del-proyecto"><b>Estructura</b></a> &nbsp;·&nbsp; <a href="#-roster-de-agentes-de-ia-docsagentes"><b>Agentes</b></a> &nbsp;·&nbsp; <a href="./README_AGENTS.md"><b>Contrato de trabajo</b></a>
 
 </div>
 
@@ -221,6 +221,7 @@ ClearNote_Dev/
 │   ├── business/                #   dominio: glosario, reglas de negocio explicadas
 │   ├── contrato/                #   🤝 cómo trabajamos, por temas (el inicio es README_AGENTS.md)
 │   ├── estandar/                #   📐 buenas prácticas con su fuente: INICIO.md → tema → regla (se abre solo lo necesario)
+│   ├── agentes/                 #   🤖 roster de agentes (spec agnóstico) → se materializa a .claude/ o .opencode · juntas de auditoría
 │   ├── audit/                   #   revisiones de seguridad, cumplimiento e informes de las juntas de auditoría
 │   └── data-dictionary/         #   índice maestro + 1 archivo por tabla (subcarpeta por schema)
 │
@@ -237,14 +238,16 @@ ClearNote_Dev/
 │   └── test_estructura.py · test_capas.py · test_estandar.py · test_contrato.py   (vigilan tamaño, capas, estándar y contrato)
 │
 ├── data/                        # 📦 datos (contenido no versionado): seeds · storage/{raw,processed,exports,mlmodels} · tests
-├── notebooks/                   # 🔬 exploración interactiva (se promueve a src/ o tests/)
-├── scripts/                     # 🔧 operación: bootstrap-env.sh · smoke-test.sh · nginx/
-├── infra/                       # 🏗️ infraestructura: db/ (imagen Postgres 18 + pgaudit/pg_cron) · deploy/ (despliegue a servidor)
-├── packaging/                   # 📦 distribuir el producto: paquete, ejecutable, instalador, notas de versión
+├── sandbox/                     # 🔬 explorar: experimentos (no van a git) · notebooks/ (sí van)
+├── scripts/                     # 🔧 operación: bootstrap-env.sh · smoke-test.sh
+├── infra/                       # 🏗️ instalar y publicar
+│   ├── db/                      #   imagen Postgres 18 + pgaudit/pg_cron
+│   ├── nginx/                   #   reverse proxy (opcional)
+│   ├── packaging/               #   distribuir el producto: paquete, ejecutable, instalador, notas de versión
+│   └── deploy/                  #   despliegue a servidor
 ├── assets/                      # 🎨 lo visual del proyecto: marca · imagenes · iconos · fuentes · diagramas
 ├── secrets/                     # 🔐 secretos de desarrollo (contenido en .gitignore)
 │
-├── spec_agents/                 # 🤖 roster de agentes (spec agnóstico) → se materializa a .claude/ o .opencode · juntas de auditoría
 ├── .github/workflows/           # 🧪 pruebas automáticas en GitHub
 ├── init.sh                      # 🚀 un comando: build+up+wait → gobernanza → deps → migraciones → smoke-test
 ├── docker-compose.yml           # db (imagen propia) + app-dev + servicios opcionales comentados
@@ -293,10 +296,10 @@ Las **reglas de negocio** se aplican en 3 capas: el **modelo** (reglas de forma 
 
 ---
 
-## 🤖 Roster de agentes de IA (`spec_agents/`)
+## 🤖 Roster de agentes de IA (`docs/agentes/`)
 
 Además del contrato de colaboración (`README_AGENTS.md`), la plantilla declara **qué agentes especialistas
-necesita**, de forma **agnóstica de herramienta**, en [`spec_agents/`](./spec_agents/) — es *SDD aplicado a los
+necesita**, de forma **agnóstica de herramienta**, en [`docs/agentes/`](./docs/agentes/) — es *SDD aplicado a los
 agentes*. El agente en sesión (Claude Code / Helix **o** OpenCode) **materializa** ese spec a su formato nativo
 (`.claude/agents/*.md` o `.opencode/agent/*.yaml`), reutilizando lo que el harness ya traiga.
 
@@ -309,10 +312,10 @@ Tres familias, alineadas con los tipos de trabajo del [contrato](./docs/contrato
 - **Investigación (opt-in):** `literature-reviewer` + `academic-writer`.
 
 Aparte, las **juntas de auditoría** (`board-auditor`, `board-conciliator`): agentes nuevos que revisan el producto antes de
-entregarlo. Se convocan solo con tu aprobación ([procedimiento](./spec_agents/juntas-de-auditoria.md)).
+entregarlo. Se convocan solo con tu aprobación ([procedimiento](./docs/agentes/juntas-de-auditoria.md)).
 
 Se activan **bajo demanda** (lo decide `lead-architect`), nunca todos por defecto, y cada uno hereda guardrails
-universales (anti-sobrediseño, no-asumir, cero-secretos). Detalle: [`spec_agents/README.md`](./spec_agents/README.md).
+universales (anti-sobrediseño, no-asumir, cero-secretos). Detalle: [`docs/agentes/README.md`](./docs/agentes/README.md).
 
 ---
 

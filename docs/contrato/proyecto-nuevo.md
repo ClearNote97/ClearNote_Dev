@@ -21,7 +21,7 @@ Esta es la diferencia clave al arrancar. **El comportamiento del `postCreateComm
    en plantillas de datos, el eje SQL/no-SQL ([tipo de trabajo](./practicas.md)). *(Opcional: para conducir la interrogación puedes usar una skill
    de interrogatorio de requisitos de tu herramienta.)*
 3. Poblar el `.env` con las credenciales reales (nunca se versiona; ya está en `.gitignore`).
-4. Confirmar la convención de carpetas ([carpetas](./carpetas-y-docs.md)): `sandbox/`, `tests/`, `output/` con su `README.md`, y `sandbox/*` ignorado salvo su README.
+4. Confirmar la convención de carpetas ([carpetas](./carpetas-y-docs.md)): `sandbox/`, `tests/`, `output/` con su `README.md`, y `sandbox/*` ignorado salvo su README y `sandbox/notebooks/`.
 5. (Opcional, según el agente) Sentar la **memoria del proyecto** (contexto persistente entre sesiones) — p. ej. en **[Helix](https://github.com/ftuga/helix_asisten)**, con `/helix-analiza`.
 6. Commitear `pyproject.toml` + `uv.lock` recién generados.
 

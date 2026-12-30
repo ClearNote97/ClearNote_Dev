@@ -8,6 +8,7 @@ La convención **depende del tipo de trabajo** (Eje 1 de [prácticas](./practica
 
 ```
 sandbox/    → experimentos desechables. Su CONTENIDO no se versiona; aquí se rompe sin miedo.
+              Excepción: sandbox/notebooks/, la exploración que vale la pena conservar.
 tests/      → verificación formal (pytest): happy path + edge + caso vacío. El gate.
 output/     → SOLO resultados finales, ya verificados. El entregable real.
 ```
@@ -20,15 +21,16 @@ spec/       → lo que DEBE ser verdad (constitución, features, plan, contratos
 src/        → la implementación (arquitectura limpia).
 tests/      → verificación: unit (espejo de src) + acceptance (por feature, contra el spec).
 docs/       → cómo y por qué es así lo construido. Descriptivo.
-sandbox/    → OPCIONAL (experimentos sueltos).
-packaging/  → distribuir el producto (paquete, ejecutable, instalador). Se borra si no aplica.
-infra/deploy/ → desplegar a un servidor (compose de producción, proxy). Se borra si no aplica.
+sandbox/    → explorar: experimentos sueltos y sandbox/notebooks/.
+infra/      → instalar y publicar: imágenes, proxy y lo de abajo.
+  packaging/  → distribuir el producto (paquete, ejecutable, instalador). Se borra si no aplica.
+  deploy/     → desplegar a un servidor (compose de producción, proxy). Se borra si no aplica.
 ```
 **Sin `output/`:** el entregable es el código / la app corriendo. Los outputs de analítica van a su casa
 (la DB `gold`, `data/storage/`), **nunca** a una carpeta única ni dentro de `src/`.
 
 **Universal en ambas variantes:** `tests/` siempre, `docs/` siempre, con `docs/contrato/` y `docs/estandar/`
-(copias idénticas en todos los proyectos: son lo único de `docs/` que da reglas en vez de describir), `assets/` para todo lo visual del proyecto
+(copias idénticas en todos los proyectos) y `docs/agentes/` (los agentes que usa este): son lo único de `docs/` que da reglas en vez de describir; `assets/` para todo lo visual del proyecto
 (marca, imágenes, íconos, fuentes, diagramas), `README.md` por carpeta, y el patrón de placeholders. Las salidas de
 empaquetado (`build/`, `dist/`) nunca se versionan.
 
@@ -36,11 +38,15 @@ empaquetado (`build/`, `dist/`) nunca se versionan.
 
 Las **carpetas** existen desde el nacimiento del repo (para que la estructura viaje con la plantilla), aunque estén vacías. Cada carpeta lleva un **`README.md`** que cumple **doble función**: sostiene la carpeta en git (git no versiona carpetas vacías) **y** la documenta en 2–3 líneas (un mini-README que explica *por qué existe*). No usamos `.gitkeep` (es oculto y por convención va vacío).
 
-En `sandbox/`, ignoramos el **contenido** pero conservamos su `README.md`. En el `.gitignore`:
+**Una carpeta nueva en la raíz tiene que ganarse el puesto:** antes, busca el tema al que pertenece y ponla ahí. La raíz es lo
+primero que se ve; con pocas carpetas se entiende de una mirada.
+
+En `sandbox/`, ignoramos el **contenido**, pero conservamos su `README.md` y los notebooks. En el `.gitignore`:
 
 ```gitignore
 sandbox/*
 !sandbox/README.md
+!sandbox/notebooks/
 ```
 
 Así la **carpeta y su explicación viajan** con la plantilla, pero **la basura de experimentos nunca se commitea**. `tests/` y `output/` se versionan completos.

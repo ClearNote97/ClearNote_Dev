@@ -1,4 +1,4 @@
-# `packaging/` — distribuir el producto
+# `infra/packaging/` — distribuir el producto
 
 Todo lo que convierte el código en algo **que se entrega e instala**: paquete de Python, ejecutable,
 instalador y notas de versión. Las **salidas** van a `build/` y `dist/`, que no se versionan.

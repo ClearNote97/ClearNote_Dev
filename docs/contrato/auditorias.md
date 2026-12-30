@@ -12,5 +12,5 @@ todo **resultados que se dan por buenos sin serlo**.
 - **Qué recibes:** qué mejoró, qué todavía no es cierto y qué te toca decidir, en palabras sencillas.
 - **Las decisiones son tuyas.** Lo que ya decidiste entra como restricción y no se vuelve a proponer.
 
-El procedimiento completo está en [`spec_agents/juntas-de-auditoria.md`](../../spec_agents/juntas-de-auditoria.md); los
+El procedimiento completo está en [`docs/agentes/juntas-de-auditoria.md`](../agentes/juntas-de-auditoria.md); los
 informes quedan en `docs/audit/`.

@@ -3,7 +3,8 @@
 Documenta la **realidad construida**. Si los `docs/` no coinciden con el código, **los docs están mal**
 (al revés que `spec/`). README como documento vivo.
 
-**La excepción:** `contrato/` y `estandar/` dan reglas, no describen. Son copias idénticas en todas las plantillas.
+**La excepción:** `contrato/`, `estandar/` y `agentes/` dan reglas, no describen. Los dos primeros son copias idénticas en
+todas las plantillas; el tercero es propio de cada una.
 
 | Carpeta | Contiene |
 |---|---|
@@ -13,4 +14,5 @@ Documenta la **realidad construida**. Si los `docs/` no coinciden con el código
 | `business/` | Contexto de negocio: reglas, glosario del dominio, stakeholders. |
 | `contrato/` | Cómo trabajamos, por temas. El inicio es [`README_AGENTS.md`](../README_AGENTS.md). |
 | `estandar/` | Buenas prácticas con su fuente. Se entra por [`INICIO.md`](./estandar/INICIO.md). |
+| `agentes/` | Los agentes de IA que usa el proyecto y las juntas de auditoría. Ver su [`README.md`](./agentes/README.md). |
 | `audit/` | Notas de auditoría/cumplimiento, evidencias e informes de las **juntas de auditoría**. |

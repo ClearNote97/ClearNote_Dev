@@ -40,7 +40,7 @@ Piezas pequeñas, con un solo propósito, que se leen de una sentada, se prueban
 - **Sin trampa:** se divide por **responsabilidad**, no por número de líneas, y solo si **el conjunto queda más simple**: lo
   que siempre cambia junto se queda junto. Un módulo de menos de ~40 líneas explica en su docstring por qué existe solo.
 
-La vigila una prueba (`tests/test_estructura.py`), no la buena voluntad. `sandbox/` y `notebooks/` quedan libres: ahí se explora.
+La vigila una prueba (`tests/test_estructura.py`), no la buena voluntad. `sandbox/` queda libre: ahí se explora.
 
 ## 📐 El estándar (el detalle, cuando haga falta)
 

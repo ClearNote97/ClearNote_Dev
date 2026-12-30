@@ -5,4 +5,4 @@ de aplicaciones de la **regla de dos aprobadores** (cambios a RLS/audit). El *me
 en DB (audit_log, governance_registry) se diseña en `docs/architecture/gobernanza-db.md`.
 
 Aquí quedan también los informes de las **juntas de auditoría** (`AAAA-MM-DD-junta.md`). Procedimiento:
-[`spec_agents/juntas-de-auditoria.md`](../../spec_agents/juntas-de-auditoria.md).
+[`docs/agentes/juntas-de-auditoria.md`](../agentes/juntas-de-auditoria.md).

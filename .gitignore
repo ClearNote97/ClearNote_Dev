@@ -22,6 +22,12 @@ build/
 # (En .gitignore los comentarios van en su propia línea; un "#" al final de un
 #  patrón se toma como parte del patrón y lo rompe.)
 
+# --- EXPLORACIÓN ---
+# El contenido no se versiona, salvo su README y los notebooks.
+sandbox/*
+!sandbox/README.md
+!sandbox/notebooks/
+
 # --- JUPYTER ---
 .ipynb_checkpoints/
 *.ipynb~

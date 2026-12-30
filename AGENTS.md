@@ -28,9 +28,9 @@ Ver [`README.md`](./README.md) (qué es / cómo instalar) y [`docs/architecture/
 
 ## Roster de agentes (materialízalo)
 
-Este proyecto declara los agentes que necesita, de forma agnóstica, en **[`spec_agents/`](./spec_agents/)**.
+Este proyecto declara los agentes que necesita, de forma agnóstica, en **[`docs/agentes/`](./docs/agentes/)**.
 Si vas a trabajar con subagentes, **materialízalos a tu formato nativo** siguiendo el protocolo de
-`spec_agents/README.md`: por cada `<id>.yaml`, si ya existe un agente para ese rol en tu harness **pregunta**
+`docs/agentes/README.md`: por cada `<id>.yaml`, si ya existe un agente para ese rol en tu harness **pregunta**
 (reusar / reemplazar / complementar) antes de crearlo; mapea `tools_allowed` y `model_hint` a lo tuyo. Nunca pises en silencio.
 
 ## Reglas específicas al trabajar aquí

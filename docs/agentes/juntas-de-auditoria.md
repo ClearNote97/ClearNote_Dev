@@ -1,6 +1,6 @@
 # Juntas de auditoría — procedimiento
 
-Cómo se convoca, se corre y se aplica una junta. El cuándo y el para qué están en [`auditorias.md`](../docs/contrato/auditorias.md).
+Cómo se convoca, se corre y se aplica una junta. El cuándo y el para qué están en [`auditorias.md`](../contrato/auditorias.md).
 Los roles se materializan desde [`board-auditor.yaml`](./board-auditor.yaml) y
 [`board-conciliator.yaml`](./board-conciliator.yaml): el mismo rol, con un lente distinto cada vez.
 
