@@ -2,7 +2,7 @@
 # Operational manifest for src/database/admin/.
 # Single source of truth for DB bootstrap and governance: documents WHAT each admin
 # SQL file does, the execution order, CI checks and security rules.
-# Design rationale (the "why"): docs/architecture/gobernanza-db.md + multi-tenancy.md
+# Design rationale (the "why"): docs/architecture/db-governance.md + multi-tenancy.md
 
 meta:
   name: "database-admin-manifest"
@@ -51,13 +51,13 @@ files:
       Baseline schemas ACTIVE: app (OLTP), admin (governance), gold (analytical consumption).
       Medallion refinement layers bronze/silver are COMMENTED (uncomment when the refinement
       pipeline is built). Each schema owned by its domain owner (AUTHORIZATION).
-    notes: "Do NOT use the public schema for app tables. Full medallion documented in gobernanza-db.md / multi-tenancy.md."
+    notes: "Do NOT use the public schema for app tables. Full medallion documented in db-governance.md / multi-tenancy.md."
 
   - filename: "03_grants.sql"
     exec_order: 3
     purpose: >
       REVOKE ALL ON SCHEMA public FROM PUBLIC; then per-role USAGE + table privileges
-      (grant matrix in gobernanza-db.md). ALTER DEFAULT PRIVILEGES so FUTURE tables inherit
+      (grant matrix in db-governance.md). ALTER DEFAULT PRIVILEGES so FUTURE tables inherit
       permissions. Grants on sequences (else auto-increment INSERT fails) and functions
       (REVOKE EXECUTE FROM PUBLIC, grant explicitly).
     notes: "Renamed from 3_grants.sql -> 03_grants.sql so the runner executes it in the right order."
@@ -128,5 +128,5 @@ related_spec_reference:
     reason: "Example: the external API contract references DB constraints and error codes."
 
 design_docs:
-  - "docs/architecture/gobernanza-db.md"
+  - "docs/architecture/db-governance.md"
   - "docs/architecture/multi-tenancy.md"

@@ -1,17 +1,17 @@
 # docs/decisions — ADRs (Architecture Decision Records)
 
-Un archivo por decisión no trivial: `NNNN-titulo-corto.md`. Formato mínimo:
+One file per non-trivial decision: `NNNN-short-title.md`. Minimum format:
 
 ```
-# ADR-0001: <título>
-- Estado: propuesta | aceptada | reemplazada por ADR-XXXX
-- Contexto: qué problema/fuerzas motivan la decisión
-- Decisión: qué se decidió
-- No hacemos: opciones descartadas y por qué (reabrirlas exige evidencia nueva)
-- Consecuencias: qué se gana, qué se paga y qué textos hay que actualizar (ayuda, README, mensajes)
+# ADR-0001: <title>
+- Status: proposed | accepted | replaced by ADR-XXXX
+- Context: which problem/forces motivate the decision
+- Decision: what was decided
+- What we don't do: options discarded and why (reopening them requires new evidence)
+- Consequences: what is gained, what is paid and which texts must be updated (help, README, messages)
 ```
 
-> Una **excepción al [estándar](../estandar/INICIO.md)** también es una decisión: cita el código de la regla (`CB-NNN`).
+> An **exception to the [standard](../standard/START.md)** is also a decision: cite the rule code (`CB-NNN`).
 
-> Las decisiones ya cerradas de gobernanza están narradas en `docs/architecture/gobernanza-db.md`;
-> conviértelas a ADR aquí cuando convenga trazabilidad formal.
+> Governance decisions that are already closed are described in `docs/architecture/db-governance.md`;
+> turn them into ADRs here when formal traceability is useful.

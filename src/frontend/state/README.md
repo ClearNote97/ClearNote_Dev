@@ -1,3 +1,3 @@
-# src/frontend/state — Estado de la aplicación
+# src/frontend/state — Application state
 
-Stores y lógica de estado del front. Fuente única de verdad del lado cliente.
+Stores and state logic for the frontend. Single source of truth on the client side.

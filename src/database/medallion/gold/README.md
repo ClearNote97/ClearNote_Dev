@@ -1,9 +1,9 @@
-# medallion/gold — Consumo analítico
+# medallion/gold — Analytical consumption
 
-Productos listos para consumir (BI, reportes, DA/ML).
+Products ready to use (BI, reports, DA/ML).
 
-- **`queries/`** — consultas OLAP reutilizables.
-- **`datasets/`** — definiciones de datasets/vistas materializadas de `gold`.
+- **`queries/`** — reusable OLAP queries.
+- **`datasets/`** — definitions of `gold` datasets/materialized views.
 
-Antes de crear una tabla o un indicador, lee [modelo de datos](../../../../docs/estandar/temas/modelo.md): qué es cada fila, una
-sola definición por indicador, y ganancia y ventas por separado para poder calcular bien el porcentaje.
+Before you create a table or a metric, read [data model](../../../../docs/standard/topics/data-model.md): what each row is, a
+single definition per metric, and profit and sales kept separately so the percentage can be calculated correctly.

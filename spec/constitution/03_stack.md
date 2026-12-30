@@ -1,93 +1,93 @@
 <!--
 ====================================================================
- 03 — STACK  ·  Nivel 1 (Constitución)
+ 03 — STACK  ·  Level 1 (Constitution)
 --------------------------------------------------------------------
- Lo único CONSTITUCIONAL aquí es el lenguaje: Python. Todo lo demás
- (motor de datos, base de datos, ORM, UI…) es el STACK POR DEFECTO
- recomendado de la plantilla: un punto de partida sólido, pero
- AJUSTABLE según la necesidad del proyecto. Cambiar un default se
- documenta con un ADR (docs/decisions/); cambiar el lenguaje ya no
- sería un proyecto ClearNote_Dev.
+ The only CONSTITUTIONAL thing here is the language: Python. Everything else
+ (data engine, database, ORM, UI…) is the template's recommended
+ DEFAULT STACK: a solid starting point, but
+ ADJUSTABLE to the needs of the project. Changing a default is
+ documented with an ADR (docs/decisions/); changing the language would
+ no longer be a ClearNote_Dev project.
 ====================================================================
 -->
 
 # 03 — Stack
 
-## El invariante
+## The invariant
 
-**Python-first.** Python es el piso y la primera opción de esta plantilla — un solo lenguaje de front a
-back reduce fricción y contexto. Todo lo que sigue es *default*, no *ley*.
+**Python-first.** Python is the floor and the first option of this template — a single language from front to
+back reduces friction and context. Everything that follows is *default*, not *law*.
 
-**Otros lenguajes NO están descartados**, pero viven en los **bordes** y con justificación (ADR): p. ej. un
-front web en TypeScript, SQL, o un binario en Rust/Go. El núcleo sigue siendo Python; el borde poliglota se
-decide en la **conversación de arranque** (abajo) y se registra. La **hipermodularidad** (principio 8) es lo que
-hace barato ese borde: añadir/cambiar un lenguaje en una zona no debe arrastrar al resto.
+**Other languages are NOT ruled out**, but they live at the **edges** and with a justification (ADR): e.g. a
+web front end in TypeScript, SQL, or a binary in Rust/Go. The core is still Python; the polyglot edge is
+decided in the **startup conversation** (below) and recorded. **Hypermodularity** (principle 8) is what
+makes that edge cheap: adding/changing a language in one zone must not drag the rest along.
 
-## Stack por defecto (recomendado — ajustable por proyecto)
+## Default stack (recommended — adjustable per project)
 
-Es lo que trae la plantilla lista para funcionar. Sirve tal cual para la mayoría de los casos; si un
-proyecto necesita otra cosa, se cambia y se registra el porqué en un ADR.
+This is what the template brings ready to work. It is good as is for most cases; if a
+project needs something else, change it and record the reason in an ADR.
 
-| Capa | Default | Por qué es el default |
+| Layer | Default | Why it is the default |
 |---|---|---|
-| Gestor de paquetes | **`uv`** | Rápido, `uv.lock` reproducible; reemplaza pip/venv/pip-tools. |
-| DataFrames | **Polars** | Rápido y eficiente en memoria; API expresiva e inmutable. |
-| Interop de datos | **PyArrow**, `fastexcel`, `xlsxwriter` | Parquet/Arrow y Excel sin arrastrar pandas. |
-| Base de datos | **PostgreSQL 18** | OLTP+OLAP maduro; RLS, particiones, extensiones, bitemporalidad. |
-| ORM / modelos | **SQLModel** sobre **SQLAlchemy 2** | Tipado Pydantic + potencia de SQLAlchemy; una sola definición. |
-| Driver | **psycopg2** | Driver sincrónico estable para Postgres. |
-| Migraciones | **Alembic** | Historial versionado del esquema; `--autogenerate` desde `SQLModel.metadata`. |
-| Entorno | **Docker + Dev Containers** | Reproducibilidad (principio 3); "reopen in container" y listo. |
+| Package manager | **`uv`** | Fast, reproducible `uv.lock`; replaces pip/venv/pip-tools. |
+| DataFrames | **Polars** | Fast and memory-efficient; expressive, immutable API. |
+| Data interop | **PyArrow**, `fastexcel`, `xlsxwriter` | Parquet/Arrow and Excel without dragging in pandas. |
+| Database | **PostgreSQL 18** | Mature OLTP+OLAP; RLS, partitions, extensions, bitemporality. |
+| ORM / models | **SQLModel** on **SQLAlchemy 2** | Pydantic typing + the power of SQLAlchemy; a single definition. |
+| Driver | **psycopg2** | Stable synchronous driver for Postgres. |
+| Migrations | **Alembic** | Versioned schema history; `--autogenerate` from `SQLModel.metadata`. |
+| Environment | **Docker + Dev Containers** | Reproducibility (principle 3); "reopen in container" and you are ready. |
 
-> Un proyecto puede ser **solo Python** (scripts, análisis, librería) y no usar DB, ORM ni Docker.
-> Esas capas se activan cuando el proyecto las necesita, no por venir en la plantilla.
+> A project can be **Python only** (scripts, analysis, library) and not use a DB, an ORM or Docker.
+> Those layers are activated when the project needs them, not because they come in the template.
 
-## Menú opcional (activar solo cuando el proyecto lo pida)
+## Optional menu (activate only when the project asks for it)
 
-Se activan descomentando en `requirements.txt` / `docker-compose.yml`. **Nunca** activar los que compiten entre sí.
+Activate them by uncommenting in `requirements.txt` / `docker-compose.yml`. **Never** activate ones that compete with each other.
 
-| Necesidad | Opción(es) | Regla |
+| Need | Option(s) | Rule |
 |---|---|---|
-| API independiente | **FastAPI** + Uvicorn | Solo si hay front separado o terceros consumen la API. |
-| Interfaz | Cualquier **framework de UI en Python**: Reflex/NiceGUI (web), Flet (desktop/móvil), PyQt/PySide, ttkbootstrap/Tkinter (desktop), Textual (TUI)… | **Elegir UNO** según el tipo de app (se decide en el arranque); nunca dos a la vez. |
-| API GraphQL | Strawberry | En lugar de, o junto a, REST — con criterio. |
-| Analítica / ML | scikit-learn, xgboost, statsmodels, **MLflow** | Según complejidad; artefactos a `data/storage/mlmodels/`. |
-| Orquestación | **Prefect** | Para pipelines con reintentos/monitoreo. |
-| Series de tiempo | **TimescaleDB** | Servicio aparte en compose; activar solo si hay series. |
-| Reverse proxy | **Nginx** | Config en `infra/nginx/`; revisar TLS antes de producción. |
-| pandas (legacy) | pandas, numpy, xlrd | **Solo compatibilidad**; nunca como motor principal junto a Polars. |
+| Standalone API | **FastAPI** + Uvicorn | Only if there is a separate front end or third parties consume the API. |
+| Interface | Any **UI framework in Python**: Reflex/NiceGUI (web), Flet (desktop/mobile), PyQt/PySide, ttkbootstrap/Tkinter (desktop), Textual (TUI)… | **Choose ONE** according to the type of app (decided at startup); never two at once. |
+| GraphQL API | Strawberry | Instead of, or alongside, REST — with judgment. |
+| Analytics / ML | scikit-learn, xgboost, statsmodels, **MLflow** | According to complexity; artifacts go to `data/storage/mlmodels/`. |
+| Orchestration | **Prefect** | For pipelines with retries/monitoring. |
+| Time series | **TimescaleDB** | Separate service in compose; activate only if there are time series. |
+| Reverse proxy | **Nginx** | Config in `infra/nginx/`; review TLS before production. |
+| pandas (legacy) | pandas, numpy, xlrd | **Compatibility only**; never as the main engine next to Polars. |
 
-## Preguntas de arranque del stack (conversación de sesión 1)
+## Stack startup questions (session 1 conversation)
 
-En la **primera sesión** de un proyecto se resuelve —en conversación, no por defecto silencioso— el stack.
-Python-first es el punto de partida; cada respuesta se **registra aquí**. Preguntas:
+In the **first session** of a project the stack is settled —in conversation, not by silent default—.
+Python-first is the starting point; each answer is **recorded here**. Questions:
 
-1. **Tipo de interfaz** → define el framework de UI: ¿web, escritorio, móvil, TUI, API sin UI, o notebook/script?
-2. **¿Solo Python, o habrá otros lenguajes en algún borde?** (front web en TS, SQL, binario en Rust/Go). Si sí: ¿en qué zona y por qué?
-3. **Datos:** ¿hay base de datos? ¿Postgres (default) u otra? ¿ORM (SQLModel default)? ¿series de tiempo?
-4. **Analítica / ML:** ¿el proyecto la necesita (`src/analytics/`)? ¿qué librerías?
-5. **Integraciones / API:** ¿expone API (FastAPI / GraphQL)? ¿consume terceros?
-6. **Ejecución / despliegue:** ¿basta dev local con Docker, o hay orquestación (Prefect) / reverse proxy / deploy?
+1. **Type of interface** → defines the UI framework: web, desktop, mobile, TUI, API without UI, or notebook/script?
+2. **Python only, or will there be other languages at some edge?** (web front end in TS, SQL, binary in Rust/Go). If so: in which zone and why?
+3. **Data:** is there a database? Postgres (default) or another? ORM (SQLModel by default)? Time series?
+4. **Analytics / ML:** does the project need it (`src/analytics/`)? Which libraries?
+5. **Integrations / API:** does it expose an API (FastAPI / GraphQL)? Does it consume third parties?
+6. **Execution / deployment:** is local dev with Docker enough, or is there orchestration (Prefect) / reverse proxy / deploy?
 
-> El agente en sesión **dispara** esta conversación en el arranque (Estado 0) y **no asume**: pregunta y, al
-> decidir, actualiza este archivo. El ritual está en [`proyecto-nuevo.md`](../../docs/contrato/proyecto-nuevo.md).
+> The agent in session **triggers** this conversation at startup (State 0) and **does not assume**: it asks and, once
+> decided, updates this file. The ritual is in [`new-project.md`](../../docs/contract/new-project.md).
 >
-> *(Opcional, según el harness: para conducir bien esta interrogación puedes apoyarte en una skill de
-> levantamiento de requisitos — p. ej. `grill-me` en Helix. Es un mecanismo del harness, no una dependencia
-> de la plantilla: las preguntas de arriba son la fuente agnóstica.)*
+> *(Optional, depending on the harness: to run this questioning well you can lean on a requirements
+> elicitation skill — e.g. `grill-me` in Helix. It is a mechanism of the harness, not a dependency
+> of the template: the questions above are the agnostic source.)*
 
-## Reglas que se mantienen (mientras se use el stack por defecto)
+## Rules that stay (while the default stack is in use)
 
-Estas no dependen del gusto sino de los principios (01); aplican en cuanto la capa correspondiente está en juego:
+These do not depend on taste but on the principles (01); they apply as soon as the corresponding layer is in play:
 
-- **Secretos por archivo** (`*_FILE`), nunca en claro en el repo. _(Vale siempre: es seguridad, principio 4.)_
-- **`uv.lock` se versiona**; tras tocar dependencias: `uv lock && uv sync`. _(Vale siempre que haya Python con uv.)_
-- **Un** motor de DataFrames como estándar y **un** framework de UI activos a la vez. _(Si se usan.)_
-- El esquema de la DB cambia **solo vía Alembic**; la gobernanza se aplica con el SQL idempotente de
-  `src/database/admin/` (ver `docs/architecture/gobernanza-db.md`). _(Si el proyecto usa Postgres.)_
-- Si el proyecto incorpora **Node.js/TypeScript**, el gestor es **pnpm** con las defensas de supply-chain del contrato.
+- **Secrets by file** (`*_FILE`), never in plain text in the repo. _(Always applies: it is security, principle 4.)_
+- **`uv.lock` is versioned**; after touching dependencies: `uv lock && uv sync`. _(Applies whenever there is Python with uv.)_
+- **One** DataFrame engine as standard and **one** UI framework active at a time. _(If they are used.)_
+- The DB schema changes **only via Alembic**; governance is applied with the idempotent SQL in
+  `src/database/admin/` (see `docs/architecture/db-governance.md`). _(If the project uses Postgres.)_
+- If the project adds **Node.js/TypeScript**, the package manager is **pnpm** with the contract's supply-chain defenses.
 
 ---
 
-> El stack sirve al propósito (00) dentro del alcance (02) y bajo los principios (01).
-> Python es el piso; el resto es andamiaje que se adapta —y se justifica— proyecto a proyecto.
+> The stack serves the purpose (00) within the scope (02) and under the principles (01).
+> Python is the floor; the rest is scaffolding that is adapted —and justified— project by project.

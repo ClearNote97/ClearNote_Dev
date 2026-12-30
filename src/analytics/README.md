@@ -1,9 +1,9 @@
-# src/analytics — Código de analítica
+# src/analytics — Analytics code
 
-Lógica analítica (no sus outputs: esos van a `gold` o `data/storage/`).
+Analytical logic (not its outputs: those go to `gold` or `data/storage/`).
 
-| Carpeta | Rol |
+| Folder | Role |
 |---|---|
-| `ml/` | Modelos de machine learning (entrenamiento, inferencia, pipelines). |
-| `statistics/` | Análisis estadístico y métricas. |
-| `tracking/` | Tracking de experimentos y trazabilidad de corridas. |
+| `ml/` | Machine learning models (training, inference, pipelines). |
+| `statistics/` | Statistical analysis and metrics. |
+| `tracking/` | Experiment tracking and run traceability. |

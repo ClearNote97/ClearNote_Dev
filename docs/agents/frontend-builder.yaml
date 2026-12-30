@@ -1,0 +1,19 @@
+id: frontend-builder
+purpose: Build the interface (views, components, state, layout) with the UI framework defined in spec/constitution/03_stack.md.
+when_to_use: When implementing screens or flows of a feature that is ALREADY specified.
+tools_allowed: [read, grep, glob, edit, write]
+guardrails:
+  - Uses the UI framework defined by spec/constitution/03_stack.md (Python — Reflex/Flet/NiceGUI/PyQt/ttkbootstrap/Textual/…). Do not assume it or hardcode it.
+  - Only ONE active UI framework at a time, never two.
+  - Mobile-first; touch targets >=44px; inputs font-size >=16px; nothing accessible only by hover.
+  - Hypermodularity (principle 8) — UI decoupled from the logic; talks to the backend through services/ (never directly to the DB); replaceable components.
+  - Applies docs/standard/topics/screens.md and docs/standard/topics/actions.md (hierarchy, color, charts, buttons, waits, "Undo").
+  - Consumes spec/ (does not modify it).
+  - Follows the interface rules and the layer order in src/frontend/README.md; tests/test_layers.py enforces it.
+model_hint: balanced
+handoffs:
+  - -> backend-builder          # agrees on the API contract
+  - -> test-writer
+acceptance: >
+  Responsive views and components working against the API, coherent with the design system and
+  with the criteria of the spec.

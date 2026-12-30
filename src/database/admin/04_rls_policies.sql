@@ -1,31 +1,31 @@
 -- =============================================================================
--- 04_rls_policies.sql — RLS: helpers transversales (idempotente)
+-- 04_rls_policies.sql — RLS: cross-cutting helpers (idempotent)
 -- =============================================================================
 -- Doc: docs/architecture/multi-tenancy.md
 --
--- FRONTERA IMPORTANTE:
---   * Aquí (bootstrap) va SOLO lo transversal e independiente de tablas: el helper de contexto.
---   * Las POLÍTICAS por tabla y el helper de subárbol dependen de `app.tenants` (una tabla de
---     migración) -> viven en la MIGRACIÓN del módulo multi-tenancy (nacen con su tabla).
---   * Multi-tenancy es un MÓDULO: requiere `ltree` + `app.tenants`. Un proyecto mono-tenant lo omite.
+-- IMPORTANT BOUNDARY:
+--   * Here (bootstrap) goes ONLY what is cross-cutting and independent of tables: the context helper.
+--   * The per-table POLICIES and the subtree helper depend on `app.tenants` (a migration
+--     table) -> they live in the MIGRATION of the multi-tenancy module (born with their table).
+--   * Multi-tenancy is a MODULE: it needs `ltree` + `app.tenants`. A single-tenant project skips it.
 --
--- Reglas de oro:
---   * El DUEÑO se salta el RLS -> la app corre como rol NO-dueño (app_user).
---   * FORCE ROW LEVEL SECURITY en TODA tabla con política (obligatorio, no "máxima estrictez").
---     Sin FORCE, quien actúa como dueño (SET ROLE, o una vista que es suya) lo ve todo en silencio.
---     Con FORCE, si el dueño debe escribir (pipeline, backfill), se le da una política EXPLÍCITA:
---     su acceso queda a la vista en pg_policies y registrado en governance_registry.
---   * Vistas expuestas a lectores (schema api, vistas sobre gold): WITH (security_invoker = true).
---     Una vista normal consulta como SU dueño y el RLS no aplica al lector. Costo: el lector
---     necesita SELECT sobre la tabla de abajo (en gold ya lo tiene; no exponer así bronze/silver).
---   * El tenant se fija SOLO por transacción: session.set_local_tenant() (set_config(..., true)).
---     Un SET de sesión queda pegado en la conexión del pool y la siguiente petición lo hereda.
---   * "deny by default": al activar RLS, si ninguna política aplica al rol, ve CERO filas
---     (y si falta el contexto, current_tenant() es NULL -> cero filas: falla cerrado).
+-- Golden rules:
+--   * The OWNER skips RLS -> the app runs as a NON-owner role (app_user).
+--   * FORCE ROW LEVEL SECURITY on EVERY table with a policy (mandatory, not "maximum strictness").
+--     Without FORCE, whoever acts as owner (SET ROLE, or a view it owns) silently sees everything.
+--     With FORCE, if the owner must write (pipeline, backfill), it gets an EXPLICIT policy:
+--     its access stays visible in pg_policies and recorded in governance_registry.
+--   * Views exposed to readers (schema api, views on gold): WITH (security_invoker = true).
+--     A normal view queries as ITS owner and RLS does not apply to the reader. Cost: the reader
+--     needs SELECT on the underlying table (in gold it already has it; do not expose bronze/silver so).
+--   * The tenant is set ONLY per transaction: session.set_local_tenant() (set_config(..., true)).
+--     A session-level SET stays stuck on the pool connection and the next request inherits it.
+--   * "deny by default": once RLS is on, if no policy applies to the role, it sees ZERO rows
+--     (and if the context is missing, current_tenant() is NULL -> zero rows: fails closed).
 -- =============================================================================
 
--- --- Helper transversal: el tenant del contexto de sesión (lo fija la app tras auth) ---
--- No depende de ninguna tabla -> seguro de crear en el bootstrap.
+-- --- Cross-cutting helper: the tenant of the session context (the app sets it after auth) ---
+-- It depends on no table -> safe to create in the bootstrap.
 CREATE OR REPLACE FUNCTION admin.current_tenant()
 RETURNS uuid
 LANGUAGE sql STABLE
@@ -33,10 +33,10 @@ AS $$
   SELECT nullif(current_setting('app.current_tenant', true), '')::uuid;
 $$;
 
--- Las políticas se evalúan con los permisos de QUIEN CONSULTA (y las crea el dueño de la tabla):
--- todos ellos necesitan USAGE sobre admin para resolver la función y EXECUTE sobre ella. USAGE no
--- da acceso a las tablas de admin (no tienen grants), solo permite nombrar sus objetos.
--- audit_owner la llama desde fn_audit (SECURITY DEFINER): sin EXECUTE, auditar una escritura fallaría.
+-- Policies are evaluated with the permissions of WHOEVER QUERIES (and the table owner creates them):
+-- all of them need USAGE on admin to resolve the function and EXECUTE on it. USAGE gives no
+-- access to the admin tables (they have no grants), it only allows naming their objects.
+-- audit_owner calls it from fn_audit (SECURITY DEFINER): without EXECUTE, auditing a write would fail.
 GRANT USAGE ON SCHEMA admin
   TO app_owner, app_user, data_owner, read_external, read_internal, data_engineer, data_analyst;
 REVOKE EXECUTE ON FUNCTION admin.current_tenant() FROM PUBLIC;
@@ -44,21 +44,21 @@ GRANT  EXECUTE ON FUNCTION admin.current_tenant()
   TO app_owner, app_user, data_owner, read_external, read_internal, data_engineer, data_analyst, audit_owner;
 
 -- =============================================================================
--- MÓDULO MULTI-TENANCY — referencia de lo que agrega la MIGRACIÓN (NO se ejecuta aquí)
+-- MULTI-TENANCY MODULE — reference of what the MIGRATION adds (NOT run here)
 -- =============================================================================
--- 1) Extensión + tabla del árbol de tenants:
+-- 1) Extension + tenant tree table:
 --      CREATE EXTENSION IF NOT EXISTS ltree;
 --      CREATE TABLE app.tenants (
 --        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 --        parent_id uuid REFERENCES app.tenants(id),
 --        path ltree NOT NULL,
 --        name text NOT NULL
---        -- (+ columnas bitemporales: valid_from/valid_to, recorded_at/superseded_at)
+--        -- (+ bitemporal columns: valid_from/valid_to, recorded_at/superseded_at)
 --      );
---      CREATE INDEX ON app.tenants USING gist (path);   -- subárbol rápido
+--      CREATE INDEX ON app.tenants USING gist (path);   -- fast subtree
 --
--- 2) Helper de subárbol (SECURITY DEFINER: los lectores NO acceden a app.tenants;
---    lee el árbol "en nombre de app_owner" para calcular el subárbol de quien pregunta):
+-- 2) Subtree helper (SECURITY DEFINER: readers do NOT access app.tenants;
+--    it reads the tree "in the name of app_owner" to compute the subtree of whoever asks):
 --      CREATE OR REPLACE FUNCTION admin.current_subtree()
 --      RETURNS SETOF uuid LANGUAGE sql STABLE
 --      SECURITY DEFINER SET search_path = admin, app, pg_temp
@@ -66,33 +66,33 @@ GRANT  EXECUTE ON FUNCTION admin.current_tenant()
 --        SELECT t.id FROM app.tenants t
 --        WHERE t.path <@ (SELECT path FROM app.tenants WHERE id = admin.current_tenant());
 --      $fn$;
---      ALTER FUNCTION admin.current_subtree() OWNER TO app_owner;   -- dueño mínimo, no superusuario
+--      ALTER FUNCTION admin.current_subtree() OWNER TO app_owner;   -- minimal owner, not superuser
 --      REVOKE EXECUTE ON FUNCTION admin.current_subtree() FROM PUBLIC;
 --      GRANT  EXECUTE ON FUNCTION admin.current_subtree()
 --        TO app_user, read_external, read_internal, data_engineer, data_analyst;
 --
--- 3) Política por tabla (en la migración de CADA tabla con tenant):
---    -- operativa (app):
---      ALTER TABLE app.<tabla> ENABLE ROW LEVEL SECURITY;
---      ALTER TABLE app.<tabla> FORCE  ROW LEVEL SECURITY;
---      CREATE POLICY <tabla>_subtree ON app.<tabla>
+-- 3) Policy per table (in the migration of EACH table with a tenant):
+--    -- operational (app):
+--      ALTER TABLE app.<table> ENABLE ROW LEVEL SECURITY;
+--      ALTER TABLE app.<table> FORCE  ROW LEVEL SECURITY;
+--      CREATE POLICY <table>_subtree ON app.<table>
 --        USING      (tenant_id IN (SELECT admin.current_subtree()))
---        WITH CHECK (tenant_id IN (SELECT admin.current_subtree()));   -- no insertar para otro tenant
---    -- producto analítico (gold) para externos:
---      ALTER TABLE gold.<tabla> ENABLE ROW LEVEL SECURITY;
---      ALTER TABLE gold.<tabla> FORCE  ROW LEVEL SECURITY;
---      CREATE POLICY <tabla>_subtree ON gold.<tabla>
+--        WITH CHECK (tenant_id IN (SELECT admin.current_subtree()));   -- no inserts for another tenant
+--    -- analytical product (gold) for external users:
+--      ALTER TABLE gold.<table> ENABLE ROW LEVEL SECURITY;
+--      ALTER TABLE gold.<table> FORCE  ROW LEVEL SECURITY;
+--      CREATE POLICY <table>_subtree ON gold.<table>
 --        FOR SELECT USING (tenant_id IN (SELECT admin.current_subtree()));
---      CREATE POLICY <tabla>_internal ON gold.<tabla>       -- exploración cross-tenant (se OR-ea)
+--      CREATE POLICY <table>_internal ON gold.<table>       -- cross-tenant exploration (OR-ed)
 --        FOR SELECT TO read_internal USING (true);
---      CREATE POLICY <tabla>_owner ON gold.<tabla>          -- el pipeline escribe como dueño
---        TO data_owner USING (true) WITH CHECK (true);       --   (explícito: FORCE lo exige)
+--      CREATE POLICY <table>_owner ON gold.<table>          -- the pipeline writes as owner
+--        TO data_owner USING (true) WITH CHECK (true);       --   (explicit: FORCE requires it)
 --
--- 4) Vista expuesta a lectores (schema api o sobre gold):
---      CREATE VIEW api.<vista> WITH (security_invoker = true) AS SELECT ... FROM gold.<tabla>;
+-- 4) View exposed to readers (schema api or on gold):
+--      CREATE VIEW api.<view> WITH (security_invoker = true) AS SELECT ... FROM gold.<table>;
 --
--- Notas:
---   * data_engineer ve TODO conectándose con app.current_tenant = tenant RAÍZ (subárbol completo).
---     Sin BYPASSRLS y sin herencia del dueño (01): sin contexto de tenant ve cero filas.
---   * Verificación: tests/database/test_aislamiento_rls.py (membresías, FORCE, vistas, canary).
+-- Notes:
+--   * data_engineer sees EVERYTHING by connecting with app.current_tenant = ROOT tenant (full subtree).
+--     No BYPASSRLS and no inheritance from the owner (01): without tenant context it sees zero rows.
+--   * Verification: tests/database/test_rls_isolation.py (memberships, FORCE, views, canary).
 -- =============================================================================

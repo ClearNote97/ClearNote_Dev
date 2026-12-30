@@ -1,11 +1,11 @@
-# src/ — Implementación (arquitectura limpia)
+# src/ — Implementation (clean architecture)
 
-El código. Separado por responsabilidad; las dependencias apuntan hacia el dominio, no al revés.
+The code. Separated by responsibility; dependencies point towards the domain, not the other way round.
 
-| Carpeta | Rol |
+| Folder | Role |
 |---|---|
-| `backend/` | API, servicios, casos de uso, esquemas (lógica de aplicación). |
-| `frontend/` | Interfaz de usuario (vistas, componentes, estado, servicios). |
-| `database/` | Modelos, repositorios, migraciones y **gobernanza** (`admin/`). |
-| `analytics/` | Código de analítica: ML, estadística, tracking de experimentos. |
-| `utils/` | Utilidades transversales (limpieza, formateo) — **Polars-first**. |
+| `backend/` | API, services, use cases, schemas (application logic). |
+| `frontend/` | User interface (views, components, state, services). |
+| `database/` | Models, repositories, migrations and **governance** (`admin/`). |
+| `analytics/` | Analytics code: ML, statistics, experiment tracking. |
+| `utils/` | Cross-cutting utilities (cleaning, formatting) — **Polars-first**. |

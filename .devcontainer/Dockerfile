@@ -1,20 +1,20 @@
 # -----------------------------------------------------------------------------
-# DOCKERFILE - ClearNote_Dev (Entorno de Desarrollo)
+# DOCKERFILE - ClearNote_Dev (Development Environment)
 # -----------------------------------------------------------------------------
-# Usamos una imagen base de Python moderna (3.14 alpha/experimental o estable)
-# La variante 'slim-bookworm' ofrece un balance perfecto entre peso y estabilidad (Debian 12).
+# We use a modern Python base image (3.14 alpha/experimental or stable).
+# The 'slim-bookworm' variant offers a perfect balance between size and stability (Debian 12).
 FROM python:3.14.5-slim-bookworm
 
-# Evita que Debian abra diálogos interactivos durante la instalación de paquetes.
+# Stops Debian from opening interactive dialogs while installing packages.
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Instalación de paquetes esenciales del sistema:
-# - build-essential: Compiladores necesarios para librerías de Python (como psycopg2 o cryptography).
-# - git/openssh-client: Para control de versiones y conexión a repositorios privados.
-# - ca-certificates: Para conexiones seguras HTTPS.
-# - curl: Herramienta de red para auditoría, healthchecks y descarga de archivos.
-# - postgresql-client: cliente psql para consultas ad-hoc y para correr run-admin.sh desde app-dev.
-# - unzip: lo necesitan instaladores de herramientas (p. ej. Reflex descarga bun con él).
+# Installation of essential system packages:
+# - build-essential: compilers needed by Python libraries (such as psycopg2 or cryptography).
+# - git/openssh-client: version control and connection to private repositories.
+# - ca-certificates: secure HTTPS connections.
+# - curl: network tool for auditing, healthchecks and file downloads.
+# - postgresql-client: psql client for ad-hoc queries and to run run-admin.sh from app-dev.
+# - unzip: needed by tool installers (e.g. Reflex downloads bun with it).
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     ca-certificates \
@@ -26,28 +26,28 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 🧰 (OPCIONAL) Paquetes del sistema que han pedido proyectos reales.
-#    Descomenta solo lo que tu proyecto necesite. Lo que se instala a mano dentro del
-#    contenedor se pierde al recrearlo; lo que vive aquí, no.
+# 🧰 (OPTIONAL) System packages that real projects have asked for.
+#    Uncomment only what your project needs. What you install by hand inside the
+#    container is lost when it is recreated; what lives here is not.
 # ─────────────────────────────────────────────────────────────────────────────
-# Excel con macros o conversión a PDF (LibreOffice sin interfaz + puente UNO, que usa el
-# python3 del sistema, no el de esta imagen):
+# Excel with macros or conversion to PDF (headless LibreOffice + UNO bridge, which uses the
+# system python3, not the one in this image):
 # RUN apt-get update && apt-get install -y --no-install-recommends libreoffice-calc python3-uno \
 #     && apt-get clean && rm -rf /var/lib/apt/lists/*
 #
-# Geoespacial (solo si alguna dependencia no trae wheel para tu versión de Python):
+# Geospatial (only if some dependency has no wheel for your Python version):
 # RUN apt-get update && apt-get install -y --no-install-recommends \
 #         gdal-bin libgdal-dev libgeos-dev libproj-dev ghostscript \
 #     && apt-get clean && rm -rf /var/lib/apt/lists/*
 #
-# Metadatos de fotos y video:
+# Photo and video metadata:
 # RUN apt-get update && apt-get install -y --no-install-recommends libimage-exiftool-perl \
 #     && apt-get clean && rm -rf /var/lib/apt/lists/*
 #
-# Binario externo FIJADO y VERIFICADO (patrón; ejemplo con rclone):
-#   - versión = la release de seguridad vigente (búscala), no la que recuerdes;
-#   - el ARG se llama PIN_<HERRAMIENTA>_VERSION: rclone lee las variables RCLONE_* como
-#     opciones y un ARG RCLONE_VERSION rompe el build.
+# External binary, PINNED and VERIFIED (pattern; example with rclone):
+#   - version = the current security release (look it up), not the one you remember;
+#   - the ARG is named PIN_<TOOL>_VERSION: rclone reads RCLONE_* variables as
+#     options and an ARG RCLONE_VERSION breaks the build.
 # ARG PIN_RCLONE_VERSION=vX.Y.Z
 # RUN apt-get update && apt-get install -y --no-install-recommends curl unzip \
 #     && curl -fsSLO "https://downloads.rclone.org/${PIN_RCLONE_VERSION}/rclone-${PIN_RCLONE_VERSION}-linux-amd64.zip" \
@@ -57,22 +57,22 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 #     && install -m 0755 "rclone-${PIN_RCLONE_VERSION}-linux-amd64/rclone" /usr/local/bin/ \
 #     && rm -rf rclone-* && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Instalación de 'uv': el gestor de paquetes de alto rendimiento (Escrito en Rust).
-# Copiamos los binarios directamente desde la imagen oficial de Astral Sh.
+# Installation of 'uv': the high-performance package manager (written in Rust).
+# We copy the binaries straight from the official Astral Sh image.
 COPY --from=ghcr.io/astral-sh/uv:0.11.13 /uv /uvx /bin/
 
 # -----------------------------------------------------------------------------
-# CONFIGURACIÓN DINÁMICA DEL WORKDIR
+# DYNAMIC WORKDIR CONFIGURATION
 # -----------------------------------------------------------------------------
-# Recibimos el nombre del proyecto desde docker-compose (viene del .env).
-# Esto crea la carpeta física dentro del contenedor con el nombre correcto.
+# We receive the project name from docker-compose (it comes from .env).
+# This creates the physical folder inside the container with the right name.
 ARG APP_NAME=project_default
 ENV PROJECT_NAME=${APP_NAME}
 
-# Establecemos el directorio de trabajo dinámicamente.
-# Ejemplo: si APP_NAME=ClearNote_Dev, el WORKDIR será /workspaces/ClearNote_Dev
+# We set the working directory dynamically.
+# Example: if APP_NAME=ClearNote_Dev, the WORKDIR will be /workspaces/ClearNote_Dev
 WORKDIR /workspaces/${PROJECT_NAME}
 
-# Comando por defecto para mantener el contenedor encendido mientras trabajas.
-# Impide que el contenedor se apague inmediatamente después de iniciarse.
+# Default command to keep the container running while you work.
+# It stops the container from shutting down right after it starts.
 CMD ["sleep", "infinity"]

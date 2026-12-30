@@ -1,3 +1,3 @@
-# src/frontend/app — Arranque y ruteo
+# src/frontend/app — Startup and routing
 
-Punto de entrada de la interfaz: inicialización, providers globales y definición de rutas.
+Entry point of the interface: initialization, global providers and route definitions.

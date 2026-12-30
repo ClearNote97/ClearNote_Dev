@@ -1,9 +1,9 @@
-# src/frontend/visuals — Recursos visuales
+# src/frontend/visuals — Visual resources
 
-Estáticos de la UI, separados por tipo: `assets/`, `icons/`, `images/`, `templates/`, `themes/`.
+Static UI files, separated by type: `assets/`, `icons/`, `images/`, `templates/`, `themes/`.
 
-- `assets/` — fuentes y ficheros estáticos no-imagen.
-- `icons/` — iconos.
-- `images/` — imágenes (aquí van las institucionales: logos, banners).
-- `templates/` — plantillas de render/documento (LaTeX, Jinja→LaTeX/HTML, reportes, correo).
-- `themes/` — temas visuales.
+- `assets/` — fonts and static files that are not images.
+- `icons/` — icons.
+- `images/` — images (institutional ones go here: logos, banners).
+- `templates/` — render/document templates (LaTeX, Jinja→LaTeX/HTML, reports, email).
+- `themes/` — visual themes.

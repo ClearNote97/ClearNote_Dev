@@ -1,3 +1,3 @@
 # data/storage/exports — Exports
 
-Salidas finales para consumo externo (CSV, Parquet, reportes). Contenido no versionado.
+Final outputs for external consumption (CSV, Parquet, reports). Content is not versioned.

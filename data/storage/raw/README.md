@@ -1,4 +1,4 @@
-# data/storage/raw — Datos crudos (bronze)
+# data/storage/raw — Raw data (bronze)
 
-Datos tal cual se reciben, **sin transformar**. Se tratan como inmutables: la limpieza produce copias
-en `processed/`. Contenido no versionado.
+Data exactly as received, **untransformed**. Treat it as immutable: cleaning produces copies
+in `processed/`. Content is not versioned.

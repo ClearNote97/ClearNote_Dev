@@ -1,3 +1,3 @@
-# src/analytics/statistics — Estadística
+# src/analytics/statistics — Statistics
 
-Análisis estadístico, pruebas de hipótesis y métricas derivadas.
+Statistical analysis, hypothesis tests and derived metrics.

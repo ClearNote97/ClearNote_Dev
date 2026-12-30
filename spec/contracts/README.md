@@ -1,5 +1,5 @@
-# spec/contracts — Contratos transversales del sistema
+# spec/contracts — Cross-cutting system contracts
 
-Contratos que **cruzan features**: especificación OpenAPI, esquemas compartidos (JSON Schema,
-tipos comunes), formatos de eventos. Aquí vive lo que varias partes del sistema deben respetar
-por igual. Los contratos de una sola feature van en su `spec/features/NNN_.../plan.md`.
+Contracts that **cross features**: OpenAPI specification, shared schemas (JSON Schema,
+common types), event formats. What several parts of the system must respect
+equally lives here. The contracts of a single feature go in its `spec/features/NNN_.../plan.md`.

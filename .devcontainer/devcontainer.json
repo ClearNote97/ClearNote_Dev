@@ -1,50 +1,50 @@
 {
-  // Nombre que aparece en la lista de Dev Containers. Se resuelve al abrir.
+  // Name shown in the Dev Containers list. Resolved when opening.
   "name": "${localWorkspaceFolderBasename}",
 
-  // Orquestación: usamos docker-compose que está en la carpeta raíz del repo
+  // Orchestration: we use the docker-compose in the repo's root folder
   "dockerComposeFile": "../docker-compose.yml",
   "service": "app-dev",
 
-  // initializeCommand (HOST, antes de levantar): deja .env y el secreto LISTOS antes del primer `up`.
-  // Fija APP_NAME = nombre de la carpeta; si DB_NAME/DB_USER siguen en placeholder deriva un slug del
-  // folder (el bautizo de la DB en el primer `up` es irreversible sin recrear el volumen); y genera el
-  // secreto de la DB si falta. Lógica en scripts/bootstrap-env.sh (idempotente). Requiere bash + openssl.
+  // initializeCommand (HOST, before starting): leaves .env and the secret READY before the first `up`.
+  // Sets APP_NAME = folder name; if DB_NAME/DB_USER are still placeholders it derives a slug from the
+  // folder (the DB naming on the first `up` cannot be undone without recreating the volume); and generates
+  // the DB secret if missing. Logic in scripts/bootstrap-env.sh (idempotent). Requires bash + openssl.
   "initializeCommand": "bash scripts/bootstrap-env.sh",
 
-  // runServices: servicios que arrancan junto al devcontainer.
-  // - Solo "app-dev". El servicio "db" NO se nombra aquí a propósito: lo enciende el
-  //   PROFILE, no esta lista. Con COMPOSE_PROFILES=db en .env, app-dev (depends_on: db)
-  //   lo levanta solo; sin ese profile, app-dev arranca sin DB y compose NO da
-  //   "no such service". Así el modo con/sin DB es un ÚNICO switch (COMPOSE_PROFILES).
-  // - Los demás servicios opcionales se activan por su línea en docker-compose.yml.
+  // runServices: services that start together with the devcontainer.
+  // - Only "app-dev". The "db" service is NOT named here on purpose: the PROFILE turns it
+  //   on, not this list. With COMPOSE_PROFILES=db in .env, app-dev (depends_on: db)
+  //   starts it on its own; without that profile, app-dev starts with no DB and compose does NOT say
+  //   "no such service". So the with/without DB mode is a SINGLE switch (COMPOSE_PROFILES).
+  // - The other optional services are enabled through their line in docker-compose.yml.
   "runServices": [
     "app-dev"
-    // "timescaledb",     // Alternativa a 'db' para series de tiempo (TimescaleDB, PG18)
-    // "prefect-server",  // Orquestación/Plataforma de flujos (Prefect 3)
-    // "mlflow",          // Tracking de modelos (MLflow)
+    // "timescaledb",     // Alternative to 'db' for time series (TimescaleDB, PG18)
+    // "prefect-server",  // Orchestration/flow platform (Prefect 3)
+    // "mlflow",          // Model tracking (MLflow)
     // "reflex",          // Frontend web runtime (Reflex)
     // "flet",            // Frontend desktop/mobile (Flet)
     // "nginx"            // Reverse proxy / gateway
   ],
 
-  // Al cerrar VS Code, paramos el compose (no lo eliminamos)
+  // When VS Code closes, we stop compose (we do not remove it)
   "shutdownAction": "stopCompose",
 
   // ------------------------------------------------------------
-  // IMPORTANT: NO incluimos "workspaceMount" aquí.
-  // - El montaje del código se gestiona desde docker-compose.yml (recomendado).
-  // - Tener workspaceMount + volumen en docker-compose provoca conflictos en Windows.
+  // IMPORTANT: we do NOT include "workspaceMount" here.
+  // - The code mount is managed from docker-compose.yml (recommended).
+  // - Having workspaceMount + a volume in docker-compose causes conflicts on Windows.
   // ------------------------------------------------------------
 
-  // Ruta dentro del contenedor donde VS Code abrirá la carpeta.
-  // Debe coincidir con el working_dir / volumen definido en docker-compose.
+  // Path inside the container where VS Code will open the folder.
+  // It must match the working_dir / volume defined in docker-compose.
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
 
   "customizations": {
     "vscode": {
       // ------------------------------------------------------------
-      // Configs de editor (ajusta según tu preferencia)
+      // Editor settings (adjust to your preference)
       // ------------------------------------------------------------
       "settings": {
         "[python]": {
@@ -55,7 +55,7 @@
             "source.organizeImports.ruff": "explicit"
           }
         },
-        // Intérprete Python esperado dentro del workspace montado
+        // Python interpreter expected inside the mounted workspace
         "python.defaultInterpreterPath": "/workspaces/${localWorkspaceFolderBasename}/.venv/bin/python",
         "python.analysis.typeCheckingMode": "basic",
         "python.analysis.inlayHints.variableTypes": true,
@@ -65,15 +65,15 @@
       },
 
       // ------------------------------------------------------------
-      // Extensiones recomendadas / dependencias explícitas
+      // Recommended extensions / explicit dependencies
       // ------------------------------------------------------------
       "extensions": [
         "ms-python.python",
         "ms-python.vscode-pylance",
-        "ms-python.vscode-python-envs",            // requerida por ms-python
+        "ms-python.vscode-python-envs",            // required by ms-python
         "charliermarsh.ruff",
         "ms-toolsai.jupyter",
-        "ms-toolsai.vscode-jupyter-slideshow",    // requerida por jupyter
+        "ms-toolsai.vscode-jupyter-slideshow",    // required by jupyter
         "tamasfe.even-better-toml",
         "christian-kohler.path-intellisense",
         "pkief.material-icon-theme",
@@ -84,10 +84,10 @@
     }
   },
 
-  // Usuario dentro del contenedor (root para simplicidad en dev)
+  // User inside the container (root for simplicity in dev)
   "remoteUser": "root",
 
-  // Puertos que queremos exponer automáticamente en el host
+  // Ports we want to expose automatically on the host
   "forwardPorts": [5432],
   "portsAttributes": {
     "5432": {
@@ -97,10 +97,10 @@
   },
 
   // ------------------------------------------------------------
-  // postCreateCommand: en dev, init.sh deja el entorno LISTO (autodetecta contexto):
-  // - deps (uv, Estado 0/N) + gobernanza (admin) + migraciones (alembic).
-  // - dentro del devcontainer salta el compose up (la DB ya esta arriba).
-  // - solo en dev (APP_ENV); en prod la gobernanza va por run-admin.sh.
+  // postCreateCommand: in dev, init.sh leaves the environment READY (autodetects the context):
+  // - deps (uv, State 0/N) + governance (admin) + migrations (alembic).
+  // - inside the devcontainer it skips compose up (the DB is already up).
+  // - dev only (APP_ENV); in prod governance goes through run-admin.sh.
   // ------------------------------------------------------------
   "postCreateCommand": "bash init.sh"
 }

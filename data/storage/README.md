@@ -1,10 +1,10 @@
-# data/storage — Almacenamiento de trabajo (no versionado)
+# data/storage — Working storage (not versioned)
 
-Casa de los datos que se mueven. Su **contenido está en `.gitignore`**; solo viajan las carpetas.
+Home of the data that moves. Its **content is in `.gitignore`**; only the folders are versioned.
 
-| Subcarpeta | Rol |
+| Subfolder | Role |
 |---|---|
-| `raw/` | Datos crudos tal cual llegan (bronze). Inmutables. |
-| `processed/` | Datos limpios/transformados (silver). |
-| `exports/` | Salidas para consumo externo (CSV/Parquet, reportes). |
-| `mlmodels/` | Artefactos de modelos entrenados. |
+| `raw/` | Raw data exactly as it arrives (bronze). Immutable. |
+| `processed/` | Clean/transformed data (silver). |
+| `exports/` | Outputs for external consumption (CSV/Parquet, reports). |
+| `mlmodels/` | Artifacts of trained models. |

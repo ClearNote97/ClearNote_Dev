@@ -1,31 +1,33 @@
-# src/frontend — Interfaz de usuario
+# src/frontend — User interface
 
-La UI. Framework definido en la constitución (`spec/constitution/03_stack`).
+The UI. The framework is defined in the constitution (`spec/constitution/03_stack`).
 
-| Carpeta | Rol |
+| Folder | Role |
 |---|---|
-| `app/` | Entrada/arranque y ruteo de la app. |
-| `views/` | Pantallas/páginas completas. |
-| `components/` | Componentes reutilizables. |
-| `layout/` | Estructura visual compartida (headers, shells, grids). |
-| `state/` | Estado de la aplicación (stores). |
-| `services/` | Cliente de la API y utilidades de datos del front. |
-| `visuals/` | Recursos estáticos: assets, iconos, imágenes, temas. |
+| `app/` | App entry/startup and routing. |
+| `views/` | Complete screens/pages. |
+| `components/` | Reusable components. |
+| `layout/` | Shared visual structure (headers, shells, grids). |
+| `state/` | Application state (stores). |
+| `services/` | API client and data utilities for the frontend. |
+| `visuals/` | Static resources: assets, icons, images, themes. |
 
-## Orden de las capas
+## Layer order
 
-`app/` → `views/` → `components/` y `layout/` → `state/` → `services/` y `visuals/`. Cada una importa solo su nivel o los
-de abajo. Al backend se llega únicamente por `services/`, y a la base de datos nunca. Lo vigila `tests/test_capas.py`.
+`app/` → `views/` → `components/` and `layout/` → `state/` → `services/` and `visuals/`. Each one imports only from its own
+level or the ones below. The backend is reached only through `services/`, and the database never. `tests/test_layers.py`
+checks this.
 
-## Reglas de interfaz
+## Interface rules
 
-Son «Claridad es Cariño» llevada a la pantalla. Cada una se comprueba, no se supone. **Antes de diseñar**, lee el tema del
-estándar que te sirva: [pantallas y tableros](../../docs/estandar/temas/pantallas.md) (jerarquía, color, gráficos) o
-[acciones y mensajes](../../docs/estandar/temas/acciones.md) (botones, «Deshacer», esperas). Aquí va lo que esos no cubren:
+They are "Claridad es Cariño" (*Clarity is Care*) applied to the screen. Each one is checked, not assumed. **Before you
+design**, read the standard topic you need: [screens and dashboards](../../docs/standard/topics/screens.md) (hierarchy, color,
+charts) or [actions and messages](../../docs/standard/topics/actions.md) (buttons, "Undo", waits). Here is what those do not
+cover:
 
-- **Tamaño mínimo e idioma más largo, desde el inicio.** Se fija la pantalla más pequeña que se soporta y se prueba ahí,
-  con los textos más largos: nada se corta y la acción principal se ve.
-- **Contraste medido.** Texto y fondo cumplen WCAG AA (4,5:1; 3:1 en texto grande), calculado en una prueba y en cada tema.
-- **Lo deshabilitado se ve deshabilitado**, y cerca dice qué falta para habilitarlo.
-- **Los textos viven en un solo lugar** (un catálogo), no repartidos en las vistas. Las pruebas los leen de ahí, sin copiarlos.
-- **Se miran las capturas** de cada pantalla antes de entregar: hay errores que ninguna prueba ve.
+- **Minimum size and longest language, from the start.** Set the smallest screen you support and test there, with the
+  longest texts: nothing is cut off and the main action is visible.
+- **Measured contrast.** Text and background meet WCAG AA (4.5:1; 3:1 for large text), calculated in a test and in every theme.
+- **What is disabled looks disabled**, and a text nearby says what is missing to enable it.
+- **Texts live in one place** (a catalog), not spread across the views. Tests read them from there, without copying them.
+- **Look at the screenshots** of every screen before you deliver: there are errors that no test sees.

@@ -1,101 +1,101 @@
-"""Utilidades de src/utils (Polars): caso normal, casos borde y vacío."""
+"""Utilities in src/utils (Polars): normal case, edge cases and empty."""
 
 from datetime import date, datetime
 
 import polars as pl
 import pytest
 
-from src.utils.clean_whitespace import limpiar_espacios_en_blanco
+from src.utils.clean_whitespace import strip_whitespace
 from src.utils.format_variables import format_dates, format_datetime, format_flt, format_int
-from src.utils.index_management import consolidar_ids_unicos
+from src.utils.index_management import consolidate_unique_ids
 
 
-def col(valores, dtype=None):
-    return pl.DataFrame({"x": pl.Series(valores, dtype=dtype)})
+def col(values, dtype=None):
+    return pl.DataFrame({"x": pl.Series(values, dtype=dtype)})
 
 
 def x(df):
     return df["x"].to_list()
 
 
-# --- Fechas -------------------------------------------------------------------
-def test_fecha_colombiana_no_se_invierte():
+# --- Dates --------------------------------------------------------------------
+def test_colombian_date_is_not_swapped():
     assert x(format_dates(col(["03/04/2026"]), ["x"], date_format="%d/%m/%Y")) == [date(2026, 4, 3)]
 
 
-def test_texto_sin_formato_se_rechaza():
+def test_text_without_format_is_rejected():
     with pytest.raises(ValueError, match="date_format"):
         format_dates(col(["03/04/2026"]), ["x"])
 
 
-def test_numero_sin_unidad_se_rechaza():
-    """Regresión: un serial de Excel sin unidad quedaba en 1970."""
+def test_number_without_unit_is_rejected():
+    """Regression: an Excel serial without a unit ended up in 1970."""
     with pytest.raises(ValueError, match="timestamp_unit"):
         format_dates(col([46000]), ["x"])
 
 
 @pytest.mark.parametrize(
-    ("valor", "unidad"), [(46000.5, "excel"), (1765281600, "s"), (1765281600000, "ms")]
+    ("value", "unit"), [(46000.5, "excel"), (1765281600, "s"), (1765281600000, "ms")]
 )
-def test_numericos_con_unidad(valor, unidad):
-    df = col([valor])
-    assert x(format_datetime(df, ["x"], timestamp_unit=unidad)) == [datetime(2025, 12, 9, 12)]
-    assert x(format_dates(df, ["x"], timestamp_unit=unidad)) == [date(2025, 12, 9)]
+def test_numeric_values_with_unit(value, unit):
+    df = col([value])
+    assert x(format_datetime(df, ["x"], timestamp_unit=unit)) == [datetime(2025, 12, 9, 12)]
+    assert x(format_dates(df, ["x"], timestamp_unit=unit)) == [date(2025, 12, 9)]
 
 
-def test_iso_y_formatos_con_hora():
+def test_iso_and_formats_with_time():
     df = col(["2026-01-05", "2026-01-05T08:30", "2026-01-05 08:30:15"])
-    esperado = [
+    expected = [
         datetime(2026, 1, 5),
         datetime(2026, 1, 5, 8, 30),
         datetime(2026, 1, 5, 8, 30, 15),
     ]
     out = format_datetime(df, ["x"], date_format="ISO8601")
-    assert x(out) == esperado
-    assert x(format_datetime(out, ["x"])) == esperado  # ya es fecha: no pide formato
+    assert x(out) == expected
+    assert x(format_datetime(out, ["x"])) == expected  # already a date: no format needed
     out = format_datetime(col(["05/01/2026 14:05"]), ["x"], date_format="%d/%m/%Y %H:%M")
     assert x(out) == [datetime(2026, 1, 5, 14, 5)]
 
 
-def test_fecha_invalida():
-    """Regresión: una fecha mala quedaba en null sin aviso."""
+def test_invalid_date():
+    """Regression: a bad date became null without a warning."""
     df = col(["01/02/2026", "31/02/2026", None])
-    with pytest.raises(ValueError, match="1 de 3.*31/02/2026"):
+    with pytest.raises(ValueError, match="1 of 3.*31/02/2026"):
         format_dates(df, ["x"], date_format="%d/%m/%Y")
-    with pytest.warns(UserWarning, match="quedan en null"):
-        out = format_dates(df, ["x"], date_format="%d/%m/%Y", errores="nulo")
+    with pytest.warns(UserWarning, match="left as null"):
+        out = format_dates(df, ["x"], date_format="%d/%m/%Y", errors="null")
     assert x(out) == [date(2026, 2, 1), None, None]
 
 
-# --- Números --------------------------------------------------------------------
-def test_enteros():
+# --- Numbers --------------------------------------------------------------------
+def test_integers():
     out = format_int(col(["1", " 2 ", "3.0", None, str(2**60 + 1)]), ["x"])
     assert out["x"].dtype == pl.Int64
     assert x(out) == [1, 2, 3, None, 2**60 + 1]
     assert x(format_int(col([1.0, None]), ["x"])) == [1, None]
 
 
-@pytest.mark.parametrize("valores", [["1", "x"], ["1", "1.5"], ["1", ""], [1.0, 1.5]])
-def test_un_entero_malo_no_pasa_en_silencio(valores):
-    with pytest.raises(ValueError, match="1 de 2"):
-        format_int(col(valores), ["x"])
+@pytest.mark.parametrize("values", [["1", "x"], ["1", "1.5"], ["1", ""], [1.0, 1.5]])
+def test_a_bad_integer_does_not_pass_silently(values):
+    with pytest.raises(ValueError, match="1 of 2"):
+        format_int(col(values), ["x"])
     with pytest.warns(UserWarning):
-        assert x(format_int(col(valores), ["x"], errores="nulo")) == [1, None]
+        assert x(format_int(col(values), ["x"], errors="null")) == [1, None]
 
 
-def test_decimal_con_coma():
+def test_decimal_with_comma():
     out = format_flt(col(["1.234,56", "0,5", "-10", None]), ["x"], decimal=",")
     assert x(out) == [1234.56, 0.5, -10.0, None]
 
 
-@pytest.mark.parametrize(("valor", "decimal"), [("1,5", "."), ("1.5", ","), ("1.23,4", ",")])
-def test_decimal_ambiguo_se_rechaza(valor, decimal):
-    with pytest.raises(ValueError, match="no convierten a decimal"):
-        format_flt(col([valor]), ["x"], decimal=decimal)
+@pytest.mark.parametrize(("value", "decimal"), [("1,5", "."), ("1.5", ","), ("1.23,4", ",")])
+def test_ambiguous_decimal_is_rejected(value, decimal):
+    with pytest.raises(ValueError, match="could not be converted to decimal"):
+        format_flt(col([value]), ["x"], decimal=decimal)
 
 
-# --- Común ------------------------------------------------------------------------
-CASOS = [
+# --- Common -----------------------------------------------------------------------
+CASES = [
     (format_dates, {"date_format": "%d/%m/%Y"}),
     (format_datetime, {"date_format": "%d/%m/%Y"}),
     (format_int, {}),
@@ -103,37 +103,37 @@ CASOS = [
 ]
 
 
-@pytest.mark.parametrize(("funcion", "kw"), CASOS)
-def test_columna_inexistente(funcion, kw):
-    with pytest.raises(KeyError, match="no_existe"):
-        funcion(col(["1"]), ["no_existe"], **kw)
+@pytest.mark.parametrize(("function", "kw"), CASES)
+def test_missing_column(function, kw):
+    with pytest.raises(KeyError, match="does_not_exist"):
+        function(col(["1"]), ["does_not_exist"], **kw)
 
 
-@pytest.mark.parametrize(("funcion", "kw"), CASOS)
-@pytest.mark.parametrize("valores", [[], [None, None]])
-def test_vacio(funcion, kw, valores):
-    assert x(funcion(col(valores, pl.String), ["x"], **kw)) == valores
+@pytest.mark.parametrize(("function", "kw"), CASES)
+@pytest.mark.parametrize("values", [[], [None, None]])
+def test_empty(function, kw, values):
+    assert x(function(col(values, pl.String), ["x"], **kw)) == values
 
 
-# --- Limpieza e identificadores ---------------------------------------------------
-def test_limpieza():
+# --- Cleaning and identifiers -----------------------------------------------------
+def test_cleaning():
     df = pl.DataFrame({" Col   A ": ["  x   y ", "", " "], "n": [1, 2, None]})
-    out = limpiar_espacios_en_blanco(df)
+    out = strip_whitespace(df)
     assert out.to_dict(as_series=False) == {"Col A": ["x y", None], "n": [1, 2]}
-    assert limpiar_espacios_en_blanco(pl.DataFrame({"a": []}, schema={"a": pl.String})).is_empty()
+    assert strip_whitespace(pl.DataFrame({"a": []}, schema={"a": pl.String})).is_empty()
 
 
-def test_nombres_que_chocan_al_limpiar():
+def test_names_that_collide_after_cleaning():
     with pytest.raises(pl.exceptions.DuplicateError):
-        limpiar_espacios_en_blanco(pl.DataFrame({"a ": [1], "a": [2]}))
+        strip_whitespace(pl.DataFrame({"a ": [1], "a": [2]}))
 
 
 def test_ids():
     dfs = [pl.DataFrame({"ID": ["03", "01"]}), pl.DataFrame({"ID": ["01", "02", None]})]
-    assert consolidar_ids_unicos(dfs, return_as="list") == ["01", "02", "03"]
-    with pytest.raises(ValueError, match="vacía"):
-        consolidar_ids_unicos([])
+    assert consolidate_unique_ids(dfs, return_as="list") == ["01", "02", "03"]
+    with pytest.raises(ValueError, match="is empty"):
+        consolidate_unique_ids([])
     with pytest.raises(KeyError):
-        consolidar_ids_unicos([pl.DataFrame({"otra": [1]})])
-    with pytest.raises(TypeError, match="mezcla texto y números"):
-        consolidar_ids_unicos([pl.DataFrame({"ID": [1]}), pl.DataFrame({"ID": ["1"]})])
+        consolidate_unique_ids([pl.DataFrame({"other": [1]})])
+    with pytest.raises(TypeError, match="mixes text and numbers"):
+        consolidate_unique_ids([pl.DataFrame({"ID": [1]}), pl.DataFrame({"ID": ["1"]})])

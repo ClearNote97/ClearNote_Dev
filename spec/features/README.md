@@ -1,9 +1,9 @@
-# spec/features — Nivel 2–4: una carpeta por feature
+# spec/features — Levels 2–4: one folder per feature
 
-Cada feature vive en su carpeta numerada (`000_example`, `001_...`) con tres archivos:
+Each feature lives in its numbered folder (`000_example`, `001_...`) with three files:
 
-- `spec.md` — **qué** hace y qué debe ser verdad (criterios de aceptación).
-- `plan.md` — **cómo** se implementa (arquitectura, modelo de datos, contratos).
-- `tasks.md` — **pasos** ejecutables, en orden.
+- `spec.md` — **what** it does and what must be true (acceptance criteria).
+- `plan.md` — **how** it is implemented (architecture, data model, contracts).
+- `tasks.md` — executable **steps**, in order.
 
-`000_example/` es la **plantilla de referencia**: cópiala para arrancar una feature nueva.
+`000_example/` is the **reference template**: copy it to start a new feature.

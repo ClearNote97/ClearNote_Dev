@@ -1,4 +1,4 @@
-# src/backend/schemas — Esquemas de I/O
+# src/backend/schemas — I/O schemas
 
-Modelos de request/response (validación y serialización). Separados de los modelos de DB
-(`src/database/app/models`) para no acoplar la API al esquema físico.
+Request/response models (validation and serialization). Kept separate from the DB models
+(`src/database/app/models`) so the API is not coupled to the physical schema.

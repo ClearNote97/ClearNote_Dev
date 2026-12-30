@@ -1,1 +1,1 @@
-# visuals/icons — Iconografía (SVG/íconos de la interfaz).
+# visuals/icons — Iconography (SVG/interface icons).

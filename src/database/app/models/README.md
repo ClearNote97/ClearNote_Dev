@@ -1,5 +1,5 @@
-# src/database/app/models — Modelos SQLModel (schema `app`)
+# src/database/app/models — SQLModel models (schema `app`)
 
-Una clase por tabla. Al crear una tabla de estado/referencia, decidir: **¿bitemporal?**, **¿PII?**
-(tratamiento omit/mask/hash), **¿tenant-scoped?** (RLS). Documentar en el diccionario de datos.
-Los cambios de esquema se materializan con **migraciones Alembic**, no a mano.
+One class per table. When you create a state/reference table, decide: **bitemporal?**, **PII?**
+(omit/mask/hash treatment), **tenant-scoped?** (RLS). Document it in the data dictionary.
+Schema changes are made with **Alembic migrations**, not by hand.

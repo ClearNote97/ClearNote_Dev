@@ -1,7 +1,7 @@
-"""Consolidación de identificadores únicos entre varios DataFrames de Polars.
+"""Consolidation of unique identifiers across several Polars DataFrames.
 
-Nota: reescrito a Polars (la plantilla es Polars-first). A diferencia de pandas, Polars
-NO tiene índice, así que se eliminó el parámetro `set_index`.
+Note: rewritten in Polars (the template is Polars-first). Unlike pandas, Polars has
+NO index, so the `set_index` parameter was removed.
 """
 
 from typing import Literal
@@ -9,44 +9,44 @@ from typing import Literal
 import polars as pl
 
 
-def consolidar_ids_unicos(
+def consolidate_unique_ids(
     dataframes: list[pl.DataFrame],
     col_id: str = "ID",
     return_as: Literal["dataframe", "list", "set"] = "dataframe",
 ) -> pl.DataFrame | list | set:
-    """Consolida los IDs únicos presentes en varios DataFrames.
+    """Consolidate the unique IDs found in several DataFrames.
 
     Parameters
     ----------
     dataframes : list of pl.DataFrame
-        DataFrames a consolidar.
+        DataFrames to consolidate.
     col_id : str, default 'ID'
-        Nombre de la columna con el identificador único.
+        Name of the column with the unique identifier.
     return_as : {'dataframe', 'list', 'set'}, default 'dataframe'
-        - 'dataframe': DataFrame de una columna (`col_id`).
-        - 'list': lista ordenada de IDs únicos.
-        - 'set': conjunto de IDs únicos.
+        - 'dataframe': one-column DataFrame (`col_id`).
+        - 'list': sorted list of unique IDs.
+        - 'set': set of unique IDs.
 
     Raises
     ------
     ValueError
-        Si `dataframes` está vacío o `return_as` no es válido.
+        If `dataframes` is empty or `return_as` is not valid.
     KeyError
-        Si algún DataFrame no tiene la columna `col_id`.
+        If any DataFrame does not have the `col_id` column.
     """
     if not dataframes:
-        raise ValueError("La lista de DataFrames está vacía")
+        raise ValueError("The list of DataFrames is empty")
 
     unique_ids: set = set()
     for df in dataframes:
         if col_id not in df.columns:
-            raise KeyError(f"La columna '{col_id}' no existe en uno de los DataFrames")
+            raise KeyError(f"Column '{col_id}' does not exist in one of the DataFrames")
         unique_ids |= set(df.get_column(col_id).drop_nulls().unique().to_list())
 
     if return_as != "set" and len({isinstance(i, str) for i in unique_ids}) > 1:
-        raise TypeError(f"'{col_id}' mezcla texto y números: lee los identificadores como texto")
+        raise TypeError(f"'{col_id}' mixes text and numbers: read the identifiers as text")
 
-    print(f"✅ Total de IDs únicos consolidados: {len(unique_ids)}")
+    print(f"✅ Total unique IDs consolidated: {len(unique_ids)}")
 
     if return_as == "set":
         return unique_ids
@@ -55,4 +55,4 @@ def consolidar_ids_unicos(
     if return_as == "dataframe":
         return pl.DataFrame({col_id: sorted(unique_ids)})
 
-    raise ValueError("return_as debe ser 'dataframe', 'list' o 'set'")
+    raise ValueError("return_as must be 'dataframe', 'list' or 'set'")

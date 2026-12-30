@@ -1,6 +1,6 @@
-# sandbox/notebooks/ — Exploración interactiva
+# sandbox/notebooks/ — Interactive exploration
 
-Jupyter notebooks para explorar datos e hipótesis. Zona de tanteo: lo que se estabilice se
-promueve a `src/` (código) o `tests/` (verificación). No es entregable ni fuente de verdad.
+Jupyter notebooks to explore data and hypotheses. A space for rough exploration: what stabilizes is
+promoted to `src/` (code) or `tests/` (verification). It is neither a deliverable nor a source of truth.
 
-A diferencia del resto de `sandbox/`, **sí va a git**: guarda el notebook sin resultados que muestren datos reales.
+Unlike the rest of `sandbox/`, **it does go into git**: save the notebook without outputs that show real data.

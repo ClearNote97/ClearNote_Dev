@@ -1,37 +1,37 @@
 -- =============================================================================
--- 00_create_extensions.sql — Extensiones de PostgreSQL (idempotente)
+-- 00_create_extensions.sql — PostgreSQL extensions (idempotent)
 -- =============================================================================
--- Ejecutar como superusuario/bootstrap (db_admin). Idempotente: CREATE EXTENSION IF NOT EXISTS.
+-- Run as superuser/bootstrap (db_admin). Idempotent: CREATE EXTENSION IF NOT EXISTS.
 --
--- ⚠️ PRERREQUISITOS DE IMAGEN / SERVIDOR (importante):
---   * pgcrypto ............ viene en la imagen estándar de Postgres (contrib). Directo.
---   * pg_stat_statements .. en contrib, PERO requiere shared_preload_libraries.
---   * pgaudit ............. NO viene en la imagen estándar -> instalar el paquete
---                           postgresql-18-pgaudit en la imagen del servicio `db`, y preload.
---   * pg_cron ............. NO viene en la imagen estándar -> instalar el paquete
---                           postgresql-18-cron, y preload.
---   En postgresql.conf (Dockerfile/compose del servicio db):
+-- ⚠️ IMAGE / SERVER PREREQUISITES (important):
+--   * pgcrypto ............ ships in the standard Postgres image (contrib). Direct.
+--   * pg_stat_statements .. in contrib, BUT requires shared_preload_libraries.
+--   * pgaudit ............. NOT in the standard image -> install the package
+--                           postgresql-18-pgaudit in the `db` service image, and preload.
+--   * pg_cron ............. NOT in the standard image -> install the package
+--                           postgresql-18-cron, and preload.
+--   In postgresql.conf (Dockerfile/compose of the db service):
 --       shared_preload_libraries = 'pg_stat_statements,pgaudit,pg_cron'
---     + reiniciar el servidor.  (Tarea de infra: ver PENDIENTES / capa OPS.)
+--     + restart the server.  (Infra task: see PENDING / OPS layer.)
 --
--- NOTA UUID: uuid-ossp NO se instala. Nativos en PG18: gen_random_uuid() (v4) y uuidv7() (v7,
---   ordenable por tiempo: buena PK). La identidad DETERMINISTA (v5, mismo valor -> mismo id) NO es
---   nativa: uuid_generate_v5 solo existe con uuid-ossp. Recomendado generarla en la app
---   (Python: uuid.uuid5(namespace, valor)) para que el determinismo viva en un solo lugar.
+-- UUID NOTE: uuid-ossp is NOT installed. Native in PG18: gen_random_uuid() (v4) and uuidv7() (v7,
+--   sortable by time: a good PK). DETERMINISTIC identity (v5, same value -> same id) is NOT
+--   native: uuid_generate_v5 only exists with uuid-ossp. Recommended: generate it in the app
+--   (Python: uuid.uuid5(namespace, value)) so that determinism lives in a single place.
 -- =============================================================================
 
--- --- Baseline (siempre activas) ---
-CREATE EXTENSION IF NOT EXISTS pgcrypto;             -- hashing / cifrado (hash de PII, etc.)
-CREATE EXTENSION IF NOT EXISTS pg_stat_statements;   -- observabilidad de queries (requiere preload)
-CREATE EXTENSION IF NOT EXISTS pgaudit;              -- auditoría de sentencias -> log del servidor (paquete + preload)
-CREATE EXTENSION IF NOT EXISTS pg_cron;              -- scheduler dentro de la DB (paquete + preload)
+-- --- Baseline (always active) ---
+CREATE EXTENSION IF NOT EXISTS pgcrypto;             -- hashing / encryption (PII hash, etc.)
+CREATE EXTENSION IF NOT EXISTS pg_stat_statements;   -- query observability (requires preload)
+CREATE EXTENSION IF NOT EXISTS pgaudit;              -- statement audit -> server log (package + preload)
+CREATE EXTENSION IF NOT EXISTS pg_cron;              -- scheduler inside the DB (package + preload)
 
--- --- Menú opcional (descomentar según el proyecto) ---
--- CREATE EXTENSION IF NOT EXISTS ltree;             -- árbol jerárquico de tenants (multi-tenancy)
--- CREATE EXTENSION IF NOT EXISTS pg_trgm;           -- búsqueda difusa / acelerar LIKE
--- CREATE EXTENSION IF NOT EXISTS pg_partman;        -- mantenimiento automático de particiones
--- CREATE EXTENSION IF NOT EXISTS postgres_fdw;      -- puente entre bases (Nivel 2)
--- CREATE EXTENSION IF NOT EXISTS pg_graphql;        -- GraphQL nativo (DBaaB, lecturas internas)
--- TimescaleDB: NO es un simple CREATE EXTENSION aquí -> requiere la imagen timescale
---   (ver el servicio `timescaledb` comentado en docker-compose.yml: tag fijo, preload y licencia).
---   La imagen la crea en `public`: dar USAGE sobre public a quien cree hipertablas (03_grants).
+-- --- Optional menu (uncomment according to the project) ---
+-- CREATE EXTENSION IF NOT EXISTS ltree;             -- hierarchical tenant tree (multi-tenancy)
+-- CREATE EXTENSION IF NOT EXISTS pg_trgm;           -- fuzzy search / speed up LIKE
+-- CREATE EXTENSION IF NOT EXISTS pg_partman;        -- automatic partition maintenance
+-- CREATE EXTENSION IF NOT EXISTS postgres_fdw;      -- bridge between databases (Level 2)
+-- CREATE EXTENSION IF NOT EXISTS pg_graphql;        -- native GraphQL (DBaaB, internal reads)
+-- TimescaleDB: it is NOT a simple CREATE EXTENSION here -> it needs the timescale image
+--   (see the commented `timescaledb` service in docker-compose.yml: pinned tag, preload and license).
+--   The image creates it in `public`: grant USAGE on public to whoever creates hypertables (03_grants).

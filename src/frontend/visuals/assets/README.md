@@ -1,1 +1,1 @@
-# visuals/assets — Recursos varios (fuentes, ficheros estáticos no imagen).
+# visuals/assets — Miscellaneous resources (fonts, static files that are not images).

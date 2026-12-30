@@ -1,4 +1,4 @@
-# src/frontend/components — Componentes reutilizables
+# src/frontend/components — Reusable components
 
-Piezas de UI autocontenidas y reutilizables. Sin lógica de negocio; reciben datos por props.
-Mobile-first, touch targets ≥44px (ver las [reglas de interfaz](../README.md#reglas-de-interfaz)).
+Self-contained, reusable UI pieces. No business logic; they receive data through props.
+Mobile-first, touch targets ≥44px (see the [interface rules](../README.md#interface-rules)).

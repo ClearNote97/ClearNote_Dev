@@ -1,8 +1,8 @@
-# docs/audit — Auditoría y cumplimiento
+# docs/audit — Audit and compliance
 
-Notas y evidencias de auditoría: revisiones de seguridad, cumplimiento normativo, y el registro
-de aplicaciones de la **regla de dos aprobadores** (cambios a RLS/audit). El *mecanismo* de auditoría
-en DB (audit_log, governance_registry) se diseña en `docs/architecture/gobernanza-db.md`.
+Audit notes and evidence: security reviews, regulatory compliance, and the record
+of when the **two-approver rule** was applied (changes to RLS/audit). The audit *mechanism*
+in the DB (audit_log, governance_registry) is designed in `docs/architecture/db-governance.md`.
 
-Aquí quedan también los informes de las **juntas de auditoría** (`AAAA-MM-DD-junta.md`). Procedimiento:
-[`docs/agentes/juntas-de-auditoria.md`](../agentes/juntas-de-auditoria.md).
+The reports of the **audit boards** (`YYYY-MM-DD-board.md`) are also kept here. Procedure:
+[`docs/agents/audit-boards.md`](../agents/audit-boards.md).

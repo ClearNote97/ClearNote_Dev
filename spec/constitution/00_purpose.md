@@ -1,52 +1,52 @@
 <!--
 ====================================================================
- 00 — PROPÓSITO  ·  Nivel 1 (Constitución)
+ 00 — PURPOSE  ·  Level 1 (Constitution)
 --------------------------------------------------------------------
- ESTE ARCHIVO ES POR-PROYECTO. En la plantilla viene como scaffold:
- responde cada sección y borra las guías (> …) y el ejemplo comentado.
- Es lo primero que se escribe y lo último que se cambia: fija el terreno
- contra el que se justifican el alcance (02), los principios (01) y el stack (03).
+ THIS FILE IS PER PROJECT. In the template it comes as a scaffold:
+ answer each section and delete the guides (> …) and the commented example.
+ It is the first thing you write and the last thing you change: it sets the
+ ground against which the scope (02), the principles (01) and the stack (03) are justified.
 ====================================================================
 -->
 
-# 00 — Propósito
+# 00 — Purpose
 
-## Misión
+## Mission
 
-> Una sola frase: **qué cambia en el mundo** si este proyecto existe. Sin jerga, sin cómo.
+> A single sentence: **what changes in the world** if this project exists. No jargon, no how.
 
-_(Rellenar aquí.)_
+_(Fill in here.)_
 
 <!--
-EJEMPLO (ficticio, borrar):
-"Que una pyme de logística sepa, en tiempo real y sin hojas de cálculo,
- dónde está cada envío y cuánto le cuesta."
+EXAMPLE (fictional, delete):
+"That a small logistics company knows, in real time and without spreadsheets,
+ where each shipment is and how much it costs."
 -->
 
-## Problema
+## Problem
 
-> ¿Qué **duele hoy**? ¿Cómo se resuelve actualmente y por qué eso no alcanza?
-> El problema justifica el proyecto; si no hay dolor claro, no hay proyecto.
+> What **hurts today**? How is it solved now, and why is that not enough?
+> The problem justifies the project; if there is no clear pain, there is no project.
 
-_(Rellenar aquí.)_
+_(Fill in here.)_
 
-## Para quién
+## For whom
 
-> Los **usuarios y roles** concretos que tocan el sistema. Distinguir:
-> quién lo **usa**, quién **decide**, quién **paga**. Si hay multi-tenant, decir de qué tipo
-> (clientes externos vs. equipos internos) — condiciona la gobernanza (ver `docs/architecture/multi-tenancy.md`).
+> The specific **users and roles** that touch the system. Distinguish:
+> who **uses** it, who **decides**, who **pays**. If it is multi-tenant, say of what kind
+> (external customers vs. internal teams) — it conditions the governance (see `docs/architecture/multi-tenancy.md`).
 
-_(Rellenar aquí.)_
+_(Fill in here.)_
 
-## Métricas de éxito
+## Success metrics
 
-> ¿Cómo sabremos que el propósito se cumplió? 2–4 señales **observables** (no "que funcione bien").
-> Sirven de norte para priorizar features y para cerrar el `roadmap`.
+> How will we know that the purpose was fulfilled? 2–4 **observable** signals (not "that it works well").
+> They guide you when you prioritize features and when you close the `roadmap`.
 
-- _(Métrica 1.)_
-- _(Métrica 2.)_
+- _(Metric 1.)_
+- _(Metric 2.)_
 
 ---
 
-> Cuando esta sección esté completa y estable, el resto de la constitución se lee **contra** ella:
-> `02_scope` traza las fronteras del propósito, `01_principles` fija cómo se persigue y `03_stack` con qué.
+> Once this section is complete and stable, the rest of the constitution is read **against** it:
+> `02_scope` draws the boundaries of the purpose, `01_principles` sets how it is pursued and `03_stack` with what.

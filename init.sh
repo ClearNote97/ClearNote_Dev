@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 # =============================================================================
-# init.sh — Deja el entorno de desarrollo LISTO (idempotente). AUTODETECTA modo:
+# init.sh — Leaves the development environment READY (idempotent). AUTODETECTS the mode:
 # =============================================================================
-#   • HOST (hay Docker CLI): build + up + (si hay DB) gobernanza + deps + (si hay DB) migraciones.
-#   • DENTRO DEL DEVCONTAINER (sin Docker CLI): deps + (si hay DB) gobernanza + migraciones.
-# El modo se autodetecta. En dev, lo dispara el `postCreateCommand` del devcontainer.
-# La DB es OPCIONAL: si no hay una alcanzable (COMPOSE_PROFILES sin 'db', o un proyecto
-# sin base de datos), se OMITEN gobernanza y migraciones automáticamente — sin tocar nada.
+#   • HOST (Docker CLI present): build + up + (if there is a DB) governance + deps + (if there is a DB) migrations.
+#   • INSIDE THE DEVCONTAINER (no Docker CLI): deps + (if there is a DB) governance + migrations.
+# The mode is autodetected. In dev, the devcontainer `postCreateCommand` triggers it.
+# The DB is OPTIONAL: if none is reachable (COMPOSE_PROFILES without 'db', or a project
+# without a database), governance and migrations are SKIPPED automatically — without touching anything.
 #
-# ENTORNO: solo desarrollo. Lo decide APP_ENV (dev por defecto; 'prod'/'production'
-#   aborta). En prod la gobernanza se aplica con:
+# ENVIRONMENT: development only. APP_ENV decides it (dev by default; 'prod'/'production'
+#   aborts). In prod, governance is applied with:
 #     APP_ENV=prod ./src/database/admin/run-admin.sh
 #
-# SEEDS: los de datos (dependientes de tablas de Alembic) van DESPUÉS de las
-#   migraciones (ver bloque comentado). Los de DDL previa, por el entrypoint de Postgres.
+# SEEDS: data seeds (which depend on Alembic tables) go AFTER the migrations
+#   (see the commented block). Seeds for earlier DDL go through the Postgres entrypoint.
 #
-# Estado 0 → N: en un proyecto nuevo, el paso de deps GENERA pyproject.toml + uv.lock
-#   (commitéalos). Para dejar la plantilla prístina tras una prueba:
+# State 0 → N: in a new project, the deps step GENERATES pyproject.toml + uv.lock
+#   (commit them). To leave the template pristine after a test:
 #     docker compose down -v && git clean -fx pyproject.toml uv.lock
 # =============================================================================
 set -euo pipefail
@@ -24,20 +24,20 @@ cd "$(dirname "$0")"
 
 COMPOSE="docker compose"
 
-# --- Guard de entorno: solo desarrollo ---------------------------------------
-# APP_ENV del shell o del .env; por defecto "dev". 'prod'/'production' → aborta.
+# --- Environment guard: development only --------------------------------------
+# APP_ENV from the shell or from .env; "dev" by default. 'prod'/'production' → abort.
 APP_ENV="${APP_ENV:-$(grep -E '^APP_ENV=' .env 2>/dev/null | cut -d= -f2- || true)}"
 APP_ENV="${APP_ENV:-dev}"
 case "${APP_ENV,,}" in
   prod*)
-    echo "✋ APP_ENV=$APP_ENV — init.sh es solo para desarrollo." >&2
-    echo "   En prod: despliega con tu orquestador y aplica la gobernanza con:" >&2
+    echo "✋ APP_ENV=$APP_ENV — init.sh is for development only." >&2
+    echo "   In prod: deploy with your orchestrator and apply governance with:" >&2
     echo "     APP_ENV=prod ./src/database/admin/run-admin.sh" >&2
     exit 1
     ;;
 esac
 
-# --- Deps de Python con uv (Estado 0/N) — se usa dentro del contenedor --------
+# --- Python deps with uv (State 0/N) — used inside the container --------------
 deps_uv() {
   if [ -f pyproject.toml ] && [ -f uv.lock ]; then
     uv sync --locked
@@ -46,76 +46,76 @@ deps_uv() {
   elif [ -f requirements.txt ]; then
     uv init --no-package --no-workspace . && rm -f main.py && uv add -r requirements.txt
   else
-    echo "Sin requirements.txt ni pyproject.toml: nada que instalar."
+    echo "No requirements.txt or pyproject.toml: nothing to install."
   fi
 }
 
-# --- ¿Este proyecto tiene DB activa? (auto-detección) ------------------------
-# Responde a: servicio `db` comentado/eliminado, profile "db" apagado
-# (COMPOSE_PROFILES sin 'db'), o DB no levantada. Si no hay DB, se saltan
-# gobernanza y migraciones — el "modo sin DB" no exige tocar este script.
+# --- Does this project have an active DB? (autodetection) ----------------------
+# It covers: `db` service commented out/removed, profile "db" off
+# (COMPOSE_PROFILES without 'db'), or DB not started. With no DB, governance and
+# migrations are skipped — the "no-DB mode" does not require editing this script.
 uses_db() {
   if [ -f /.dockerenv ] || ! command -v docker >/dev/null 2>&1; then
-    # DEVCONTAINER: probamos el puerto de la DB (host:port del .env), resoluble por
-    # la red interna de Docker. Sin respuesta → no hay DB.
+    # DEVCONTAINER: we probe the DB port (host:port from .env), resolvable through
+    # Docker's internal network. No answer → no DB.
     local h p
     h="$(grep -E '^DB_HOST=' .env 2>/dev/null | cut -d= -f2- | tr -d '[:space:]')"; h="${h:-db}"
     p="$(grep -E '^DB_PORT=' .env 2>/dev/null | cut -d= -f2- | tr -d '[:space:]')"; p="${p:-5432}"
     timeout 3 bash -c ">/dev/tcp/$h/$p" 2>/dev/null
   else
-    # HOST: ¿hay un contenedor del servicio 'db' en marcha?
+    # HOST: is there a running container of the 'db' service?
     [ -n "$($COMPOSE ps -q db 2>/dev/null)" ]
   fi
 }
 
-# --- Autodetección de contexto -----------------------------------------------
-# Dentro de un contenedor existe /.dockerenv; en el host hay Docker CLI.
+# --- Context autodetection -----------------------------------------------------
+# Inside a container /.dockerenv exists; on the host there is a Docker CLI.
 if [ -f /.dockerenv ] || ! command -v docker >/dev/null 2>&1; then
-  # ===== MODO DEVCONTAINER =====  (no hay Docker CLI; VS Code ya levantó lo que toque)
-  echo "▶ [devcontainer] preparando entorno…"
-  echo "  • Dependencias (uv)…";          deps_uv
+  # ===== DEVCONTAINER MODE =====  (no Docker CLI; VS Code already started what is needed)
+  echo "▶ [devcontainer] preparing the environment…"
+  echo "  • Dependencies (uv)…";          deps_uv
   if uses_db; then
-    echo "  • Gobernanza (admin)…";       ./src/database/admin/run-admin.sh
-    echo "  • Migraciones (alembic)…";    uv run alembic upgrade head
+    echo "  • Governance (admin)…";       ./src/database/admin/run-admin.sh
+    echo "  • Migrations (alembic)…";     uv run alembic upgrade head
   else
-    echo "  • Sin DB → se omiten gobernanza y migraciones (proyecto sin base de datos)."
+    echo "  • No DB → governance and migrations are skipped (project without a database)."
   fi
-  echo "✅ Entorno de desarrollo listo (modo devcontainer)."
+  echo "✅ Development environment ready (devcontainer mode)."
   echo
-  bash scripts/smoke-test.sh || echo "⚠️  smoke-test con hallazgos (no bloquea): revísalos arriba."
+  bash scripts/smoke-test.sh || echo "⚠️  smoke-test has findings (not blocking): check them above."
   exit 0
 fi
 
-# ===== MODO HOST =====  (orquestación completa)
-# Preparar .env + secreto + nombres de DB ANTES de levantar (idempotente).
+# ===== HOST MODE =====  (full orchestration)
+# Prepare .env + secret + DB names BEFORE starting (idempotent).
 bash scripts/bootstrap-env.sh
 
-# Preflight: el bautizo de la DB en el primer `up` es irreversible sin recrear el
-# volumen. Si DB_NAME/DB_USER siguen en placeholder, abortar con mensaje claro.
+# Preflight: the DB naming on the first `up` cannot be undone without recreating the
+# volume. If DB_NAME/DB_USER are still placeholders, abort with a clear message.
 _dbn="$(grep -E '^DB_NAME=' .env 2>/dev/null | cut -d= -f2- | sed 's/#.*//' | tr -d '[:space:]')"
 _dbu="$(grep -E '^DB_USER=' .env 2>/dev/null | cut -d= -f2- | sed 's/#.*//' | tr -d '[:space:]')"
-if [ "$_dbn" = "db_nombre_proyecto" ] || [ "$_dbu" = "admin_proyecto" ]; then
-  echo "✋ DB_NAME/DB_USER siguen en placeholder ($_dbn / $_dbu)." >&2
-  echo "   Postgres bautiza la base en el PRIMER 'up' y es irreversible sin recrear el volumen." >&2
-  echo "   Fija DB_NAME y DB_USER en .env antes de continuar." >&2
+if [ "$_dbn" = "db_project_name" ] || [ "$_dbu" = "admin_project" ]; then
+  echo "✋ DB_NAME/DB_USER are still placeholders ($_dbn / $_dbu)." >&2
+  echo "   Postgres names the database on the FIRST 'up' and it cannot be undone without recreating the volume." >&2
+  echo "   Set DB_NAME and DB_USER in .env before going on." >&2
   exit 1
 fi
 
-echo "▶ 1/4  Construyendo imágenes y levantando servicios (espera DB sana)…"
+echo "▶ 1/4  Building images and starting services (waits for a healthy DB)…"
 $COMPOSE up -d --build --wait
 
 if uses_db; then
-  echo "▶ 2/4  Aplicando gobernanza (admin/00..06) en la base de datos…"
+  echo "▶ 2/4  Applying governance (admin/00..06) to the database…"
   for f in src/database/admin/[0-9][0-9]_*.sql; do
     echo "     • $(basename "$f")"
-    # ON_ERROR_STOP=1 → psql sale con error y `set -e` aborta el bootstrap.
+    # ON_ERROR_STOP=1 → psql exits with an error and `set -e` aborts the bootstrap.
     $COMPOSE exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' < "$f"
   done
 else
-  echo "▶ 2/4  Sin DB (profile 'db' apagado) → se omite la gobernanza."
+  echo "▶ 2/4  No DB (profile 'db' off) → governance is skipped."
 fi
 
-echo "▶ 3/4  Preparando dependencias de Python en app-dev (uv)…"
+echo "▶ 3/4  Preparing Python dependencies in app-dev (uv)…"
 $COMPOSE exec -T app-dev sh -lc '
   if [ -f pyproject.toml ] && [ -f uv.lock ]; then
     uv sync --locked
@@ -126,23 +126,23 @@ $COMPOSE exec -T app-dev sh -lc '
   fi'
 
 if uses_db; then
-  echo "▶ 4/4  Aplicando migraciones (alembic upgrade head)…"
+  echo "▶ 4/4  Applying migrations (alembic upgrade head)…"
   $COMPOSE exec -T app-dev sh -lc 'uv run alembic upgrade head'
 else
-  echo "▶ 4/4  Sin DB → se omiten las migraciones."
+  echo "▶ 4/4  No DB → migrations are skipped."
 fi
 
-# ── (opcional) SEEDS de DATOS, DESPUÉS de migraciones ────────────────────────
-# Para datos que dependan de tablas creadas por Alembic. Antes de activar, quita el
-# montaje `./data/seeds:/docker-entrypoint-initdb.d` del compose (evita doble corrida).
+# ── (optional) DATA SEEDS, AFTER migrations ──────────────────────────────────
+# For data that depends on tables created by Alembic. Before enabling, remove the
+# `./data/seeds:/docker-entrypoint-initdb.d` mount from compose (avoids a double run).
 # for f in data/seeds/*.sql; do
 #   [ -e "$f" ] || continue
 #   $COMPOSE exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' < "$f"
 # done
 
 echo
-echo "✅ Base de datos lista. Estado de los servicios:"
+echo "✅ Database ready. Service status:"
 $COMPOSE ps
 
 echo
-bash scripts/smoke-test.sh || echo "⚠️  smoke-test con hallazgos (no bloquea): revísalos arriba."
+bash scripts/smoke-test.sh || echo "⚠️  smoke-test has findings (not blocking): check them above."

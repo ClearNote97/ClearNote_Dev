@@ -1,19 +1,19 @@
-# visuals/templates — Plantillas de render / documento
+# visuals/templates — Render / document templates
 
-Ficheros **plantilla** que el código rellena con datos para producir un artefacto:
-LaTeX (`.tex`, `.cls`), Jinja2 (→ LaTeX / HTML / Markdown), plantillas de reporte, de correo, etc.
+**Template** files that the code fills with data to produce an artifact:
+LaTeX (`.tex`, `.cls`), Jinja2 (→ LaTeX / HTML / Markdown), report templates, email templates, etc.
 
-**Qué va aquí:** los ficheros de plantilla en sí, organizados por propósito (una subcarpeta por
-familia de plantilla si crecen). El código de render (en `src/…`) los localiza y los rellena.
+**What goes here:** the template files themselves, organized by purpose (one subfolder per
+template family if they grow). The render code (in `src/…`) finds them and fills them in.
 
-**Imágenes y estáticos que la plantilla referencia:**
-- Imágenes institucionales **compartidas** (logos, banners) → `../images/`.
-- Fuentes / estáticos no-imagen → `../assets/`.
-- Estáticos **acoplados** a una plantilla concreta (un `.cls`, un fondo propio) → junto a la
-  plantilla, en su subcarpeta aquí.
+**Images and static files that the template references:**
+- **Shared** institutional images (logos, banners) → `../images/`.
+- Fonts / static files that are not images → `../assets/`.
+- Static files **tied** to one specific template (a `.cls`, its own background) → next to the
+  template, in its subfolder here.
 
-**Estado 0:** la carpeta **viaja** con la plantilla; su **contenido depende del proyecto** (agnóstico —
-no trae material institucional). Llénala cuando tu proyecto genere documentos.
+**State 0:** the folder **travels** with the template; its **content depends on the project** (agnostic —
+it brings no institutional material). Fill it when your project generates documents.
 
-> Ejemplo (proyecto tipo AutoCV): `templates/cv/altacv.cls` + `templates/cv/cv.tex.jinja`; el render en
-> `src/…` carga la plantilla de aquí, la rellena con los datos y compila a PDF.
+> Example (an AutoCV-type project): `templates/cv/altacv.cls` + `templates/cv/cv.tex.jinja`; the render code in
+> `src/…` loads the template from here, fills it with the data and compiles it to PDF.

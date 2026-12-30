@@ -1,10 +1,10 @@
-# Tareas — Feature 000 (ejemplo)
+# Tasks — Feature 000 (example)
 
-> Pasos ejecutables en orden. Marca `[x]` al completar. Cada tarea debe ser verificable.
+> Executable steps, in order. Mark `[x]` when complete. Each task must be verifiable.
 
-- [ ] 1. Escribir/ajustar el modelo de datos y la migración Alembic.
-- [ ] 2. Implementar la lógica en `src/…`.
-- [ ] 3. Tests unit (happy path + edge + caso vacío).
-- [ ] 4. Test de aceptación contra los criterios del `spec.md`, con el **caso difícil** de cada uno.
-- [ ] 5. Test de lo prometido en «Honestidad»: vacío, dañado, incompleto y cancelado a mitad de camino.
-- [ ] 6. Documentar el *cómo/porqué* en `docs/` y actualizar el diccionario de datos si aplica.
+- [ ] 1. Write/adjust the data model and the Alembic migration.
+- [ ] 2. Implement the logic in `src/…`.
+- [ ] 3. Unit tests (happy path + edge + empty case).
+- [ ] 4. Acceptance test against the criteria in `spec.md`, with the **hard case** of each one.
+- [ ] 5. Test of what "Honesty" promises: empty, damaged, incomplete and cancelled halfway.
+- [ ] 6. Document the *how/why* in `docs/` and update the data dictionary if applicable.

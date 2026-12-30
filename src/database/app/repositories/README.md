@@ -1,4 +1,4 @@
-# src/database/app/repositories — Repositorios
+# src/database/app/repositories — Repositories
 
-Capa de acceso a datos: encapsula consultas y persistencia. Aísla al resto del código de los
-detalles de SQLAlchemy/SQLModel. Un repositorio por agregado/entidad.
+Data access layer: it encapsulates queries and persistence. It isolates the rest of the code from the
+details of SQLAlchemy/SQLModel. One repository per aggregate/entity.

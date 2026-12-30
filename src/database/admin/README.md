@@ -1,20 +1,20 @@
-# src/database/admin — Gobernanza de datos (SQL de bootstrap)
+# src/database/admin — Data governance (bootstrap SQL)
 
-SQL **idempotente** que establece la gobernanza, en orden numérico (`00_`…`06_`), corrido por
-`run-admin.sh`. Diseño completo en `docs/architecture/gobernanza-db.md`; manifiesto en
+**Idempotent** SQL that sets up governance, in numeric order (`00_`…`06_`), run by
+`run-admin.sh`. Full design in `docs/architecture/db-governance.md`; manifest in
 `admin-manifest.yaml`.
 
-| Archivo | Qué hace |
+| File | What it does |
 |---|---|
-| `00_create_extensions.sql` | Extensiones (pgcrypto, pgaudit, pg_cron…). |
-| `01_create_roles.sql` | Roles least-privilege (sin passwords). |
-| `02_create_schemas.sql` | Schemas (app, admin, gold; bronze/silver comentados). |
-| `03_grants.sql` | Permisos + `ALTER DEFAULT PRIVILEGES`. |
-| `04_rls_policies.sql` | Row-Level Security (tenant / subárbol). |
-| `05_audit_triggers.sql` | Trío de auditoría (audit_log, job_run/step, governance_registry). |
-| `06_maintenance.sql` | Mantenimiento (pg_partman, pg_cron, ANALYZE). |
+| `00_create_extensions.sql` | Extensions (pgcrypto, pgaudit, pg_cron…). |
+| `01_create_roles.sql` | Least-privilege roles (no passwords). |
+| `02_create_schemas.sql` | Schemas (app, admin, gold; bronze/silver commented out). |
+| `03_grants.sql` | Permissions + `ALTER DEFAULT PRIVILEGES`. |
+| `04_rls_policies.sql` | Row-Level Security (tenant / subtree). |
+| `05_audit_triggers.sql` | Three-part audit (audit_log, job_run/step, governance_registry). |
+| `06_maintenance.sql` | Maintenance (pg_partman, pg_cron, ANALYZE). |
 
-> ⭐ Cambios a RLS o audit requieren **dos aprobadores**.
+> ⭐ Changes to RLS or audit require **two approvers**.
 >
-> **Cómo se aplica:** en dev, `./init.sh` (raíz) lo canaliza al contenedor `db`. En prod/CI,
-> `APP_ENV=prod ./run-admin.sh` (un solo interruptor `APP_ENV` decide dónde vive el secreto; ver `../connection.py`).
+> **How it is applied:** in dev, `./init.sh` (root) pipes it into the `db` container. In prod/CI,
+> `APP_ENV=prod ./run-admin.sh` (a single switch, `APP_ENV`, decides where the secret lives; see `../connection.py`).

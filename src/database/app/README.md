@@ -1,6 +1,6 @@
-# src/database/app — Schema transaccional `app` (OLTP)
+# src/database/app — Transactional schema `app` (OLTP)
 
-Modelos de datos de la aplicación y su acceso.
+The application's data models and how they are accessed.
 
-- `models/` — modelos **SQLModel** (tablas del schema `app`). Aquí se decide bitemporalidad, PII y RLS por tabla.
-- `repositories/` — acceso a datos: consultas y persistencia por agregado.
+- `models/` — **SQLModel** models (tables of schema `app`). Bitemporality, PII and RLS are decided here, per table.
+- `repositories/` — data access: queries and persistence per aggregate.

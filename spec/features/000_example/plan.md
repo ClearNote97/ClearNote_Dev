@@ -1,25 +1,25 @@
-# Plan — Feature 000 (ejemplo)
+# Plan — Feature 000 (example)
 
-> El **CÓMO**. Debe poder leerse y ejecutarse sin adivinar. Enlaza al `spec.md`.
+> The **HOW**. It must be possible to read it and carry it out without guessing. Link to the `spec.md`.
 
-## Arquitectura
-_¿La regla de negocio es **simple** o **complicada**, y por qué? De eso dependen las capas y las pruebas
-([CB-005](../../../docs/estandar/reglas/CB-005.md))._
+## Architecture
+_Is the business rule **simple** or **complicated**, and why? The layers and the tests depend on that
+([CB-005](../../../docs/standard/rules/CB-005.md))._
 
-_Componentes tocados (frontend / backend / database / analytics) y cómo se conectan._
+_Components touched (frontend / backend / database / analytics) and how they connect._
 
-## Modelo de datos
-- Tablas nuevas/modificadas: …
-- ¿Bitemporal? ¿RLS (tenant)? ¿Auditada? → enlaza a `docs/architecture/gobernanza-db.md`.
-- Migración Alembic prevista: …
+## Data model
+- New/modified tables: …
+- Bitemporal? RLS (tenant)? Audited? → link to `docs/architecture/db-governance.md`.
+- Planned Alembic migration: …
 
-## Contratos
-_Endpoints / esquemas / eventos. Si es transversal, va también en `spec/contracts/`._
+## Contracts
+_Endpoints / schemas / events. If it is cross-cutting, it also goes in `spec/contracts/`._
 
-## Estándar
-_Temas de [`docs/estandar/`](../../../docs/estandar/INICIO.md) que aplican, y las excepciones con su porqué, p. ej. «CB-010: dos hojas,
-porque…»._
+## Standard
+_Topics from [`docs/standard/`](../../../docs/standard/START.md) that apply, and the exceptions with their reason, e.g. "CB-010: two
+sheets, because…"._
 
-## Estrategia de pruebas
-- Unit (espejo de `src/`): …
-- Acceptance (contra el `spec.md`): `tests/acceptance/…`
+## Test strategy
+- Unit (mirrors `src/`): …
+- Acceptance (against the `spec.md`): `tests/acceptance/…`

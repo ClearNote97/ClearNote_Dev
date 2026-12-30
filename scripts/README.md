@@ -1,8 +1,8 @@
-# scripts/ — Scripts de operación
+# scripts/ — Operation scripts
 
-Utilidades operativas del proyecto (arranque y tareas de mantenimiento). La configuración de servicios va en `infra/`.
+Operational utilities of the project (startup and maintenance tasks). Service configuration goes in `infra/`.
 
-- `bootstrap-env.sh` — deja `.env` y el secreto de la DB listos **antes del primer `up`** (nombres derivados de la
-  carpeta). Lo llaman el `initializeCommand` del devcontainer e `init.sh`. Idempotente.
-- `smoke-test.sh` — ¿está sano el proyecto? Carpeta↔`APP_NAME`, sintaxis, guards de la DB, bootstrap y el
-  interruptor de compose. Sin red, no modifica nada. Lo corre `init.sh` al final; a mano: `bash scripts/smoke-test.sh`.
+- `bootstrap-env.sh` — leaves `.env` and the DB secret ready **before the first `up`** (names derived from the
+  folder). Called by the devcontainer `initializeCommand` and by `init.sh`. Idempotent.
+- `smoke-test.sh` — is the project healthy? Folder↔`APP_NAME`, syntax, DB guards, bootstrap and the
+  compose switch. No network, changes nothing. `init.sh` runs it at the end; by hand: `bash scripts/smoke-test.sh`.

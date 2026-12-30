@@ -1,1 +1,1 @@
-# visuals/themes — Temas/tokens visuales (paleta, tipografía, modos claro/oscuro).
+# visuals/themes — Visual themes/tokens (palette, typography, light/dark modes).

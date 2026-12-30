@@ -1,23 +1,23 @@
-# secrets/ — Secretos de desarrollo (NO versionados)
+# secrets/ — Development secrets (NOT versioned)
 
-Archivos de secreto para **desarrollo local**, montados como *Docker secrets* (`*_FILE`).
-Su **contenido está en `.gitignore`**: nunca se commitea. En producción, los secretos se inyectan
-por el orquestador, no desde aquí.
+Secret files for **local development**, mounted as *Docker secrets* (`*_FILE`).
+Their **content is in `.gitignore`**: it is never committed. In production, the orchestrator injects
+the secrets; they do not come from here.
 
-- `db_password.txt` — contraseña de la DB (dev).
-- `app_secret_key.txt` — clave de la app (dev).
-- `ai_api_key.txt` — API key de IA (dev, opcional).
-- `mlflow_password.txt` — cuenta de MLflow en la DB (opcional; se crea en `src/analytics/tracking/README.md`).
+- `db_password.txt` — DB password (dev).
+- `app_secret_key.txt` — app secret key (dev).
+- `ai_api_key.txt` — AI API key (dev, optional).
+- `mlflow_password.txt` — MLflow account in the DB (optional; created in `src/analytics/tracking/README.md`).
 
-## Convención (gira sobre `APP_ENV`)
+## Convention (it revolves around `APP_ENV`)
 
-Cada secreto se resuelve en un solo lugar (`src/database/connection.py`, helper `secret_path`), derivado de `APP_ENV`:
+Each secret is resolved in a single place (`src/database/connection.py`, helper `secret_path`), derived from `APP_ENV`:
 
-| Secreto | dev (`./secrets/…`) | prod (`/run/secrets/…`) | Override |
+| Secret | dev (`./secrets/…`) | prod (`/run/secrets/…`) | Override |
 |---|---|---|---|
 | DB | `db_password.txt` | `db_password` | `DB_PASSWORD_FILE` |
 | App | `app_secret_key.txt` | `app_secret_key` | `SECRET_KEY_FILE` |
-| IA | `ai_api_key.txt` | `ai_api_key` | `AI_API_KEY_FILE` |
+| AI | `ai_api_key.txt` | `ai_api_key` | `AI_API_KEY_FILE` |
 
-> Regla del contrato: cero credenciales en el repo. Placeholders en `.env.example`, valores reales fuera de git.
-> En **prod** estos archivos los monta el orquestador/vault en `/run/secrets/`; aquí solo viven los de **dev**.
+> Contract rule: zero credentials in the repo. Placeholders in `.env.example`, real values outside git.
+> In **prod** the orchestrator/vault mounts these files in `/run/secrets/`; only the **dev** ones live here.

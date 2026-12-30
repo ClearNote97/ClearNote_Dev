@@ -1,59 +1,60 @@
 # AGENTS.md — ClearNote_Dev
 
-> **Entrada estándar que los agentes de IA auto-leen.** El **contrato de trabajo** (cómo colaboramos,
-> agnóstico de herramienta) vive en **[`README_AGENTS.md`](./README_AGENTS.md)** — léelo **primero**
-> (es una página) y de `docs/contrato/` abre solo el tema que tu tarea necesite.
-> Este archivo suma solo lo **específico de este proyecto**.
+> **Standard entry file that AI agents auto-read.** The **working contract** (how we collaborate,
+> tool-agnostic) lives in **[`README_AGENTS.md`](./README_AGENTS.md)** — read it **first**
+> (it is one page), and from `docs/contract/` open only the topic your task needs.
+> This file adds only what is **specific to this project**.
 
-## Los dos principios (rigen todo)
+## The two principles (they govern everything)
 
-- **💛 «Claridad es Cariño»** es el principio rector: si algo no se entiende a la primera, está sin terminar.
-- **🧩 Hipermodularidad** es la forma de construir: piezas pequeñas, de un solo propósito, con su prueba. Archivos de
-  200 líneas (tope 250); lo vigila `tests/test_estructura.py`.
+- **💛 "Claridad es Cariño"** (*Clarity is Care*) is the guiding principle: if something isn't understood on first read, it is
+  unfinished.
+- **🧩 Hypermodularity** is the way to build: small pieces, each with a single purpose and its own test. Files of
+  200 lines (cap 250); `tests/test_structure.py` watches this.
 
-Las reglas concretas están en [`principios.md`](./docs/contrato/principios.md). Tres más del contrato que conviene
-tener presentes desde el inicio:
+The concrete rules are in [`principles.md`](./docs/contract/principles.md). Three more from the contract that are worth
+keeping in mind from the start:
 
-- **Antes de cargar datos, diseñar tablas, calcular indicadores, dar accesos, manejar datos personales, entrenar modelos,
-  partir módulos, nombrar, o diseñar pantallas, gráficos y mensajes, lee [`docs/estandar/INICIO.md`](./docs/estandar/INICIO.md)**
-  y abre solo el tema que te sirva.
-- **Un «procede» autoriza una sola etapa**, salvo que el usuario diga expresamente lo contrario.
-- **Antes de entregar o cerrar versión, propón una junta de auditoría** ([cuándo y cómo](./docs/contrato/auditorias.md)).
+- **Before loading data, designing tables, calculating metrics, granting access, handling personal data, training models,
+  splitting modules, naming, or designing screens, charts and messages, read [`docs/standard/START.md`](./docs/standard/START.md)**
+  and open only the topic that helps you.
+- **A "go ahead" authorizes a single stage**, unless the user expressly says otherwise.
+- **Before delivering or closing a version, propose an audit board** ([when and how](./docs/contract/audits.md)).
 
-## Qué es este proyecto
+## What this project is
 
-Plantilla insignia para **apps full-stack en Python** bajo **Spec-Driven Development (SDD)**.
-Ver [`README.md`](./README.md) (qué es / cómo instalar) y [`docs/architecture/`](./docs/architecture/)
-(arquitectura + gobernanza de datos).
+Flagship template for **full-stack apps in Python** under **Spec-Driven Development (SDD)**.
+See [`README.md`](./README.md) (what it is / how to install) and [`docs/architecture/`](./docs/architecture/)
+(architecture + data governance).
 
-## Roster de agentes (materialízalo)
+## Agent roster (materialize it)
 
-Este proyecto declara los agentes que necesita, de forma agnóstica, en **[`docs/agentes/`](./docs/agentes/)**.
-Si vas a trabajar con subagentes, **materialízalos a tu formato nativo** siguiendo el protocolo de
-`docs/agentes/README.md`: por cada `<id>.yaml`, si ya existe un agente para ese rol en tu harness **pregunta**
-(reusar / reemplazar / complementar) antes de crearlo; mapea `tools_allowed` y `model_hint` a lo tuyo. Nunca pises en silencio.
+This project declares the agents it needs, in a tool-agnostic way, in **[`docs/agents/`](./docs/agents/)**.
+If you are going to work with subagents, **materialize them into your native format** following the protocol in
+`docs/agents/README.md`: for each `<id>.yaml`, if an agent for that role already exists in your harness, **ask**
+(reuse / replace / complement) before creating it; map `tools_allowed` and `model_hint` to your own. Never overwrite silently.
 
-## Reglas específicas al trabajar aquí
+## Specific rules when working here
 
-- **SDD manda:** nada se construye sin spec. El flujo es **Constitución → Spec → Plan → Tareas → Implementación**.
-  `spec/` es **prescriptivo** (lo que DEBE ser verdad); `docs/` es **descriptivo** (cómo y por qué quedó así), salvo
-  `docs/contrato/` y `docs/estandar/`, que dan reglas.
-- **Gobernanza de datos:** lee `docs/architecture/gobernanza-db.md` + `multi-tenancy.md` **antes** de tocar la DB.
-  Las políticas RLS por tabla **nacen en su migración**, no en un archivo suelto.
-- ⭐ **Regla de dos aprobadores:** cualquier cambio que **desactive o altere RLS o auditoría** exige **2 revisores humanos**.
-- **Claves, accesos y datos personales:** [`docs/estandar/temas/seguridad.md`](./docs/estandar/temas/seguridad.md). **Modelos que
-  predicen:** [`docs/estandar/temas/modelos.md`](./docs/estandar/temas/modelos.md).
-- **Convenciones de arranque de datos:** al crear una tabla de estado/referencia, preguntar *"¿va bitemporal?"*
-  (criterio en el principio 5 de la [constitución](./spec/constitution/01_principles.md));
-  modelar la **identidad de los actores** (surrogate `person_id` + documentos versionados) para permitir anonimización.
+- **SDD rules:** nothing is built without a spec. The flow is **Constitution → Spec → Plan → Tasks → Implementation**.
+  `spec/` is **prescriptive** (what MUST be true); `docs/` is **descriptive** (how it ended up and why), except
+  `docs/contract/` and `docs/standard/`, which give rules.
+- **Data governance:** read `docs/architecture/db-governance.md` + `multi-tenancy.md` **before** touching the DB.
+  Each table's RLS policies **are born in its migration**, not in a loose file.
+- ⭐ **Two-approver rule:** any change that **disables or alters RLS or auditing** requires **2 human reviewers**.
+- **Secrets, access and personal data:** [`docs/standard/topics/security.md`](./docs/standard/topics/security.md). **Predictive
+  models:** [`docs/standard/topics/predictive-models.md`](./docs/standard/topics/predictive-models.md).
+- **Data conventions from the start:** when creating a state/reference table, ask *"is it bitemporal?"*
+  (criterion in principle 5 of the [constitution](./spec/constitution/01_principles.md));
+  model the **identity of the actors** (surrogate `person_id` + versioned documents) to allow anonymization.
 
-## Cómo correr (nada se ejecuta por defecto)
+## How to run (nothing runs by default)
 
-- **Entorno:** *Reopen in Container* (VS Code + Dev Containers). `postCreateCommand` prepara `.venv` con **`uv`**.
-- **Arranque en un comando (dev):** `./init.sh` → build+up+wait → gobernanza → deps `uv` → migraciones. Idempotente.
-- **Gobernanza en prod/CI:** `APP_ENV=prod ./src/database/admin/run-admin.sh` (un solo interruptor `APP_ENV` decide dev/prod; secreto por archivo).
-- **Migraciones:** Alembic (`alembic.ini`, `src/database/migrations/`).
-- **Ejecución dentro del contenedor** vía `docker exec` (ver [`sesion.md`](./docs/contrato/sesion.md)).
+- **Environment:** *Reopen in Container* (VS Code + Dev Containers). `postCreateCommand` prepares `.venv` with **`uv`**.
+- **One-command start (dev):** `./init.sh` → build+up+wait → governance → `uv` deps → migrations. Idempotent.
+- **Governance in prod/CI:** `APP_ENV=prod ./src/database/admin/run-admin.sh` (a single switch, `APP_ENV`, decides dev/prod; secret by file).
+- **Migrations:** Alembic (`alembic.ini`, `src/database/migrations/`).
+- **Execution inside the container** via `docker exec` (see [`session.md`](./docs/contract/session.md)).
 
 ## Stack
 

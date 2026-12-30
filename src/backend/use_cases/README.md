@@ -1,4 +1,4 @@
-# src/backend/use_cases — Casos de uso
+# src/backend/use_cases — Use cases
 
-Orquestan servicios y repositorios para cumplir una intención de negocio concreta
-("registrar X", "generar reporte Y"). Es el guion; los `services/` son los actores.
+They orchestrate services and repositories to fulfil one specific business intention
+("register X", "generate report Y"). This is the script; the `services/` are the actors.

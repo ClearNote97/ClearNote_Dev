@@ -1,4 +1,4 @@
-# Diccionario — schema `gold` (OLAP / productos de analítica)
+# Dictionary — `gold` schema (OLAP / analytics products)
 
-Tablas y vistas de consumo final (dashboards, modelos, exports). Misma plantilla por tabla que `app/`,
-más el **linaje**: de qué fuentes se deriva y con qué job (`admin.job_run` / `job_step`).
+Tables and views for final consumption (dashboards, models, exports). Same template per table as `app/`,
+plus the **lineage**: which sources it derives from and with which job (`admin.job_run` / `job_step`).

@@ -1,3 +1,3 @@
-# src/frontend/views — Pantallas
+# src/frontend/views — Screens
 
-Páginas/pantallas completas. Componen `components/` y `layout/`, y consumen `state/` y `services/`.
+Complete pages/screens. They compose `components/` and `layout/`, and consume `state/` and `services/`.

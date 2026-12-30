@@ -1,101 +1,106 @@
-# 🏢 Multi-tenancy jerárquico — modelo y RLS
+# 🏢 Hierarchical multi-tenancy — model and RLS
 
-> Cómo la plataforma **aísla los datos de cada cliente** sobre schemas compartidos, con un **árbol de tenants**
-> y **una sola política de RLS por subárbol**. Doc de arquitectura (descriptivo: *cómo y por qué*).
-> Las decisiones y su contexto viven en [`gobernanza-db.md`](./gobernanza-db.md).
+> How the platform **isolates each customer's data** on shared schemas, with a **tenant tree**
+> and **a single RLS policy per subtree**. Architecture doc (descriptive: *how and why*).
+> The decisions and their context live in [`db-governance.md`](./db-governance.md).
 
-## Idea central
+## Core idea
 
-Los tenants forman un **árbol**: la **plataforma** (raíz) → **clientes** → **sub-unidades/sucursales** (hijos).
-La regla de visibilidad es **una sola**:
+Tenants form a **tree**: the **platform** (root) → **customers** → **sub-units/branches** (children).
+There is **a single** visibility rule:
 
-> **Cada quien ve su subárbol** (él mismo + sus descendientes).
+> **Everyone sees their own subtree** (themselves + their descendants).
 
-| Quién | Posición en el árbol | Ve |
+| Who | Position in the tree | Sees |
 |---|---|---|
-| Plataforma (los desarrolladores) | raíz | **todo** (todos son sus descendientes) |
-| Cliente (Tienda A, matriz) | nodo | A + sus sucursales |
-| Sucursal (A-Norte) | hoja | solo A-Norte |
+| Platform (the developers) | root | **everything** (everyone is a descendant) |
+| Customer (Store A, head office) | node | A + its branches |
+| Branch (A-North) | leaf | only A-North |
 
-El multi-tenancy **plano** es un caso particular: un árbol de 2 niveles (raíz + clientes). Por eso esta política los cubre a los dos.
+**Flat** multi-tenancy is a special case: a 2-level tree (root + customers). That is why this policy covers both.
 
-## Piezas
+## Pieces
 
-1. **Tabla `app.tenants`** — el árbol: `id (uuid)`, `parent_id`, `path (ltree)`, `name`, `type`.
-   Es **estado/referencia** → **bitemporal** (permite reconstruir "quién fue hijo de quién y cuándo").
-2. **Contexto de la transacción** — la app, tras autenticar al usuario, lo fija por petición con
-   `session.set_local_tenant(s, tenant_id)` (`set_config(..., true)`: dura solo la transacción). Es el **único** punto autorizado.
-3. **Función `admin.subtree(tenant)`** — devuelve el tenant y todos sus descendientes (vía `ltree`, rápido e indexado con GiST).
-4. **Política RLS única** (en `app` y `gold`):
+1. **Table `app.tenants`** — the tree: `id (uuid)`, `parent_id`, `path (ltree)`, `name`, `type`.
+   It is **state/reference** → **bitemporal** (it lets you reconstruct "who was a child of whom, and when").
+2. **Transaction context** — after authenticating the user, the app sets it on each request with
+   `session.set_local_tenant(s, tenant_id)` (`set_config(..., true)`: it lasts only for the transaction). It is the
+   **only** authorized point.
+3. **Function `admin.subtree(tenant)`** — returns the tenant and all its descendants (via `ltree`, fast and indexed with GiST).
+4. **Single RLS policy** (in `app` and `gold`):
    ```sql
    USING (tenant_id <@ (SELECT path FROM app.tenants
                         WHERE id = current_setting('app.current_tenant')::uuid))
-   -- o equivalente: tenant_id IN (SELECT id FROM admin.subtree(current_setting('app.current_tenant')::uuid))
+   -- or equivalent: tenant_id IN (SELECT id FROM admin.subtree(current_setting('app.current_tenant')::uuid))
    ```
 
-## Ejemplo
+## Example
 
 ```
-plataforma
-├── tienda_a
-│   ├── a_norte
-│   └── a_sur
-└── tienda_b
+platform
+├── store_a
+│   ├── a_north
+│   └── a_south
+└── store_b
 ```
 
-- **María** (sesión = `a_norte`) → ve **solo `a_norte`**.
-- **Gerente de Tienda A** (sesión = `tienda_a`) → ve **`a` + `a_norte` + `a_sur`**.
-- **La plataforma** (sesión = `plataforma`, raíz) → ve **todo**.
-- **Un externo de Tienda B** (tras la API, sesión = `tienda_b`) → ve **solo `b`**.
+- **María** (session = `a_north`) → sees **only `a_north`**.
+- **Manager of Store A** (session = `store_a`) → sees **`a` + `a_north` + `a_south`**.
+- **The platform** (session = `platform`, root) → sees **everything**.
+- **An external user from Store B** (behind the API, session = `store_b`) → sees **only `b`**.
 
-## Rol ≠ alcance (son ortogonales)
+## Role ≠ scope (they are orthogonal)
 
-- El **rol** (`app_user`, `read_external`, `read_internal`, …) define la **capacidad** (CRUD vs lectura) y la **vía** (directo vs API).
-- La **posición en el árbol** (el `current_tenant` de la sesión) define el **alcance** (qué subárbol).
-- `read_external` (tras API) y `read_internal` (directo) **se mantienen separados por vía de acceso**: el RLS es el
-  mismo, pero la vía **retroalimenta** la gobernanza (auditoría y scoping distintos).
-- **`data_engineer`** opera en **posición raíz** → ve todo por la **misma** política (NO `BYPASSRLS`): una sola regla, sin exenciones.
-  Tampoco hereda los privilegios de `data_owner` (membresía `WITH INHERIT FALSE`): sin contexto de tenant, ve cero filas.
+- The **role** (`app_user`, `read_external`, `read_internal`, …) defines the **capability** (CRUD vs. read) and the
+  **path** (direct vs. API).
+- The **position in the tree** (the session's `current_tenant`) defines the **scope** (which subtree).
+- `read_external` (behind the API) and `read_internal` (direct) **stay separate by access path**: the RLS is the
+  same, but the path **feeds back** into governance (different auditing and scoping).
+- **`data_engineer`** operates at the **root position** → sees everything through the **same** policy (NOT `BYPASSRLS`):
+  one rule, no exemptions. It does not inherit the privileges of `data_owner` either (membership `WITH INHERIT FALSE`):
+  without a tenant context, it sees zero rows.
 
-## Dónde aplica el RLS
+## Where RLS applies
 
-- **`app`** (operativo) y **`gold`** (consumo externo) → política de subárbol.
-- **`bronze`/`silver`** → no (cocina interna): el acceso lo deciden los grants de `03_grants.sql`.
-- **`admin`** → no (se controla por grants).
+- **`app`** (operational) and **`gold`** (external consumption) → subtree policy.
+- **`bronze`/`silver`** → no (internal kitchen): access is decided by the grants in `03_grants.sql`.
+- **`admin`** → no (controlled by grants).
 
-## Cuándo se habilita
+## When to enable it
 
-Es un **módulo listo y documentado, no forzado.** Un proyecto **mono-tenant** puede omitirlo. Para apps
-multi-cliente (el caso típico), se habilita: tabla `app.tenants` + extensión `ltree` + la política de subárbol.
+It is a **module that is ready and documented, not forced.** A **single-tenant** project can leave it out. For
+multi-customer apps (the typical case), you enable: the `app.tenants` table + the `ltree` extension + the subtree policy.
 
-## Las tres reglas que sostienen el muro
+## The three rules that hold up the wall
 
-Cada una cierra una fuga que se reprodujo en PostgreSQL 18 (las verifica `tests/database/test_aislamiento_rls.py`):
+Each one closes a leak that was reproduced on PostgreSQL 18 (`tests/database/test_rls_isolation.py` checks them):
 
-| Regla | Sin ella… |
+| Rule | Without it… |
 |---|---|
-| Membresía de `data_owner` **sin herencia** (`01_create_roles.sql`) | el miembro cuenta como dueño de las tablas y se salta el RLS |
-| **`FORCE ROW LEVEL SECURITY`** en toda tabla con política | quien actúa como dueño (o una vista suya) lo ve todo; el dueño que deba escribir recibe una política explícita |
-| Vistas expuestas con **`security_invoker = true`** | la vista consulta como su dueño y el lector ve filas de otros tenants |
+| Membership in `data_owner` **without inheritance** (`01_create_roles.sql`) | the member counts as owner of the tables and bypasses RLS |
+| **`FORCE ROW LEVEL SECURITY`** on every table with a policy | whoever acts as owner (or a view of theirs) sees everything; an owner that must write gets an explicit policy |
+| Exposed views with **`security_invoker = true`** | the view queries as its owner and the reader sees rows from other tenants |
 
-## Dos modelos de aislamiento (y cuándo usar cada uno)
+## Two isolation models (and when to use each)
 
-| Modelo | El muro es… | Cuándo |
+| Model | The wall is… | When |
 |---|---|---|
-| **Tablas compartidas + árbol `ltree` + RLS** (el de este documento) | una política | Muchos tenants pequeños o medianos; un solo esquema que evoluciona para todos |
-| **Una base de datos por tenant** | la base misma | Pocos tenants pesados, regulados o con exigencia contractual de separación física |
+| **Shared tables + `ltree` tree + RLS** (the one in this document) | a policy | Many small or medium tenants; a single schema that evolves for everyone |
+| **One database per tenant** | the database itself | A few tenants that are heavy, regulated or contractually require physical separation |
 
-En el modelo de base por tenant el árbol `ltree` sigue siendo útil, pero para la jerarquía de **unidades dentro**
-del tenant (holding → empresas → sedes). Los roles son del **servidor** (globales), así que `admin/` se aplica
-igual; las migraciones corren una vez por base, y `pg_cron` agenda las demás con `cron.schedule_in_database`.
+In the database-per-tenant model the `ltree` tree is still useful, but for the hierarchy of **units inside**
+the tenant (holding → companies → sites). Roles belong to the **server** (they are global), so `admin/` is applied
+the same way; migrations run once per database, and `pg_cron` schedules the others with `cron.schedule_in_database`.
 
-> **Cuidado con el término.** *Tenant* es **quien contrata la plataforma**. No confundirlo con la **institución de
-> origen** de un dato (quién lo reportó o produjo): esa es una columna del dato, no un muro de acceso.
+> **Be careful with the term.** A *tenant* is **whoever contracts the platform**. Do not confuse it with the
+> **institution of origin** of a piece of data (who reported or produced it): that is a column of the data, not an access wall.
 
-## Notas de implementación
+## Implementation notes
 
-- Indexar `path` con **GiST** para que el chequeo de subárbol no pese en cada consulta.
-- La app es **responsable** de fijar `current_tenant` correcto tras el login; el **RLS lo aplica** (es la fuerza que no se puede olvidar).
-- El contexto se fija **por transacción**, nunca por sesión: con un pool de conexiones, un `SET` de sesión queda
-  pegado y la siguiente petición hereda el tenant anterior.
-- Al ser la jerarquía bitemporal, una reorganización (mover una sucursal de cliente) queda **auditada y reconstruible**.
+- Index `path` with **GiST** so that the subtree check does not weigh on every query.
+- The app is **responsible** for setting the correct `current_tenant` after login; **RLS enforces it** (it is the force that
+  cannot be forgotten).
+- The context is set **per transaction**, never per session: with a connection pool, a session-level `SET` stays
+  attached and the next request inherits the previous tenant.
+- Because the hierarchy is bitemporal, a reorganization (moving a branch to another customer) stays **audited and
+  reconstructible**.

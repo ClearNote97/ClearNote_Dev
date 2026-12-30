@@ -1,1 +1,1 @@
-# medallion/gold/queries — Consultas analíticas (OLAP) reutilizables sobre `gold`.
+# medallion/gold/queries — Reusable analytical (OLAP) queries over `gold`.

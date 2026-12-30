@@ -1,106 +1,106 @@
 # =============================================================================
-# Plantilla ClearNote_Dev: Dependencias Python
+# ClearNote_Dev template: Python dependencies
 # =============================================================================
-# Reglas de uso:
-# 1. Polars es el motor de DataFrames por defecto.
-# 2. Activa el paquete Pandas solo si un cliente, una libreria o un flujo legacy
-#    lo exige. Evita usar Polars y Pandas como motor principal simultaneamente.
-# 3. No descomentes frameworks que compitan entre si (Flet vs Reflex).
-# 4. Comenta/Descomenta segun el tipo de solucion que vayas a construir.
-# 5. Despues de modificar: `bash init.sh` en un proyecto nuevo. Si ya existe
-#    pyproject.toml, `uv add -r requirements.txt` (para quitar: `uv remove <paquete>`).
+# Usage rules:
+# 1. Polars is the default DataFrame engine.
+# 2. Enable the Pandas package only if a client, a library or a legacy flow
+#    requires it. Avoid using Polars and Pandas as main engine at the same time.
+# 3. Do not uncomment frameworks that compete with each other (Flet vs Reflex).
+# 4. Comment/uncomment according to the kind of solution you are going to build.
+# 5. After editing: `bash init.sh` in a new project. If pyproject.toml already
+#    exists, `uv add -r requirements.txt` (to remove: `uv remove <package>`).
 # =============================================================================
 
-# --- PAQUETE POLARS: DATOS, ARCHIVOS Y ANALITICA (DEFAULT) ---
-# Motor de DataFrames principal, rapido y eficiente en memoria.
+# --- POLARS PACKAGE: DATA, FILES AND ANALYTICS (DEFAULT) ---
+# Main DataFrame engine, fast and memory efficient.
 polars>=1.0.0
 
-# Interoperabilidad con Apache Arrow y archivos Parquet.
-# Recomendado para lagos de datos, ETL y transferencia eficiente de datos.
+# Interoperability with Apache Arrow and Parquet files.
+# Recommended for data lakes, ETL and efficient data transfer.
 pyarrow>=16.0.0
 
-# Lectura eficiente de archivos Excel, especialmente mediante Polars.
+# Efficient reading of Excel files, especially through Polars.
 fastexcel>=0.12.0
 
-# Escritura de archivos Excel y soporte para exportaciones formateadas.
+# Writing Excel files and support for formatted exports.
 xlsxwriter>=3.2.0
 
-# Conectividad de alto rendimiento entre bases de datos SQL y Polars/Arrow.
-# Descomenta solo si el proyecto requiere ETL o integracion multi-DB.
+# High-performance connectivity between SQL databases and Polars/Arrow.
+# Uncomment only if the project needs ETL or multi-database integration.
 # connectorx>=0.4.0
 # arrow-odbc>=7.0.0
 # pyodbc>=5.0.0
 
-# --- PAQUETE PANDAS: COMPATIBILIDAD / LEGACY (OPCIONAL) ---
-# Activa este bloque solo si un cliente, fuente externa o libreria requiere Pandas.
-# No usar Pandas como motor principal mientras Polars sea el estandar del proyecto.
+# --- PANDAS PACKAGE: COMPATIBILITY / LEGACY (OPTIONAL) ---
+# Enable this block only if a client, external source or library requires Pandas.
+# Do not use Pandas as main engine while Polars is the project standard.
 # pandas>=2.2.0
 # numpy>=2.0.0
 
-# Lector legacy para archivos antiguos de Excel (.xls).
+# Legacy reader for old Excel files (.xls).
 # xlrd>=2.0.1
 
-# --- ORM, MIGRACIONES Y BASE DE DATOS ---
-# PostgreSQL es la base de datos por defecto. SQLModel es el ORM por defecto.
-# Alembic gestiona el historial de cambios estructurales de la base de datos.
+# --- ORM, MIGRATIONS AND DATABASE ---
+# PostgreSQL is the default database. SQLModel is the default ORM.
+# Alembic manages the history of structural changes to the database.
 sqlmodel>=0.0.22
 sqlalchemy>=2.0.0
 psycopg2-binary>=2.9.0
 alembic>=1.13.0
 
-# --- SEGURIDAD Y CONFIGURACION ---
+# --- SECURITY AND CONFIGURATION ---
 cryptography>=42.0.0
 python-dotenv>=1.0.0
 
-# --- PRUEBAS Y CALIDAD DE CODIGO ---
-# tests/ es el gate del proyecto (docs/contrato/carpetas-y-docs.md). Las de base de datos se activan
-# con TEST_DATABASE_URL (ver tests/database/README.md).
+# --- TESTS AND CODE QUALITY ---
+# tests/ is the project's gate (docs/contract/folders-and-docs.md). The database tests are enabled
+# with TEST_DATABASE_URL (see tests/database/README.md).
 pytest>=8.3
-ruff>=0.15             # lint + formato desde la terminal (la extension de VS Code usa su propio binario)
-# faker>=30.0        # datos realistas pero falsos (locale es_CO) para pruebas, seeds y demos — nunca datos reales
+ruff>=0.15             # lint + format from the terminal (the VS Code extension uses its own binary)
+# faker>=30.0        # realistic but fake data (es_CO locale) for tests, seeds and demos — never real data
 
-# --- UTILIDADES ---
+# --- UTILITIES ---
 python-dateutil>=2.9.0
 pytz>=2024.1
 
-# --- INTERACTIVIDAD Y NOTEBOOKS ---
+# --- INTERACTIVITY AND NOTEBOOKS ---
 ipython>=8.25.0
 ipynbname>=2024.6.0.0
 ipykernel>=6.29.0
 
-# --- EXCEL: LECTURA / ESCRITURA BASICA COMPARTIDA ---
-# Util para interoperabilidad general con archivos .xlsx.
+# --- EXCEL: SHARED BASIC READ / WRITE ---
+# Useful for general interoperability with .xlsx files.
 openpyxl>=3.1.5
 
-# --- FRAMEWORKS DE INTERFAZ (ELEGIR SOLO UNO) ---
-# Flet = Apps desktop/mobile multiplataforma con Python.
-# Reflex = Aplicaciones web full-stack con Python.
+# --- UI FRAMEWORKS (PICK ONLY ONE) ---
+# Flet = cross-platform desktop/mobile apps with Python.
+# Reflex = full-stack web applications with Python.
 # flet>=0.25.0
 # reflex>=0.8.13
 
-# --- BACKEND API (OPCIONAL) ---
-# Activa si necesitas una API independiente para frontend, integraciones o terceros.
+# --- BACKEND API (OPTIONAL) ---
+# Enable it if you need a standalone API for frontend, integrations or third parties.
 # fastapi>=0.115.0
 # uvicorn[standard]>=0.30.0
 
-# --- GRAPHQL (OPCIONAL) ---
-# Activa si el proyecto requiere una API GraphQL en lugar de, o junto a, REST.
+# --- GRAPHQL (OPTIONAL) ---
+# Enable it if the project needs a GraphQL API instead of, or next to, REST.
 # strawberry-graphql>=0.235.0
 
-# --- ANALYTICS & MACHINE LEARNING (OPCIONAL) ---
-# Descomenta segun la complejidad analitica y el caso de uso.
-# scikit-learn>=1.5.0     # Clasificacion, regresion, clustering y pipelines.
-# xgboost>=2.0.0          # Gradient Boosting de alto rendimiento.
-# statsmodels>=0.14.0     # Estadistica avanzada, econometria y series de tiempo.
-# mlflow>=3.16            # Registro de experimentos y modelos (src/analytics/tracking/README.md). Trae pandas.
+# --- ANALYTICS & MACHINE LEARNING (OPTIONAL) ---
+# Uncomment according to the analytical complexity and the use case.
+# scikit-learn>=1.5.0     # Classification, regression, clustering and pipelines.
+# xgboost>=2.0.0          # High-performance Gradient Boosting.
+# statsmodels>=0.14.0     # Advanced statistics, econometrics and time series.
+# mlflow>=3.16            # Experiment and model tracking (src/analytics/tracking/README.md). Brings pandas.
 
-# --- HTTP / COMUNICACION EXTERNA (OPCIONAL) ---
-# Cliente HTTP moderno y asincrono; recomendado para APIs externas.
+# --- HTTP / EXTERNAL COMMUNICATION (OPTIONAL) ---
+# Modern asynchronous HTTP client; recommended for external APIs.
 # httpx>=0.27.0
 
-# Cliente HTTP tradicional para integraciones sencillas o legacy.
+# Traditional HTTP client for simple or legacy integrations.
 # requests>=2.32.0
 
-# --- ORQUESTACION (OPCIONAL) ---
-# Para automatizar, monitorear y reintentar pipelines de datos.
+# --- ORCHESTRATION (OPTIONAL) ---
+# To automate, monitor and retry data pipelines.
 # prefect>=3.0.0

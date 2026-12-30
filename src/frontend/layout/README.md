@@ -1,3 +1,3 @@
-# src/frontend/layout — Estructura visual compartida
+# src/frontend/layout — Shared visual structure
 
-Andamiaje visual reutilizado entre vistas: headers, barras, shells, grids de página.
+Visual scaffolding reused across views: headers, bars, shells, page grids.

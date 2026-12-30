@@ -1,13 +1,13 @@
-"""Entorno de migraciones de Alembic.
+"""Alembic migration environment.
 
-- La URL de conexión la resuelve `src/database/connection.py` (FUENTE ÚNICA: gira
-  sobre `APP_ENV`, lee el secreto del archivo, dev/prod) — la MISMA que usa la app
-  en `session.py`. Así Alembic y la app nunca divergen.
-- Las migraciones corren como el **dueño** de las tablas (p. ej. `app_owner`); el
-  historial de Alembic vive en el schema `app`, no en `public`.
-- `target_metadata = SQLModel.metadata` para que `--autogenerate` vea los modelos.
-- Frontera: `admin/` es bootstrap (lo corre `run-admin.sh` / `init.sh`); aquí vive la
-  **evolución de tablas**, incluidas las **políticas RLS por tabla** (nacen con su tabla).
+- The connection URL is resolved by `src/database/connection.py` (SINGLE SOURCE: it pivots
+  on `APP_ENV`, reads the secret from the file, dev/prod) — the SAME one the app uses
+  in `session.py`. So Alembic and the app never diverge.
+- Migrations run as the **owner** of the tables (e.g. `app_owner`); the Alembic
+  history lives in schema `app`, not in `public`.
+- `target_metadata = SQLModel.metadata` so that `--autogenerate` sees the models.
+- Boundary: `admin/` is bootstrap (run by `run-admin.sh` / `init.sh`); the **evolution
+  of tables** lives here, including the **per-table RLS policies** (born with their table).
 """
 
 from __future__ import annotations
@@ -20,15 +20,15 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 from sqlmodel import SQLModel
 
-# Raíz del proyecto en el path para importar el módulo canónico de conexión.
-# env.py está en src/database/migrations/ → subir 3 niveles hasta la raíz.
+# Project root on the path, to import the canonical connection module.
+# env.py is in src/database/migrations/ → go up 3 levels to the root.
 _ROOT = Path(__file__).resolve().parents[3]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from src.database.connection import build_database_url, database_url_string
 
-# Importa aquí tus modelos para que autogenerate los detecte, por ejemplo:
+# Import your models here so that autogenerate detects them, for example:
 # from src.database.app.models import *
 
 config = context.config
@@ -38,19 +38,19 @@ if config.config_file_name is not None:
 
 target_metadata = SQLModel.metadata
 
-# El historial de migraciones vive en el schema `app` (no en `public`, que revocamos).
+# The migration history lives in schema `app` (not in `public`, which we revoke).
 VERSION_TABLE_SCHEMA = "app"
 
-# Schemas que posee SQLModel: autogenerate SOLO debe gestionar estos.
-# El medallion (bronze/silver/gold) y demás DDL a mano NO están en SQLModel.metadata;
-# sin este filtro, autogenerate los ve "ausentes del metadata" y **propone DROP**
-# de esas tablas — riesgo real de borrar el warehouse. (Lección de proyecto real.)
+# Schemas owned by SQLModel: autogenerate must ONLY manage these.
+# The medallion (bronze/silver/gold) and other hand-written DDL are NOT in SQLModel.metadata;
+# without this filter, autogenerate sees them as "missing from the metadata" and **proposes DROP**
+# of those tables — a real risk of deleting the warehouse. (Lesson from a real project.)
 MANAGED_SCHEMAS = {"app"}
 
 
 def _include_object(obj, name, type_, reflected, compare_to):
-    """Limita autogenerate a MANAGED_SCHEMAS. Tablas/columnas de otros schemas
-    (medallion, etc.) se ignoran → nunca se proponen para DROP."""
+    """Limits autogenerate to MANAGED_SCHEMAS. Tables/columns of other schemas
+    (medallion, etc.) are ignored → they are never proposed for DROP."""
     if type_ in ("table", "column"):
         schema = getattr(obj, "schema", None)
         if schema is not None and schema not in MANAGED_SCHEMAS:
@@ -59,7 +59,7 @@ def _include_object(obj, name, type_, reflected, compare_to):
 
 
 def run_migrations_offline() -> None:
-    """Genera el SQL sin conectarse (modo --sql)."""
+    """Generates the SQL without connecting (--sql mode)."""
     context.configure(
         url=database_url_string(),
         target_metadata=target_metadata,
@@ -74,7 +74,7 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    """Aplica las migraciones conectándose a la base (engine desde connection.py)."""
+    """Applies the migrations by connecting to the database (engine from connection.py)."""
     connectable = create_engine(build_database_url(), poolclass=pool.NullPool)
     with connectable.connect() as connection:
         context.configure(

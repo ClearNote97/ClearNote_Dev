@@ -1,28 +1,28 @@
-# Feature 000 — Ejemplo (plantilla)
+# Feature 000 — Example (template)
 
-> Copia esta carpeta como `NNN_nombre-corto` para una feature nueva. Borra este aviso al hacerlo.
+> Copy this folder as `NNN_short-name` for a new feature. Delete this notice when you do.
 
-## Objetivo
-_Una frase: qué problema del usuario resuelve esta feature._
+## Goal
+_One sentence: which user problem this feature solves._
 
-## Alcance
-- **Incluye:** …
-- **No incluye:** …
+## Scope
+- **Includes:** …
+- **Does not include:** …
 
-## Criterios de aceptación (lo que DEBE ser verdad)
-- [ ] Dado _<contexto>_, cuando _<acción>_, entonces _<resultado observable>_.
-- [ ] **Claridad es Cariño:** _<quién>_, sin ayuda ni explicación previa, _<logra o entiende qué>_.
+## Acceptance criteria (what MUST be true)
+- [ ] Given _<context>_, when _<action>_, then _<observable result>_.
+- [ ] **"Claridad es Cariño" (*Clarity is Care*):** _<who>_, without help or prior explanation, _<achieves or understands what>_.
 - [ ] …
 
-## Honestidad
-_Lo que más daña la confianza no es un error: es un resultado que se da por bueno sin serlo._
+## Honesty
+_What damages trust the most is not an error: it is a result accepted as good when it is not._
 
-- **Lo que la persona no puede comprobar por su cuenta:** _p. ej. que no faltó ninguna fila._
-- **Cómo se lo demuestra el producto, o cómo le dice que no puede:** _p. ej. «Se cargaron 1.204 de 1.210; estas 6 no»._
+- **What the person cannot check on their own:** _e.g. that no row was missing._
+- **How the product proves it to them, or how it tells them it cannot:** _e.g. "1,204 of 1,210 were loaded; these 6 were not"._
 
-## Actores y datos
-- **Actores/roles:** …
-- **Datos tocados:** _¿tabla nueva? ¿qué es cada fila? ¿bitemporal? ¿PII, para qué y hasta cuándo? ¿tenant-scoped (RLS)?_
+## Actors and data
+- **Actors/roles:** …
+- **Data touched:** _new table? what is each row? bitemporal? PII, for what and until when? tenant-scoped (RLS)?_
 
-## Riesgos / preguntas abiertas
+## Risks / open questions
 - …

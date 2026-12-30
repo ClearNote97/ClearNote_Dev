@@ -1,6 +1,6 @@
-# `sandbox/` — explorar sin miedo
+# `sandbox/` — explore without fear
 
-Aquí se prueba una idea antes de escribir el código definitivo.
+Try an idea here before writing the final code.
 
-- **El contenido NO se versiona**, salvo este `README.md` y [`notebooks/`](./notebooks/), la exploración que vale la pena conservar.
-- Lo que se estabilice se promueve a `src/` (código) o `tests/` (verificación).
+- **The contents are NOT committed**, except this `README.md` and [`notebooks/`](./notebooks/), the exploration worth keeping.
+- What stabilizes is promoted to `src/` (code) or `tests/` (verification).

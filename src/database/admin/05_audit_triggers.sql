@@ -1,33 +1,33 @@
 -- =============================================================================
--- 05_audit_triggers.sql — Trío de audit (idempotente)
+-- 05_audit_triggers.sql — Three-part audit (idempotent)
 -- =============================================================================
--- Ejecutar como SUPERUSUARIO (como 00): usa SET ROLE audit_owner y CREATE EVENT TRIGGER.
--- Doc: docs/architecture/gobernanza-db.md (§ Paso 6)
+-- Run as SUPERUSER (like 00): it uses SET ROLE audit_owner and CREATE EVENT TRIGGER.
+-- Doc: docs/architecture/db-governance.md (§ Step 6)
 --
--- Tres registros, tres propósitos (todos en admin, append-only):
---   (a) admin.audit_log        -> cambios de DATOS (app, fila) con PII redactada. Monotemporal.
---   (b) admin.job_run/job_step -> EJECUCIÓN de la analítica (run -> SPs hijos).
---   (c) admin.governance_registry -> cambios de REGLAS (policies/grants/roles). Bitemporal, auto-escrito.
--- Config: admin.pii_columns (bitemporal). Trigger: admin.fn_audit (SECURITY DEFINER, dueño audit_owner).
+-- Three records, three purposes (all in admin, append-only):
+--   (a) admin.audit_log        -> DATA changes (app, row) with PII redacted. Monotemporal.
+--   (b) admin.job_run/job_step -> EXECUTION of analytics (run -> child SPs).
+--   (c) admin.governance_registry -> RULE changes (policies/grants/roles). Bitemporal, self-written.
+-- Config: admin.pii_columns (bitemporal). Trigger: admin.fn_audit (SECURITY DEFINER, owner audit_owner).
 -- =============================================================================
 
--- Los objetos de admin quedan en manos de audit_owner (el "notario").
+-- The admin objects are left in the hands of audit_owner (the "notary").
 SET ROLE audit_owner;
 
--- --- Config de PII (bitemporal) ---------------------------------------------
+-- --- PII config (bitemporal) ------------------------------------------------
 CREATE TABLE IF NOT EXISTS admin.pii_columns (
   id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   schema_name   text NOT NULL,
   table_name    text NOT NULL,
   column_name   text NOT NULL,
   strategy      text NOT NULL CHECK (strategy IN ('omit','mask','hash')),
-  valid_from    timestamptz NOT NULL DEFAULT now(),   -- bitemporal: validez
+  valid_from    timestamptz NOT NULL DEFAULT now(),   -- bitemporal: valid time
   valid_to      timestamptz,
-  recorded_at   timestamptz NOT NULL DEFAULT now(),   -- bitemporal: transacción
+  recorded_at   timestamptz NOT NULL DEFAULT now(),   -- bitemporal: transaction time
   superseded_at timestamptz
 );
 
--- --- (a) audit_log: cambios de datos (particionado por mes) ------------------
+-- --- (a) audit_log: data changes (partitioned by month) ---------------------
 CREATE TABLE IF NOT EXISTS admin.audit_log (
   audit_id    bigint GENERATED ALWAYS AS IDENTITY,
   occurred_at timestamptz NOT NULL DEFAULT now(),
@@ -42,12 +42,12 @@ CREATE TABLE IF NOT EXISTS admin.audit_log (
   operation   text,
   old_data    jsonb,
   new_data    jsonb,
-  PRIMARY KEY (audit_id, occurred_at)          -- la PK incluye la clave de partición
+  PRIMARY KEY (audit_id, occurred_at)          -- the PK includes the partition key
 ) PARTITION BY RANGE (occurred_at);
--- Partición DEFAULT para que los INSERT funcionen desde ya; pg_partman (06) crea las mensuales.
+-- DEFAULT partition so that INSERTs work right away; pg_partman (06) creates the monthly ones.
 CREATE TABLE IF NOT EXISTS admin.audit_log_default PARTITION OF admin.audit_log DEFAULT;
 
--- --- (b) job_run / job_step: ejecución de la analítica -----------------------
+-- --- (b) job_run / job_step: analytics execution ----------------------------
 CREATE TABLE IF NOT EXISTS admin.job_run (
   run_id       bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   layer        text,
@@ -66,33 +66,33 @@ CREATE TABLE IF NOT EXISTS admin.job_step (
   finished_at   timestamptz,
   status        text NOT NULL DEFAULT 'running',
   rows_affected bigint,
-  error_message text                                 -- el paso que falló salta con su mensaje
+  error_message text                                 -- the failed step stands out with its message
 );
 
--- --- (c) governance_registry: cambios de reglas (bitemporal) -----------------
+-- --- (c) governance_registry: rule changes (bitemporal) ----------------------
 CREATE TABLE IF NOT EXISTS admin.governance_registry (
   registry_id     bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   change_type     text,
   object_identity text,
   command_tag     text,
   actor           text,
-  rule_snapshot   jsonb,                             -- TODO: enriquecer del catálogo (pg_policies, etc.)
+  rule_snapshot   jsonb,                             -- TODO: enrich from the catalog (pg_policies, etc.)
   valid_from      timestamptz NOT NULL DEFAULT now(),
   valid_to        timestamptz,
   recorded_at     timestamptz NOT NULL DEFAULT now(),
   superseded_at   timestamptz
 );
 
--- --- Append-only: la auditoría no se reescribe ------------------------------
--- audit_log: nada de UPDATE/DELETE/TRUNCATE (ni siquiera el superusuario, salvo que desactive
---   el trigger a propósito: ver el límite en las notas del final).
--- governance_registry: es bitemporal -> se permite UNA sola cosa: CERRAR una versión vigente
---   (superseded_at de NULL a un valor, y valid_to si aún no tenía). Reescribir o borrar, no.
--- Borrar auditoría vieja = retención por partición (06 §A: DETACH + DROP), que sigue funcionando.
+-- --- Append-only: the audit is not rewritten --------------------------------
+-- audit_log: no UPDATE/DELETE/TRUNCATE (not even the superuser, unless it disables
+--   the trigger on purpose: see the limit in the notes at the end).
+-- governance_registry: it is bitemporal -> only ONE thing is allowed: CLOSING a current version
+--   (superseded_at from NULL to a value, and valid_to if it had none yet). No rewriting or deleting.
+-- Deleting old audit = partition retention (06 §A: DETACH + DROP), which keeps working.
 CREATE OR REPLACE FUNCTION admin.forbid_mutation()
 RETURNS trigger LANGUAGE plpgsql AS $fn$
 BEGIN
-  RAISE EXCEPTION '%.% es append-only: % bloqueado', TG_TABLE_SCHEMA, TG_TABLE_NAME, TG_OP;
+  RAISE EXCEPTION '%.% is append-only: % blocked', TG_TABLE_SCHEMA, TG_TABLE_NAME, TG_OP;
 END $fn$;
 
 CREATE OR REPLACE FUNCTION admin.allow_close_only()
@@ -103,14 +103,14 @@ BEGIN
      AND (OLD.valid_to IS NULL OR NEW.valid_to IS NOT DISTINCT FROM OLD.valid_to)
      AND (to_jsonb(NEW) - 'superseded_at' - 'valid_to') = (to_jsonb(OLD) - 'superseded_at' - 'valid_to')
   THEN
-    RETURN NEW;                      -- cerrar la versión vigente: permitido una vez
+    RETURN NEW;                      -- closing the current version: allowed once
   END IF;
-  RAISE EXCEPTION '%.% solo admite cerrar una versión vigente: % bloqueado',
+  RAISE EXCEPTION '%.% only allows closing a current version: % blocked',
     TG_TABLE_SCHEMA, TG_TABLE_NAME, TG_OP;
 END $fn$;
 
--- Las partición(es) de audit_log necesitan su propio trigger de TRUNCATE: el de sentencia del
--- padre NO cubre un `TRUNCATE admin.audit_log_<mes>` directo (los de fila sí se propagan).
+-- The audit_log partition(s) need their own TRUNCATE trigger: the parent's statement
+-- trigger does NOT cover a direct `TRUNCATE admin.audit_log_<month>` (row triggers do propagate).
 CREATE OR REPLACE FUNCTION admin.protect_partition(p_part regclass)
 RETURNS void LANGUAGE plpgsql AS $fn$
 BEGIN
@@ -122,14 +122,14 @@ CREATE OR REPLACE TRIGGER trg_append_only BEFORE UPDATE OR DELETE ON admin.audit
   FOR EACH ROW EXECUTE FUNCTION admin.forbid_mutation();
 CREATE OR REPLACE TRIGGER trg_no_truncate BEFORE TRUNCATE ON admin.audit_log
   FOR EACH STATEMENT EXECUTE FUNCTION admin.forbid_mutation();
-SELECT admin.protect_partition('admin.audit_log_default');   -- y cada mensual que cree pg_partman (06 §A)
+SELECT admin.protect_partition('admin.audit_log_default');   -- and each monthly one that pg_partman creates (06 §A)
 
 CREATE OR REPLACE TRIGGER trg_close_only BEFORE UPDATE OR DELETE ON admin.governance_registry
   FOR EACH ROW EXECUTE FUNCTION admin.allow_close_only();
 CREATE OR REPLACE TRIGGER trg_no_truncate BEFORE TRUNCATE ON admin.governance_registry
   FOR EACH STATEMENT EXECUTE FUNCTION admin.forbid_mutation();
 
--- --- Redacción de PII: transforma un JSONB según admin.pii_columns -----------
+-- --- PII redaction: transforms a JSONB according to admin.pii_columns --------
 CREATE OR REPLACE FUNCTION admin.redact(data jsonb, p_schema text, p_table text)
 RETURNS jsonb LANGUAGE plpgsql STABLE AS $fn$
 DECLARE r record; out jsonb := data;
@@ -137,7 +137,7 @@ BEGIN
   IF data IS NULL THEN RETURN NULL; END IF;
   FOR r IN
     SELECT column_name, strategy FROM admin.pii_columns
-    WHERE schema_name = p_schema AND table_name = p_table AND superseded_at IS NULL  -- versión vigente
+    WHERE schema_name = p_schema AND table_name = p_table AND superseded_at IS NULL  -- current version
   LOOP
     IF out ? r.column_name THEN
       IF    r.strategy = 'omit' THEN out := out - r.column_name;
@@ -151,8 +151,8 @@ BEGIN
   RETURN out;
 END $fn$;
 
--- --- fn_audit: el trigger de cambios de datos (SECURITY DEFINER = el notario) --
--- INSERT/UPDATE/DELETE a nivel fila. (TRUNCATE necesita un trigger de statement aparte; ver nota.)
+-- --- fn_audit: the data-change trigger (SECURITY DEFINER = the notary) -------
+-- Row-level INSERT/UPDATE/DELETE. (TRUNCATE needs a separate statement trigger; see note.)
 CREATE OR REPLACE FUNCTION admin.fn_audit()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = admin, pg_temp AS $fn$
 DECLARE v_old jsonb; v_new jsonb;
@@ -175,7 +175,7 @@ BEGIN
   RETURN NULL;  -- AFTER trigger
 END $fn$;
 
--- --- Helper para ENCHUFAR el audit a una tabla (idempotente) -----------------
+-- --- Helper to PLUG the audit into a table (idempotent) ----------------------
 CREATE OR REPLACE FUNCTION admin.enable_audit(p_table regclass)
 RETURNS void LANGUAGE plpgsql AS $fn$
 BEGIN
@@ -183,9 +183,9 @@ BEGIN
   EXECUTE format('CREATE TRIGGER trg_audit AFTER INSERT OR UPDATE OR DELETE ON %s
                   FOR EACH ROW EXECUTE FUNCTION admin.fn_audit()', p_table);
 END $fn$;
--- Uso (en la migración de cada tabla auditada): SELECT admin.enable_audit('app.ventas');
+-- Usage (in the migration of each audited table): SELECT admin.enable_audit('app.sales');
 
--- --- Captura de gobernanza para el event trigger (SECURITY DEFINER) ----------
+-- --- Governance capture for the event trigger (SECURITY DEFINER) -------------
 CREATE OR REPLACE FUNCTION admin.fn_governance_capture()
 RETURNS event_trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = admin, pg_temp AS $fn$
 DECLARE r record;
@@ -196,7 +196,7 @@ BEGIN
   END LOOP;
 END $fn$;
 
--- --- Vista de "panel único" -------------------------------------------------
+-- --- "Single pane" view ------------------------------------------------------
 CREATE OR REPLACE VIEW admin.v_execution_timeline AS
   SELECT occurred_at AS ts, 'data'::text AS kind, layer,
          schema_name || '.' || table_name AS object, operation AS detail
@@ -206,24 +206,24 @@ CREATE OR REPLACE VIEW admin.v_execution_timeline AS
   UNION ALL
   SELECT js.started_at, 'job_step', NULL, js.sp_name, js.status FROM admin.job_step js;
 
--- Los operadores de datos escriben SU log de ejecución (excepción controlada en admin).
+-- Data operators write THEIR execution log (a controlled exception in admin).
 GRANT USAGE ON SCHEMA admin TO data_engineer, data_analyst;
 GRANT SELECT, INSERT, UPDATE ON admin.job_run, admin.job_step TO data_engineer, data_analyst;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA admin TO data_engineer, data_analyst;
 
--- Funciones de admin: nadie las ejecuta "por defecto" (PUBLIC). Se otorga solo lo necesario:
--- los dueños de tablas enchufan la auditoría a las suyas (enable_audit crea un trigger sobre
--- fn_audit, y crear el trigger exige EXECUTE sobre la función).
+-- Admin functions: nobody runs them "by default" (PUBLIC). Only what is needed is granted:
+-- table owners plug the audit into their own tables (enable_audit creates a trigger on
+-- fn_audit, and creating the trigger requires EXECUTE on the function).
 REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA admin FROM PUBLIC;
 GRANT  EXECUTE ON FUNCTION admin.enable_audit(regclass), admin.fn_audit() TO app_owner, data_owner;
 
-RESET ROLE;  -- volvemos a superusuario para el event trigger (requiere superusuario)
+RESET ROLE;  -- back to superuser for the event trigger (requires superuser)
 
--- --- Event trigger: auto-escribe governance_registry ------------------------
--- NOTA: los event triggers NO soportan CREATE/ALTER/DROP ROLE (los roles son objetos
--- GLOBALES del clúster, no de la base) → NO pueden ir en WHEN TAG (PostgreSQL lo rechaza:
--- "event triggers are not supported for CREATE ROLE"). Los cambios de rol se registran a
--- mano en admin.governance_registry (o por el proceso que los aplica bajo la regla de 2 aprobadores).
+-- --- Event trigger: writes governance_registry on its own --------------------
+-- NOTE: event triggers do NOT support CREATE/ALTER/DROP ROLE (roles are GLOBAL objects
+-- of the cluster, not of the database) → they can NOT go in WHEN TAG (PostgreSQL rejects it:
+-- "event triggers are not supported for CREATE ROLE"). Role changes are recorded by hand
+-- in admin.governance_registry (or by the process that applies them under the 2-approver rule).
 DROP EVENT TRIGGER IF EXISTS trg_governance;
 CREATE EVENT TRIGGER trg_governance ON ddl_command_end
   WHEN TAG IN ('CREATE POLICY','ALTER POLICY','DROP POLICY',
@@ -231,17 +231,17 @@ CREATE EVENT TRIGGER trg_governance ON ddl_command_end
   EXECUTE FUNCTION admin.fn_governance_capture();
 
 -- =============================================================================
--- Notas / deuda conocida (para no vender humo):
---   * TRUNCATE: fn_audit es FOR EACH ROW (I/U/D). Para auditar TRUNCATE se agrega un trigger
---     FOR EACH STATEMENT aparte (o se registra vía job_step en recargas full de gold).
---   * rule_snapshot: hoy queda NULL; enriquecer leyendo el catálogo (pg_policies/pg_proc) por command_tag.
---   * GRANT/REVOKE no siempre exponen filas en pg_event_trigger_ddl_commands(); su captura puede requerir
---     un manejo específico. El command_tag sí queda registrado.
---   * Bitemporalidad: las columnas están; la lógica de "cerrar la versión previa" (superseded_at/valid_to)
---     se implementa en la migración/proceso que administra cada tabla de estado.
---   * Append-only tiene un límite: protege contra errores y contra los roles de la aplicación, NO
---     contra el administrador (un superusuario puede `ALTER TABLE ... DISABLE TRIGGER` y borrar).
---     En proyectos regulados, enviar además la auditoría (pgaudit + audit_log) a un almacenamiento
---     externo de solo-escritura, fuera del control del DBA (06 §D, capa OPS).
---   * job_run/job_step NO son append-only a propósito: el pipeline actualiza su estado y su fin.
+-- Notes / known debt (to not oversell):
+--   * TRUNCATE: fn_audit is FOR EACH ROW (I/U/D). To audit TRUNCATE, add a separate FOR EACH
+--     STATEMENT trigger (or record it through job_step in full reloads of gold).
+--   * rule_snapshot: today it stays NULL; enrich it by reading the catalog (pg_policies/pg_proc) by command_tag.
+--   * GRANT/REVOKE do not always expose rows in pg_event_trigger_ddl_commands(); capturing them may require
+--     specific handling. The command_tag is recorded.
+--   * Bitemporality: the columns are there; the logic to "close the previous version" (superseded_at/valid_to)
+--     is implemented in the migration/process that manages each state table.
+--   * Append-only has a limit: it protects against mistakes and against the application roles, NOT
+--     against the administrator (a superuser can `ALTER TABLE ... DISABLE TRIGGER` and delete).
+--     In regulated projects, also send the audit (pgaudit + audit_log) to external write-only
+--     storage, outside the DBA's control (06 §D, OPS layer).
+--   * job_run/job_step are NOT append-only on purpose: the pipeline updates their status and end.
 -- =============================================================================

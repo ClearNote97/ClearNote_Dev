@@ -1,18 +1,18 @@
-# docs/ — Cómo y por qué es así (descriptivo)
+# docs/ — How it is and why (descriptive)
 
-Documenta la **realidad construida**. Si los `docs/` no coinciden con el código, **los docs están mal**
-(al revés que `spec/`). README como documento vivo.
+Documents the **reality that was built**. If `docs/` does not match the code, **the docs are wrong**
+(the opposite of `spec/`). The README is a living document.
 
-**La excepción:** `contrato/`, `estandar/` y `agentes/` dan reglas, no describen. Los dos primeros son copias idénticas en
-todas las plantillas; el tercero es propio de cada una.
+**The exception:** `contract/`, `standard/` and `agents/` give rules; they do not describe. The first two are identical
+copies in every template; the third is specific to each one.
 
-| Carpeta | Contiene |
+| Folder | Contains |
 |---|---|
-| `architecture/` | Diseño del sistema y **gobernanza de datos** (roles, RLS, audit, multi-tenancy). |
-| `data-dictionary/` | Diccionario de datos: qué significa cada tabla/columna, por schema, y cómo se define cada **indicador**. |
-| `decisions/` | ADRs (Architecture Decision Records): decisiones no triviales y su porqué. |
-| `business/` | Contexto de negocio: reglas, glosario del dominio, stakeholders. |
-| `contrato/` | Cómo trabajamos, por temas. El inicio es [`README_AGENTS.md`](../README_AGENTS.md). |
-| `estandar/` | Buenas prácticas con su fuente. Se entra por [`INICIO.md`](./estandar/INICIO.md). |
-| `agentes/` | Los agentes de IA que usa el proyecto y las juntas de auditoría. Ver su [`README.md`](./agentes/README.md). |
-| `audit/` | Notas de auditoría/cumplimiento, evidencias e informes de las **juntas de auditoría**. |
+| `architecture/` | System design and **data governance** (roles, RLS, audit, multi-tenancy). |
+| `data-dictionary/` | Data dictionary: what each table/column means, by schema, and how each **metric (KPI)** is defined. |
+| `decisions/` | ADRs (Architecture Decision Records): non-trivial decisions and the reasons for them. |
+| `business/` | Business context: rules, domain glossary, stakeholders. |
+| `contract/` | How we work, by topic. The start page is [`README_AGENTS.md`](../README_AGENTS.md). |
+| `standard/` | Good practices with their source. Enter through [`START.md`](./standard/START.md). |
+| `agents/` | The AI agents the project uses and the audit boards. See its [`README.md`](./agents/README.md). |
+| `audit/` | Audit/compliance notes, evidence and reports from the **audit boards**. |

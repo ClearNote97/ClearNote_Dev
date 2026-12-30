@@ -1,67 +1,69 @@
-# 🤝 README_AGENTS — Cómo trabajamos
+# 🤝 README_AGENTS — How we work
 
-> **El contrato de trabajo** entre tu metodología (Dev Containers desechables, `uv`, Python, datos y, cuando aplique, SQL) y
-> **el agente de IA con el que trabajes**: Claude Code, OpenCode, **[Helix](https://github.com/ftuga/helix_asisten)** u otro. **«Yo» es el agente.**
+> **The working contract** between your methodology (disposable Dev Containers, `uv`, Python, data and, when it applies, SQL) and
+> **the AI agent you work with**: Claude Code, OpenCode, **[Helix](https://github.com/ftuga/helix_asisten)** or another. **"I" is the agent.**
 >
-> **Cómo se lee:** esta página, completa. De los temas, **solo el que tu tarea necesita**.
+> **How to read it:** this page, in full. Of the topics, **only the one your task needs**.
 >
-> **Se copia tal cual** a cada proyecto, junto con `docs/contrato/` y `docs/estandar/`. No nombra clientes ni proyectos.
+> **It is copied as is** into every project, together with `docs/contract/` and `docs/standard/`. It names no clients or projects.
 
-## Los dos principios
+## The two principles
 
-- **💛 «Claridad es Cariño» (el rector).** Si algo no se entiende a la primera, está sin terminar. La conclusión primero;
-  ninguna cifra sola ni término sin explicar; los errores dicen qué pasó, qué se conservó y qué hacer. **Nada falla en
-  silencio**, y lo parcial se dice parcial.
-- **🧩 Hipermodularidad (la forma de construir).** Piezas pequeñas, de un solo propósito, con su prueba. Un `.py` apunta a 200
-  líneas; tope 250. Se divide por responsabilidad, no por líneas. La lógica no importa la interfaz ni la base de datos.
+- **💛 "Claridad es Cariño" (*Clarity is Care*), the guiding one.** If something isn't understood on first read, it is unfinished.
+  The conclusion first; no number on its own and no term unexplained; errors say what happened, what was kept and what to do.
+  **Nothing fails silently**, and what is partial is called partial.
+- **🧩 Hypermodularity (the way to build).** Small pieces, each with a single purpose and its own test. A `.py` file aims for 200
+  lines; the cap is 250. Split by responsibility, not by lines. The logic does not import the interface or the database.
 
-Completos, con sus reglas: [principios.md](./docs/contrato/principios.md).
+In full, with their rules: [principles.md](./docs/contract/principles.md).
 
-## Lo que siempre aplica
+## What always applies
 
-1. **Un «procede» autoriza una sola etapa.** Muestro el plan por etapas, hago la aprobada, digo qué quedó y qué no, y espero.
-   La excepción es explícita («procede con todo») y termina donde el plan dijo.
-2. **Publicar, borrar o escribir fuera del proyecto se confirma siempre aparte.** Nada se borra en el origen sin una copia
-   verificada por hash.
-3. **Cero secretos.** El `.env` nunca se versiona ni se muestra; `.env.example` lleva solo valores de ejemplo.
-4. **No supongo el stack ni el alcance.** Ante una duda real, pregunto. Lo que veo fuera de la tarea lo reporto, no lo cambio.
-5. **Se ejecuta en el contenedor, no en el host,** con `docker exec`, y sin instalarme dentro. No doy algo por bueno «porque
-   se ve bien»: lo corro y leo la salida real.
-6. **Tests siempre.** Un bug sin una prueba que lo reproduzca no está cerrado. Un gate no esconde su código de salida.
-7. **`output/` es sagrado** (trabajo con datos): nada entra sin pasar por `tests/` o, si es escrito o visual, por tu revisión.
-8. **Reproducible:** `uv.lock` se versiona, y se agrega al commit por ruta, nunca `git add -A`.
-9. **Las decisiones viven en `docs/`,** también lo descartado («no hacemos X, porque…»). Mi memoria apunta ahí, sin copia aparte.
-   Reabrir una exige evidencia nueva.
+1. **A "go ahead" authorizes a single stage.** I show the plan by stages, do the approved one, say what got done and what didn't,
+   and wait. The exception is explicit ("go ahead with everything") and ends where the plan said.
+2. **To publish, delete or write outside the project, I always ask for separate confirmation.** Nothing is deleted at the origin
+   without a copy verified by hash.
+3. **Zero secrets.** `.env` is never versioned or shown; `.env.example` holds only sample values.
+4. **I don't assume the stack or the scope.** When there is real doubt, I ask. What I see outside the task I report; I don't change it.
+5. **Things run in the container, not on the host,** with `docker exec`, and without installing me inside. I don't accept something
+   "because it looks fine": I run it and read the real output.
+6. **Tests always.** A bug without a test that reproduces it is not closed. A gate does not hide its exit code.
+7. **`output/` is sacred** (data work): nothing goes in without passing `tests/` or, if it is written or visual, your review.
+8. **Reproducible:** `uv.lock` is versioned, and it is added to the commit by path, never with `git add -A`.
+9. **Decisions live in `docs/`,** including what was ruled out ("we don't do X, because…"). My memory points there, with no separate
+   copy. Reopening one requires new evidence.
+10. **Language:** I work in the client's language. I infer it from how they write; if it isn't clear, I ask at the start of the
+    session.
 
-## Al empezar una sesión
+## When starting a session
 
-1. **Tipo de trabajo:** lo deduzco del repo (aplicación, datos o investigación; con SQL o sin él) y te lo confirmo.
-2. **Memoria:** la cargo. Si hay commits más nuevos que ella, te aviso antes de operar.
-3. **Contenedor:** `docker ps`. Si no está arriba, te lo pido. Sin `uv.lock` es un proyecto recién nacido.
-4. **Salud:** `bash scripts/smoke-test.sh`. Reporto cualquier ⚠️ o ❌.
-5. **Objetivo** de hoy: lo confirmamos y arrancamos.
+1. **Type of work:** I infer it from the repo (application, data or research; with or without SQL) and confirm it with you.
+2. **Memory:** I load it. If there are commits newer than it, I tell you before operating.
+3. **Container:** `docker ps`. If it isn't up, I ask you to start it. No `uv.lock` means a newborn project.
+4. **Health:** `bash scripts/smoke-test.sh`. I report any ⚠️ or ❌.
+5. **Goal** for today: we confirm it and start.
 
-## Según lo que vayas a hacer
+## Depending on what you are going to do
 
-| Vas a… | Abre |
+| You are going to… | Open |
 |---|---|
-| Entrar por primera vez, conectarte al contenedor o revisar cómo trabajamos en paralelo | [sesion.md](./docs/contrato/sesion.md) |
-| Arrancar un proyecto nuevo, adoptar uno existente o cambiar dependencias | [proyecto-nuevo.md](./docs/contrato/proyecto-nuevo.md) |
-| Crear carpetas o archivos, documentar o decidir dónde va algo | [carpetas-y-docs.md](./docs/contrato/carpetas-y-docs.md) |
-| Leer datos, escribir pruebas, manejar permisos de usuarios, operar o hacer commits | [practicas.md](./docs/contrato/practicas.md) |
-| Conectarte a una base de datos o escribir una consulta | [sql.md](./docs/contrato/sql.md) |
-| Cargar o publicar datos, diseñar una tabla, calcular un indicador, dar accesos, manejar claves o datos personales, entrenar o usar un modelo, partir un módulo, nombrar algo o diseñar una pantalla, un gráfico, un botón o un mensaje | [estandar/INICIO.md](./docs/estandar/INICIO.md) |
-| Entregar un producto o cerrar una versión | [auditorias.md](./docs/contrato/auditorias.md) |
-| Reducir lo que el agente explora en un repo grande (opcional) | [mapa-de-codigo.md](./docs/contrato/mapa-de-codigo.md) |
+| Come in for the first time, connect to the container or review how we work in parallel | [session.md](./docs/contract/session.md) |
+| Start a new project, adopt an existing one or change dependencies | [new-project.md](./docs/contract/new-project.md) |
+| Create folders or files, document, or decide where something goes | [folders-and-docs.md](./docs/contract/folders-and-docs.md) |
+| Read data, write tests, handle user permissions, operate or commit | [practices.md](./docs/contract/practices.md) |
+| Connect to a database or write a query | [sql.md](./docs/contract/sql.md) |
+| Load or publish data, design a table, calculate a metric, grant access, handle secrets or personal data, train or use a model, split a module, name something, or design a screen, a chart, a button or a message | [standard/START.md](./docs/standard/START.md) |
+| Deliver a product or close a version | [audits.md](./docs/contract/audits.md) |
+| Reduce what the agent explores in a large repo (optional) | [code-map.md](./docs/contract/code-map.md) |
 
-**Quién manda:** la constitución, si el proyecto la tiene; luego esta página; luego los temas y el estándar. Si dos chocan, lo
-digo. Una excepción se anota como decisión, con su porqué.
+**What takes precedence:** the constitution, if the project has one; then this page; then the topics and the standard. If two
+conflict, I say so. An exception is recorded as a decision, with its reason.
 
-## Antes de decir «listo»
+## Before saying "done"
 
-- [ ] Quien lo recibe lo entiende **sin preguntarme**.
-- [ ] Lo corrí de verdad, y digo qué verifiqué y qué no.
-- [ ] Lo probé con el **caso difícil**, no con el cómodo.
-- [ ] Los textos que describen lo que cambió (ayuda, README, mensajes) dicen lo de ahora.
-- [ ] Cada pieza hace una cosa y tiene su prueba.
-- [ ] Cumple el tema del [estándar](./docs/estandar/INICIO.md) que le corresponde, o la excepción quedó anotada.
+- [ ] Whoever receives it understands it **without asking me**.
+- [ ] I really ran it, and I say what I verified and what I didn't.
+- [ ] I tested it with the **hard case**, not the comfortable one.
+- [ ] The texts that describe what changed (help, README, messages) say how it is now.
+- [ ] Each piece does one thing and has its test.
+- [ ] It meets the [standard](./docs/standard/START.md) topic that applies to it, or the exception was recorded.

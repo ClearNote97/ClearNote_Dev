@@ -1,12 +1,12 @@
-# Diccionario — schema `app` (OLTP)
+# Dictionary — `app` schema (OLTP)
 
-Una entrada por tabla del schema transaccional. Plantilla por tabla:
+One entry per table of the transactional schema. Template per table:
 
 ```
-### app.<tabla>
-- Propósito:
-- ¿Bitemporal?:  sí/no   (si sí: valid_time + transaction_time)
-- ¿PII?:         columnas sensibles y su tratamiento (omit/mask/hash)
-- ¿Tenant-scoped (RLS)?:  sí/no
-- Columnas:  nombre — tipo — significado
+### app.<table>
+- Purpose:
+- Bitemporal?:  yes/no   (if yes: valid_time + transaction_time)
+- PII?:         sensitive columns and their treatment (omit/mask/hash)
+- Tenant-scoped (RLS)?:  yes/no
+- Columns:  name — type — meaning
 ```

@@ -1,14 +1,14 @@
-# infra/ — Instalar y publicar
+# infra/ — Install and publish
 
-Lo que no es código de la aplicación, pero hace falta para correrla, entregarla o desplegarla: imágenes
-propias, configuración de los servicios del `docker-compose` y empaquetado.
+What is not application code but is needed to run it, deliver it or deploy it: custom
+images, configuration of the `docker-compose` services, and packaging.
 
-| Carpeta | Rol |
+| Folder | Role |
 |---|---|
-| `db/` | Imagen propia de PostgreSQL 18 con las extensiones de gobernanza (pgaudit, pg_cron). |
-| `nginx/` | Configuración del reverse proxy, opcional. |
-| `packaging/` | Distribuir el producto: paquete, ejecutable, instalador y notas de versión. |
-| `deploy/` | Despliegue a un servidor: compose de producción, proxy, scripts de despliegue y vuelta atrás. |
+| `db/` | Custom PostgreSQL 18 image with the governance extensions (pgaudit, pg_cron). |
+| `nginx/` | Reverse proxy configuration, optional. |
+| `packaging/` | Distribute the product: package, executable, installer and release notes. |
+| `deploy/` | Deployment to a server: production compose, proxy, deploy and rollback scripts. |
 
-> El `docker-compose.yml` (raíz) referencia estas piezas para **desarrollo**. Lo que cambia al llevar la
-> app a un servidor vive en `deploy/`.
+> The `docker-compose.yml` (root) references these pieces for **development**. What changes when you take the
+> app to a server lives in `deploy/`.

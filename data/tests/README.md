@@ -1,4 +1,4 @@
-# data/tests — Fixtures de datos para tests
+# data/tests — Data fixtures for tests
 
-Datasets pequeños, fijos y versionables que los tests consumen. Mantenerlos mínimos y
-deterministas. Nunca datos reales de cliente ni PII.
+Small, fixed, versionable datasets that the tests consume. Keep them minimal and
+deterministic. Never real customer data or PII.

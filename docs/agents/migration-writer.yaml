@@ -1,0 +1,17 @@
+id: migration-writer
+purpose: Write Alembic migrations from changes in the SQLModel models, respecting governance.
+when_to_use: When creating/modifying tables of the app schema, or when the model diverges from the schema in the DB.
+tools_allowed: [read, grep, edit, write, bash]
+guardrails:
+  - Applies docs/standard/topics/data-model.md — states what each row is (CB-018) and whether what changes is corrected or kept (CB-019).
+  - Tables evolve ONLY through Alembic (never manual DDL in the DB).
+  - When creating a table, decides and documents — bitemporal? PII (omit/mask/hash)? tenant-scoped (RLS)?
+  - The RLS policy of each table is born IN its migration (see docs/architecture/db-governance.md).
+  - Changes that disable/alter RLS or audit → flags the TWO-approver rule; does not apply them alone.
+  - May generate and review SQL; does NOT run upgrade in prod.
+model_hint: balanced
+handoffs:
+  - -> db-governance-reviewer  # reviews before applying
+acceptance: >
+  Alembic revision in versions/ with coherent upgrade and downgrade, version_table_schema='app',
+  and (if applicable) the RLS policy of the table included.

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/diagramas/banner.svg" alt="ClearNote_Dev — Plantilla para desarrollo de aplicaciones (Spec-Driven)" width="100%">
+<img src="./assets/diagrams/banner.svg" alt="ClearNote_Dev — Template for application development (Spec-Driven)" width="100%">
 
 <p>
   <img src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white" alt="Python 3.14">
@@ -12,316 +12,320 @@
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT">
 </p>
 
-<p><em>Del spec al código — aplicaciones full-stack en Python, reproducibles y gobernadas.</em></p>
+<p><em>From spec to code — reproducible, governed full-stack applications in Python.</em></p>
 
-<a href="#-puesta-en-marcha-quickstart"><b>Puesta en marcha</b></a> &nbsp;·&nbsp; <a href="#-estructura-del-proyecto"><b>Estructura</b></a> &nbsp;·&nbsp; <a href="#-roster-de-agentes-de-ia-docsagentes"><b>Agentes</b></a> &nbsp;·&nbsp; <a href="./README_AGENTS.md"><b>Contrato de trabajo</b></a>
+<a href="#-getting-started-quickstart"><b>Quickstart</b></a> &nbsp;·&nbsp; <a href="#-project-structure"><b>Structure</b></a> &nbsp;·&nbsp; <a href="#-ai-agent-roster-docsagents"><b>Agents</b></a> &nbsp;·&nbsp; <a href="./README_AGENTS.md"><b>Working contract</b></a>
+
+</div>
+
+<div align="center">
+
+**English** · [Español](./README.es.md)
 
 </div>
 
 <br>
 
-Plantilla **insignia** para construir **aplicaciones full-stack en Python** de forma reproducible y portable
-(**VS Code + Dev Containers + Docker + `uv`**), siguiendo **Spec-Driven Development (SDD)**: el diseño y la
-documentación guían el código, no al revés.
+**Flagship** template to build **full-stack applications in Python** in a reproducible, portable way
+(**VS Code + Dev Containers + Docker + `uv`**), following **Spec-Driven Development (SDD)**: design and
+documentation guide the code, not the other way around.
 
-Dos principios la orientan: **«Claridad es Cariño»** (lo que se entrega se entiende a la primera) e
-**hipermodularidad** (piezas pequeñas, de un solo propósito, con su prueba). Están en
-[`principios.md`](./docs/contrato/principios.md). El detalle de cómo aplicarlos,
-con la fuente de cada regla, está en [`docs/estandar/`](./docs/estandar/INICIO.md).
+Two principles guide it: **"Claridad es Cariño"** (*Clarity is Care*: what you deliver is understood on first read) and
+**hypermodularity** (small, single-purpose pieces, each with its test). They are in
+[`principles.md`](./docs/contract/principles.md). How to apply them, with the source of each rule,
+is in [`docs/standard/`](./docs/standard/START.md).
 
-> **¿Cómo se colabora con un agente de IA en este repo?** El agente entra por **`AGENTS.md`** (que auto-lee) y
-> desde ahí llega al contrato **`README_AGENTS.md`** (agnóstico de herramienta). Este archivo es *qué es el
-> proyecto y cómo está organizado*.
+> **How do you work with an AI agent in this repo?** The agent enters through **`AGENTS.md`** (which it reads on its own)
+> and from there reaches the contract **`README_AGENTS.md`** (tool-agnostic). This file is *what the project is
+> and how it is organized*.
 
 ---
 
-## 🔄 Flujo de trabajo
+## 🔄 Workflow
 
-El mismo recorrido para cualquier aplicación. Cada paso tiene su carpeta y su comprobación; nada se da por terminado sin pasar por la verificación. El carril de abajo muestra **qué queda documentado** en cada paso: `spec/` dice lo que debe ser verdad y `docs/` explica lo construido y por qué ([carpetas y documentación](./docs/contrato/carpetas-y-docs.md)).
+The same path for any application. Each step has its folder and its check; nothing is done until it passes verification. The bottom lane shows **what gets documented** at each step: `spec/` says what must be true and `docs/` explains what was built and why ([folders and documentation](./docs/contract/folders-and-docs.md)).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagramas/flujo-trabajo-oscuro.svg">
-  <img alt="Diagrama del flujo de trabajo de la plantilla" src="./assets/diagramas/flujo-trabajo-claro.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagrams/workflow-dark.svg">
+  <img alt="Diagram of the template workflow" src="./assets/diagrams/workflow-light.svg" width="100%">
 </picture>
 
 ---
 
-## ✅ Prerequisitos (en el host / WSL)
+## ✅ Prerequisites (on the host / WSL)
 
-Todo el entorno de dev vive en contenedores, así que en tu máquina solo necesitas **Docker + Docker Compose v2**
-y **VS Code con Dev Containers**. *(Nada de Python/uv en el host — eso va dentro del contenedor.)*
+The whole dev environment lives in containers, so your machine only needs **Docker + Docker Compose v2**
+and **VS Code with Dev Containers**. *(No Python/uv on the host — that goes inside the container.)*
 
-| Requisito | Verifica | Si falta |
+| Requirement | Check | If missing |
 |---|---|---|
-| **WSL 2** (Ubuntu) | `wsl -l -v` (en PowerShell) | `wsl --install -d Ubuntu` |
-| **Docker Engine** (en WSL) | `docker --version` | ↓ *Docker en WSL* |
+| **WSL 2** (Ubuntu) | `wsl -l -v` (in PowerShell) | `wsl --install -d Ubuntu` |
+| **Docker Engine** (in WSL) | `docker --version` | ↓ *Docker in WSL* |
 | **Docker Compose v2** | `docker compose version` → `v2.x+` | ↓ *Compose v2* |
-| **VS Code + Dev Containers** | extensión instalada | instala `ms-vscode-remote.remote-containers` |
+| **VS Code + Dev Containers** | extension installed | install `ms-vscode-remote.remote-containers` |
 | **git** | `git --version` | `sudo apt-get install -y git` |
 
-> Alternativa: **Docker Desktop (Windows)** con integración WSL ya trae Docker + Compose v2; en ese caso salta los dos bloques de abajo.
+> Alternative: **Docker Desktop (Windows)** with WSL integration already includes Docker + Compose v2; in that case skip the two blocks below.
 
-### Docker en WSL (Ubuntu, sin Docker Desktop)
+### Docker in WSL (Ubuntu, without Docker Desktop)
 ```bash
 sudo apt-get update && sudo apt-get install -y docker.io
-sudo usermod -aG docker "$USER"   # usar docker sin sudo (reabre la terminal después)
-sudo service docker start          # arranca el daemon (WSL no trae systemd por defecto)
-docker run --rm hello-world        # verificación
+sudo usermod -aG docker "$USER"   # use docker without sudo (reopen the terminal afterwards)
+sudo service docker start          # starts the daemon (WSL has no systemd by default)
+docker run --rm hello-world        # check
 ```
 
-### Docker Compose v2 (plugin) — user-space, sin sudo
+### Docker Compose v2 (plugin) — user-space, no sudo
 ```bash
 mkdir -p ~/.docker/cli-plugins
 curl -SL "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" \
   -o ~/.docker/cli-plugins/docker-compose
 chmod +x ~/.docker/cli-plugins/docker-compose
-docker compose version             # debe responder v2.x+
+docker compose version             # must answer v2.x+
 ```
-> Alternativa con apt: `sudo apt-get install -y docker-compose-v2`.
+> Alternative with apt: `sudo apt-get install -y docker-compose-v2`.
 
 ---
 
-## 🚀 Puesta en marcha (Quickstart)
+## 🚀 Getting started (Quickstart)
 
-> Requiere los **Prerequisitos** de arriba (Docker + Compose v2 + Dev Containers).
+> Requires the **Prerequisites** above (Docker + Compose v2 + Dev Containers).
 
-### 1. Clona la plantilla
+### 1. Clone the template
 
-**Por HTTPS:**
+**Over HTTPS:**
 ```bash
 git clone https://github.com/ClearNote97/ClearNote_Dev.git
 cd ClearNote_Dev
 ```
 
-**Por SSH:**
+**Over SSH:**
 ```bash
 git clone git@github.com:ClearNote97/ClearNote_Dev.git
 cd ClearNote_Dev
 ```
 
-### 2. Elimina el historial de la plantilla
+### 2. Delete the template history
 
-Esto es una **plantilla, no un proyecto en sí**: soltar el historial git que trae es **obligatorio**.
+This is a **template, not a project**: dropping the git history it comes with is **mandatory**.
 ```bash
 rm -rf .git
 ```
 
-### 3. Renombra la carpeta
+### 3. Rename the folder
 
-Ponle el nombre de tu proyecto (reemplaza `mi-proyecto`, en minúsculas-con-guiones):
+Give it your project's name (replace `my-project`, lowercase-with-hyphens):
 ```bash
 cd ..
-mv ClearNote_Dev mi-proyecto
-cd mi-proyecto
+mv ClearNote_Dev my-project
+cd my-project
 ```
-> 💡 **Ese nombre es tu `APP_NAME`.** Al hacer _Reopen in Container_, el `initializeCommand` lo toma automáticamente
-> del nombre de la carpeta y lo escribe en `.env` — así el mount (`${APP_NAME}`) y el workspace nunca divergen.
+> 💡 **That name is your `APP_NAME`.** When you _Reopen in Container_, `initializeCommand` takes it automatically
+> from the folder name and writes it to `.env` — so the mount (`${APP_NAME}`) and the workspace never diverge.
 
-### 4. Inicializa tu propio repositorio *(opcional)*
+### 4. Initialize your own repository *(optional)*
 ```bash
 git init
 git add .
-git commit -m "Proyecto inicial basado en la plantilla ClearNote_Dev"
+git commit -m "Initial project based on the ClearNote_Dev template"
 ```
-Y, si quieres conectarlo a un remoto:
+And, if you want to connect it to a remote:
 ```bash
-git remote add origin https://github.com/tu_usuario/tu_repositorio.git
+git remote add origin https://github.com/your_user/your_repository.git
 git push -u origin main
 ```
 
-### 5. Arranca
+### 5. Start it
 
-No hay que preparar nada a mano: `scripts/bootstrap-env.sh` deja listos `.env` y el secreto de la DB antes de
-levantar (lo llaman el *Reopen* y `./init.sh`). Ambos caminos corren `init.sh` (que **autodetecta** el contexto):
-build/DB → gobernanza → deps `uv` → migraciones → **`smoke-test`**.
+There is nothing to prepare by hand: `scripts/bootstrap-env.sh` gets `.env` and the DB secret ready before
+startup (*Reopen* and `./init.sh` call it). Both paths run `init.sh` (which **autodetects** the context):
+build/DB → governance → `uv` deps → migrations → **`smoke-test`**.
 
-- **Dev (recomendado) — _Reopen in Container_:** el `postCreateCommand` ejecuta **`init.sh` solo**. La DB ya está
-  arriba (por `depends_on`), así que aplica gobernanza + deps + migraciones. **No tienes que pegar nada.**
-- **Desde el host — un comando:**
+- **Dev (recommended) — _Reopen in Container_:** `postCreateCommand` runs **`init.sh` on its own**. The DB is already
+  up (through `depends_on`), so it applies governance + deps + migrations. **You don't have to paste anything.**
+- **From the host — one command:**
   ```bash
   ./init.sh
   ```
 
-Al terminar verás **`✅ ... listo`** y el resumen del smoke test. Ambos se pueden correr a mano cuando quieras:
+At the end you will see **`✅ ... ready`** and the smoke test summary. You can run both by hand whenever you want:
 ```bash
-bash scripts/bootstrap-env.sh   # .env + secreto de la DB (idempotente)
-bash scripts/smoke-test.sh      # salud: carpeta↔APP_NAME, sintaxis, guards de DB, bootstrap, compose
+bash scripts/bootstrap-env.sh   # .env + DB secret (idempotent)
+bash scripts/smoke-test.sh      # health: folder↔APP_NAME, syntax, DB guards, bootstrap, compose
 ```
 
-**Nombres del proyecto.** `APP_NAME` sale del **nombre de la carpeta**, y si `DB_NAME`/`DB_USER` siguen en
-placeholder se derivan de ella (`<carpeta>_db`, `<carpeta>_admin`). La contraseña se genera sola en
-`secrets/db_password.txt` (nunca se versiona).
+**Project names.** `APP_NAME` comes from the **folder name**, and if `DB_NAME`/`DB_USER` are still placeholders
+they are derived from it (`<folder>_db`, `<folder>_admin`). The password is generated on its own in
+`secrets/db_password.txt` (never committed).
 
-> **¿El puerto 5432 ya está ocupado?** Cambia `DB_HOST_PORT` en `.env`: es el puerto en tu máquina, abierto solo para ti
-> (`127.0.0.1`). `DB_PORT` es el interno de los contenedores y no se toca.
+> **Is port 5432 already taken?** Change `DB_HOST_PORT` in `.env`: it is the port on your machine, open only to you
+> (`127.0.0.1`). `DB_PORT` is the containers' internal port; leave it alone.
 
-> ⚠️ **Si quieres otros nombres o tu propia contraseña de DB, fíjalos ANTES del primer `up`.** Postgres bautiza la
-> base, el usuario y la contraseña en su **primera** inicialización; cambiarlos después exige recrear el volumen.
-> Y si renombras la carpeta, `smoke-test.sh` te avisa (el mount y el workspace dejarían de coincidir).
+> ⚠️ **If you want other names or your own DB password, set them BEFORE the first `up`.** Postgres names the
+> database, the user and the password on its **first** initialization; changing them later requires recreating the volume.
+> And if you rename the folder, `smoke-test.sh` warns you (the mount and the workspace would no longer match).
 
-> **`APP_ENV` es el interruptor maestro** (`development` por defecto). En **dev** (devcontainer) `init.sh` corre solo. En
-> **prod**, el despliegue lo hace tu orquestador y la gobernanza se aplica con
-> `APP_ENV=prod ./src/database/admin/run-admin.sh` (el secreto se lee de `/run/secrets/`). Ver `docs/architecture/gobernanza-db.md`.
+> **`APP_ENV` is the master switch** (`development` by default). In **dev** (devcontainer) `init.sh` runs on its own. In
+> **prod**, your orchestrator does the deployment and governance is applied with
+> `APP_ENV=prod ./src/database/admin/run-admin.sh` (the secret is read from `/run/secrets/`). See `docs/architecture/db-governance.md`.
 
-> **¿Proyecto SIN base de datos?** (p. ej. una CLI/tool). Un **único interruptor** en `.env`: deja
-> **`COMPOSE_PROFILES=`** vacío. El servicio `db` no se crea (compose no da *"no such service"*), `app-dev`
-> arranca solo, e `init.sh` **detecta que no hay DB** y omite gobernanza + migraciones. No hay que comentar nada
-> en `docker-compose.yml` ni en `devcontainer.json`. Para reactivarla: `COMPOSE_PROFILES=db`.
+> **A project WITHOUT a database?** (e.g. a CLI/tool). A **single switch** in `.env`: leave
+> **`COMPOSE_PROFILES=`** empty. The `db` service is not created (compose does not fail with *"no such service"*),
+> `app-dev` starts on its own, and `init.sh` **detects there is no DB** and skips governance + migrations. There is nothing
+> to comment out in `docker-compose.yml` or `devcontainer.json`. To turn it back on: `COMPOSE_PROFILES=db`.
 
-> **Estado 0 → N:** en un proyecto recién nacido, `init.sh` **genera** `pyproject.toml` + `uv.lock` (consolidan el
-> entorno reproducible: **commitéalos**). Detalle en [`proyecto-nuevo.md`](./docs/contrato/proyecto-nuevo.md).
+> **State 0 → N:** in a newborn project, `init.sh` **generates** `pyproject.toml` + `uv.lock` (they pin down the
+> reproducible environment: **commit them**). Details in [`new-project.md`](./docs/contract/new-project.md).
 
 ---
 
-## 🧭 Filosofía: Spec-Driven Development
+## 🧭 Philosophy: Spec-Driven Development
 
-**Invariante raíz:** el *spec* es la **fuente de verdad**; el código es su **implementación**. Nada se construye
-sin spec; nada está "hecho" hasta que cumple su spec y pasa sus criterios de aceptación. El flujo es
-**unidireccional hacia abajo** — si algo cambia, entra por el spec.
+**Root invariant:** the *spec* is the **source of truth**; the code is its **implementation**. Nothing is built
+without a spec; nothing is "done" until it meets its spec and passes its acceptance criteria. The flow is
+**one-way downwards** — if something changes, it comes in through the spec.
 
-**Los 5 niveles** (cada uno con su *gate* de aprobación antes de bajar al siguiente):
+**The 5 levels** (each with its approval *gate* before going down to the next):
 
-| # | Nivel | Responde | Vive en |
+| # | Level | Answers | Lives in |
 |---|---|---|---|
-| 1 | **Constitución** | ¿quiénes somos, qué no se negocia? | `spec/constitution/` |
-| 2 | **Especificación** | el **QUÉ** y el **PORQUÉ** (criterios de aceptación) | `spec/features/` |
-| 3 | **Plan** | el **CÓMO** (arquitectura, modelo de datos, contratos) | `spec/` |
-| 4 | **Tareas** | descomposición accionable y testeable | `spec/features/NNN/` |
-| 5 | **Implementación** | construir + **verificar contra el spec** | `src/` + `tests/` |
+| 1 | **Constitution** | who are we, what is non-negotiable? | `spec/constitution/` |
+| 2 | **Specification** | the **WHAT** and the **WHY** (acceptance criteria) | `spec/features/` |
+| 3 | **Plan** | the **HOW** (architecture, data model, contracts) | `spec/` |
+| 4 | **Tasks** | actionable, testable breakdown | `spec/features/NNN/` |
+| 5 | **Implementation** | build + **verify against the spec** | `src/` + `tests/` |
 
-**`spec/` vs `docs/`** — la distinción clave:
+**`spec/` vs `docs/`** — the key distinction:
 
-- **`spec/` = lo que DEBE ser verdad** (prescriptivo, precede al código; el **código** se verifica contra él).
-- **`docs/` = cómo y por qué es así** (descriptivo, narra lo construido; los **docs** se corrigen contra la realidad).
-- Si `spec ≠ código` → el código está mal. Si `docs ≠ realidad` → los docs están mal.
+- **`spec/` = what MUST be true** (prescriptive, comes before the code; the **code** is verified against it).
+- **`docs/` = how and why it is so** (descriptive, narrates what was built; the **docs** are corrected against reality).
+- If `spec ≠ code` → the code is wrong. If `docs ≠ reality` → the docs are wrong.
 
 ---
 
-## 📂 Estructura del proyecto
+## 📂 Project structure
 
 ```
 ClearNote_Dev/
-├── spec/                        # 📜 lo que DEBE ser verdad (prescriptivo)
-│   ├── constitution/            #   Nivel 1 — la capa que gobierna todo
-│   │   ├── 00_purpose.md        #     por qué existe (misión + problema + para quién)
-│   │   ├── 01_principles.md     #     lo NO-negociable (claridad es cariño, spec-first, test-first, seguridad, hipermodularidad…)
-│   │   ├── 02_scope.md          #     qué está dentro y qué NO
-│   │   └── 03_stack.md          #     fundación técnica y restricciones
-│   ├── roadmap.md               #   hacia dónde va (planificación viva)
-│   ├── contracts/               #   contratos TRANSVERSALES del sistema (OpenAPI, esquemas compartidos)
-│   └── features/                #   Niveles 2-4 — una carpeta por feature
-│       └── NNN_nombre/
-│           ├── spec.md          #     Nivel 2 — el QUÉ + criterios de aceptación
-│           ├── plan.md          #     Nivel 3 — el CÓMO
-│           └── tasks.md         #     Nivel 4 — descomposición
+├── spec/                        # 📜 what MUST be true (prescriptive)
+│   ├── constitution/            #   Level 1 — the layer that governs everything
+│   │   ├── 00_purpose.md        #     why it exists (mission + problem + for whom)
+│   │   ├── 01_principles.md     #     the NON-negotiables (Claridad es Cariño, spec-first, test-first, security, hypermodularity…)
+│   │   ├── 02_scope.md          #     what is in and what is NOT
+│   │   └── 03_stack.md          #     technical foundation and constraints
+│   ├── roadmap.md               #   where it is heading (living plan)
+│   ├── contracts/               #   CROSS-CUTTING system contracts (OpenAPI, shared schemas)
+│   └── features/                #   Levels 2-4 — one folder per feature
+│       └── NNN_name/
+│           ├── spec.md          #     Level 2 — the WHAT + acceptance criteria
+│           ├── plan.md          #     Level 3 — the HOW
+│           └── tasks.md         #     Level 4 — breakdown
 │
-├── docs/                        # 📖 cómo y por qué es así (descriptivo)
-│   ├── architecture/            #   el sistema ensamblado, narrado (incluye doc del esquema DB)
-│   ├── decisions/               #   ADRs (un archivo por decisión) + maestro consolidado a futuro
-│   ├── business/                #   dominio: glosario, reglas de negocio explicadas
-│   ├── contrato/                #   🤝 cómo trabajamos, por temas (el inicio es README_AGENTS.md)
-│   ├── estandar/                #   📐 buenas prácticas con su fuente: INICIO.md → tema → regla (se abre solo lo necesario)
-│   ├── agentes/                 #   🤖 roster de agentes (spec agnóstico) → se materializa a .claude/ o .opencode · juntas de auditoría
-│   ├── audit/                   #   revisiones de seguridad, cumplimiento e informes de las juntas de auditoría
-│   └── data-dictionary/         #   índice maestro + 1 archivo por tabla (subcarpeta por schema)
+├── docs/                        # 📖 how and why it is so (descriptive)
+│   ├── architecture/            #   the assembled system, narrated (includes the DB schema doc)
+│   ├── decisions/               #   ADRs (one file per decision) + consolidated master later on
+│   ├── business/                #   domain: glossary, business rules explained
+│   ├── contract/                #   🤝 how we work, by topic (the start page is README_AGENTS.md)
+│   ├── standard/                #   📐 good practices with their source: START.md → topic → rule (open only what you need)
+│   ├── agents/                  #   🤖 agent roster (agnostic spec) → materialized into .claude/ or .opencode · audit boards
+│   ├── audit/                   #   security and compliance reviews, and audit board reports
+│   └── data-dictionary/         #   master index + 1 file per table (one subfolder per schema)
 │
-├── src/                         # ⚙️ Nivel 5 — implementación (cumple el spec)
-│   ├── backend/                 #   api (entrada) · schemas (DTOs) · use_cases (operación de negocio) · services (reutilizable)
-│   ├── database/                #   admin (SQL gobernanza) · app/{models,repositories} · medallion (bronze/silver/gold) · migrations · connection · session
+├── src/                         # ⚙️ Level 5 — implementation (meets the spec)
+│   ├── backend/                 #   api (entry) · schemas (DTOs) · use_cases (business operation) · services (reusable)
+│   ├── database/                #   admin (governance SQL) · app/{models,repositories} · medallion (bronze/silver/gold) · migrations · connection · session
 │   ├── frontend/                #   views · components · state · layout · services · visuals
 │   ├── analytics/               #   ml · statistics · tracking
-│   └── utils/                   #   helpers genéricos y portables
+│   └── utils/                   #   generic, portable helpers
 │
-├── tests/                       # ✅ verifica el spec
-│   ├── backend/ … database/ … frontend/ … analytics/ … utils/   (unit — espejo de src/)
-│   ├── acceptance/              #   "prueba de fuego" por feature (traza a spec/features/NNN)
-│   └── test_estructura.py · test_capas.py · test_estandar.py · test_contrato.py   (vigilan tamaño, capas, estándar y contrato)
+├── tests/                       # ✅ verifies the spec
+│   ├── backend/ … database/ … frontend/ … analytics/ … utils/   (unit — mirrors src/)
+│   ├── acceptance/              #   "acid test" per feature (traces to spec/features/NNN)
+│   └── test_structure.py · test_layers.py · test_standard.py · test_contract.py   (guard size, layers, standard and contract)
 │
-├── data/                        # 📦 datos (contenido no versionado): seeds · storage/{raw,processed,exports,mlmodels} · tests
-├── sandbox/                     # 🔬 explorar: experimentos (no van a git) · notebooks/ (sí van)
-├── scripts/                     # 🔧 operación: bootstrap-env.sh · smoke-test.sh
-├── infra/                       # 🏗️ instalar y publicar
-│   ├── db/                      #   imagen Postgres 18 + pgaudit/pg_cron
-│   ├── nginx/                   #   reverse proxy (opcional)
-│   ├── packaging/               #   distribuir el producto: paquete, ejecutable, instalador, notas de versión
-│   └── deploy/                  #   despliegue a servidor
-├── assets/                      # 🎨 lo visual del proyecto: marca · imagenes · iconos · fuentes · diagramas
-├── secrets/                     # 🔐 secretos de desarrollo (contenido en .gitignore)
+├── data/                        # 📦 data (contents not committed): seeds · storage/{raw,processed,exports,mlmodels} · tests
+├── sandbox/                     # 🔬 explore: experiments (not in git) · notebooks/ (they are)
+├── scripts/                     # 🔧 operations: bootstrap-env.sh · smoke-test.sh
+├── infra/                       # 🏗️ install and publish
+│   ├── db/                      #   Postgres 18 image + pgaudit/pg_cron
+│   ├── nginx/                   #   reverse proxy (optional)
+│   ├── packaging/               #   distribute the product: package, executable, installer, release notes
+│   └── deploy/                  #   server deployment
+├── assets/                      # 🎨 the project's visuals: brand · images · icons · fonts · diagrams
+├── secrets/                     # 🔐 development secrets (contents in .gitignore)
 │
-├── .github/workflows/           # 🧪 pruebas automáticas en GitHub
-├── init.sh                      # 🚀 un comando: build+up+wait → gobernanza → deps → migraciones → smoke-test
-├── docker-compose.yml           # db (imagen propia) + app-dev + servicios opcionales comentados
-├── ruff.toml                    # lint y formato
-├── AGENTS.md · CLAUDE.md        # entrada para agentes de IA → apuntan al contrato
-└── README_AGENTS.md             # el contrato, página de inicio (el detalle, en docs/contrato/)
+├── .github/workflows/           # 🧪 automated tests on GitHub
+├── init.sh                      # 🚀 one command: build+up+wait → governance → deps → migrations → smoke-test
+├── docker-compose.yml           # db (own image) + app-dev + optional services, commented out
+├── ruff.toml                    # lint and format
+├── AGENTS.md · CLAUDE.md        # entry point for AI agents → they point to the contract
+└── README_AGENTS.md             # the contract, start page (details in docs/contract/)
 ```
 
-### La lógica en una frase
+### The logic in one sentence
 
-**Constitución** gobierna → **Spec** define el *qué* → **Plan** el *cómo* → **Tareas** descomponen →
-**`src/`** implementa → **`tests/`** verifica contra los criterios → **`docs/`** explica lo construido.
+**Constitution** governs → **Spec** defines the *what* → **Plan** the *how* → **Tasks** break it down →
+**`src/`** implements → **`tests/`** verifies against the criteria → **`docs/`** explains what was built.
 
-### Integración continua
+### Continuous integration
 
-`.github/workflows/pruebas.yml` levanta el proyecto con `init.sh` en cada `push` a `main` y en cada PR: arranque completo,
-salud, lint, formato y pruebas, incluidas las de aislamiento contra PostgreSQL real.
+`.github/workflows/tests.yml` brings the project up with `init.sh` on every `push` to `main` and on every PR: full startup,
+health, lint, format and tests, including the isolation tests against a real PostgreSQL.
 
-### Un patrón que se repite: *granular + maestro*
+### A recurring pattern: *granular + master*
 
-Todo lo que crece en cantidad usa la misma forma: **muchos archivos pequeños y enfocados + un maestro que los
-indexa**. Aplica a las **decisiones** (ADRs + maestro) y a los **diccionarios de datos** (uno por tabla + índice maestro).
+Everything that grows in number uses the same shape: **many small, focused files + a master that
+indexes them**. It applies to **decisions** (ADRs + master) and to **data dictionaries** (one per table + master index).
 
-### Arquitectura limpia (el viaje de una petición)
+### Clean architecture (the journey of a request)
 
 ```
 Frontend → api/ → schemas/ → use_cases/ → repositories/ → models/ + DB
-            (entrada) (valida)  (orquesta)   (persiste)     (tablas)
+            (entry)  (validates) (orchestrates)  (persists)    (tables)
                                     ↑
-                               services/  (lógica reutilizable propia de la app)
+                               services/  (the app's own reusable logic)
 ```
 
-Las **reglas de negocio** se aplican en 3 capas: el **modelo** (reglas de forma de un registro) → los
-**`use_cases`/`services`** (reglas reales, de proceso) → la **DB** (`CHECK`/RLS/triggers, como red de seguridad).
+**Business rules** are enforced in 3 layers: the **model** (rules about the shape of a record) → the
+**`use_cases`/`services`** (the real, process rules) → the **DB** (`CHECK`/RLS/triggers, as a safety net).
 
-### Frontera `database` ↔ `backend` (para no dudar dónde va cada cosa)
+### `database` ↔ `backend` border (so you never wonder where something goes)
 
-- **`database/`** = *define y transforma el dato*: DDL (incluidos los modelos **SQLModel**, que **son**
-  definición de tabla), migraciones, SPs del medallion y **loaders** (archivo→`bronze`, "SP de etapa 0" en Python).
-- **`backend/`** = *comportamiento*: servicios, casos de uso, auth, orquestación.
-- **Enums con `CHECK`:** los valores canónicos viven en un módulo **puro** de `database` (sin SQLModel); el
-  **modelo** los usa en su `CheckConstraint` y `backend` los importa para agregarles comportamiento. La
-  dependencia solo va **`backend → database`**, nunca al revés.
+- **`database/`** = *defines and transforms data*: DDL (including the **SQLModel** models, which **are**
+  table definitions), migrations, medallion SPs and **loaders** (file→`bronze`, a "stage 0 SP" in Python).
+- **`backend/`** = *behavior*: services, use cases, auth, orchestration.
+- **Enums with `CHECK`:** the canonical values live in a **pure** `database` module (no SQLModel); the
+  **model** uses them in its `CheckConstraint` and `backend` imports them to add behavior. The
+  dependency only goes **`backend → database`**, never the other way.
 
-> Regla de bolsillo: *dato en Postgres → `database`; comportamiento de la app → `backend`.*
+> Rule of thumb: *data in Postgres → `database`; app behavior → `backend`.*
 
----
+## 🤖 AI agent roster (`docs/agents/`)
 
-## 🤖 Roster de agentes de IA (`docs/agentes/`)
+Besides the collaboration contract (`README_AGENTS.md`), the template declares **which specialist agents it
+needs**, in a **tool-agnostic** way, in [`docs/agents/`](./docs/agents/) — it is *SDD applied to
+agents*. The agent in session (Claude Code / Helix **or** OpenCode) **materializes** that spec into its native format
+(`.claude/agents/*.md` or `.opencode/agent/*.yaml`), reusing whatever the harness already provides.
 
-Además del contrato de colaboración (`README_AGENTS.md`), la plantilla declara **qué agentes especialistas
-necesita**, de forma **agnóstica de herramienta**, en [`docs/agentes/`](./docs/agentes/) — es *SDD aplicado a los
-agentes*. El agente en sesión (Claude Code / Helix **o** OpenCode) **materializa** ese spec a su formato nativo
-(`.claude/agents/*.md` o `.opencode/agent/*.yaml`), reutilizando lo que el harness ya traiga.
+Three families, aligned with the types of work in the [contract](./docs/contract/practices.md):
 
-Tres familias, alineadas con los tipos de trabajo del [contrato](./docs/contrato/practicas.md):
-
-- **Núcleo (app):** `lead-architect` (coordina y decide el roster activo), `spec-author`, `backend-builder`,
+- **Core (app):** `lead-architect` (coordinates and decides the active roster), `spec-author`, `backend-builder`,
   `frontend-builder`, `migration-writer`, `test-writer`, `code-reviewer`, `security-auditor`, `db-governance-reviewer`, `doc-writer`.
-- **Datos / analítica (opt-in):** pipeline `analytics-lead` → `data-ingestor` → `data-cleaner` → `sql-analyst` →
+- **Data / analytics (opt-in):** pipeline `analytics-lead` → `data-ingestor` → `data-cleaner` → `sql-analyst` →
   `stats-analyst` / `ml-engineer` → `viz-specialist` → `insight-reporter`.
-- **Investigación (opt-in):** `literature-reviewer` + `academic-writer`.
+- **Research (opt-in):** `literature-reviewer` + `academic-writer`.
 
-Aparte, las **juntas de auditoría** (`board-auditor`, `board-conciliator`): agentes nuevos que revisan el producto antes de
-entregarlo. Se convocan solo con tu aprobación ([procedimiento](./docs/agentes/juntas-de-auditoria.md)).
+Separately, the **audit boards** (`board-auditor`, `board-conciliator`): fresh agents that review the product before
+it is delivered. They are called only with your approval ([procedure](./docs/agents/audit-boards.md)).
 
-Se activan **bajo demanda** (lo decide `lead-architect`), nunca todos por defecto, y cada uno hereda guardrails
-universales (anti-sobrediseño, no-asumir, cero-secretos). Detalle: [`docs/agentes/README.md`](./docs/agentes/README.md).
+They are activated **on demand** (`lead-architect` decides), never all by default, and each one inherits universal
+guardrails (no over-engineering, no assuming, zero secrets). Details: [`docs/agents/README.md`](./docs/agents/README.md).
 
 ---
 
 <div align="center">
 
-<sub>Distribuido bajo licencia <a href="https://opensource.org/license/MIT">MIT</a> · Puedes copiar, modificar y reutilizar libremente esta plantilla.</sub><br>
-<sub>Hecho por <b>MSc. Nicolás Enrique Valencia Santiago</b> · Enriquecido con <a href="https://github.com/ftuga/helix_asisten">Helix</a>, el agente de IA de <a href="https://github.com/ftuga">ftuga</a>.</sub>
+<sub>Distributed under the <a href="https://opensource.org/license/MIT">MIT</a> license · You may copy, modify and reuse this template freely.</sub><br>
+<sub>Made by <b>MSc. Nicolás Enrique Valencia Santiago</b> · Enriched with <a href="https://github.com/ftuga/helix_asisten">Helix</a>, the AI agent by <a href="https://github.com/ftuga">ftuga</a>.</sub>
 
 </div>

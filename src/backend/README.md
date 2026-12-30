@@ -1,10 +1,10 @@
-# src/backend — Lógica de aplicación
+# src/backend — Application logic
 
-El servidor: expone la API y orquesta la lógica de negocio.
+The server: it exposes the API and orchestrates the business logic.
 
-| Carpeta | Rol |
+| Folder | Role |
 |---|---|
-| `api/` | Rutas/endpoints (capa de entrada HTTP). |
-| `schemas/` | Esquemas de request/response (validación y serialización). |
-| `services/` | Servicios de dominio reutilizables. |
-| `use_cases/` | Casos de uso: orquestan servicios para cumplir una intención concreta. |
+| `api/` | Routes/endpoints (HTTP input layer). |
+| `schemas/` | Request/response schemas (validation and serialization). |
+| `services/` | Reusable domain services. |
+| `use_cases/` | Use cases: they orchestrate services to fulfil one specific intention. |

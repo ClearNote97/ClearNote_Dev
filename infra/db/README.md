@@ -1,23 +1,23 @@
-# infra/db — Imagen del servicio `db`
+# infra/db — Image of the `db` service
 
-Imagen propia de **PostgreSQL 18** que extiende la oficial para incluir las extensiones de
-gobernanza que no vienen de fábrica: **pgaudit** y **pg_cron** (`pg_stat_statements` ya viene incluida).
+Custom **PostgreSQL 18** image that extends the official one to include the governance
+extensions that do not come built in: **pgaudit** and **pg_cron** (`pg_stat_statements` is already included).
 
-## Por qué existe
+## Why it exists
 
-`src/database/admin/00_create_extensions.sql` hace `CREATE EXTENSION pgaudit` y `pg_cron`. Eso falla
-sobre la imagen oficial por dos razones, que esta pieza resuelve en dos lugares distintos:
+`src/database/admin/00_create_extensions.sql` runs `CREATE EXTENSION pgaudit` and `pg_cron`. That fails
+on the official image for two reasons, which this piece solves in two different places:
 
-| Requisito | Dónde se resuelve |
+| Requirement | Where it is solved |
 |---|---|
-| El paquete de la extensión debe estar instalado | **Aquí** (`Dockerfile`: `postgresql-18-pgaudit`, `postgresql-18-cron`). |
-| Debe precargarse antes de aceptar conexiones (`shared_preload_libraries`) | `docker-compose.yml` → `db.command`. |
-| Debe activarse en la DB (`CREATE EXTENSION`) | `src/database/admin/00_create_extensions.sql`. |
+| The extension package must be installed | **Here** (`Dockerfile`: `postgresql-18-pgaudit`, `postgresql-18-cron`). |
+| It must be preloaded before accepting connections (`shared_preload_libraries`) | `docker-compose.yml` → `db.command`. |
+| It must be activated in the DB (`CREATE EXTENSION`) | `src/database/admin/00_create_extensions.sql`. |
 
-## Cómo se usa
+## How to use it
 
-El servicio `db` del `docker-compose.yml` la construye (`build: { context: ./infra/db }`). No hay que
-correr nada a mano: `docker compose up` la construye la primera vez.
+The `db` service in `docker-compose.yml` builds it (`build: { context: ./infra/db }`). You do not have to
+run anything by hand: `docker compose up` builds it the first time.
 
-> Para cambiar la versión de Postgres, edita el `FROM` de aquí **y** el paquete `postgresql-NN-*`.
-> Si activas TimescaleDB en su lugar, replica este patrón sobre la imagen de Timescale.
+> To change the Postgres version, edit the `FROM` here **and** the `postgresql-NN-*` package.
+> If you activate TimescaleDB instead, repeat this pattern on the Timescale image.

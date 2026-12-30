@@ -1,55 +1,55 @@
 <!--
 ====================================================================
- 02 — ALCANCE  ·  Nivel 1 (Constitución)
+ 02 — SCOPE  ·  Level 1 (Constitution)
 --------------------------------------------------------------------
- ESTE ARCHIVO ES POR-PROYECTO. Scaffold: responde cada sección y borra
- las guías (> …) y el ejemplo comentado.
- El alcance es la frontera del propósito (00). Lo más valioso aquí NO es
- lo que entra, sino lo que se decide dejar FUERA a propósito.
+ THIS FILE IS PER PROJECT. Scaffold: answer each section and delete
+ the guides (> …) and the commented example.
+ The scope is the boundary of the purpose (00). The most valuable thing here is NOT
+ what goes in, but what you decide to leave OUT on purpose.
 ====================================================================
 -->
 
-# 02 — Alcance
+# 02 — Scope
 
-## Dentro (in-scope)
+## In scope
 
-> Las capacidades que este proyecto **sí** cubre. Verbos concretos, no áreas vagas.
-> Cada una debería poder convertirse luego en una feature (`spec/features/NNN_...`).
+> The capabilities that this project **does** cover. Concrete verbs, not vague areas.
+> Each one should be able to become a feature later (`spec/features/NNN_...`).
 
-- _(Capacidad 1.)_
-- _(Capacidad 2.)_
+- _(Capability 1.)_
+- _(Capability 2.)_
 
-## Fuera (out-of-scope) — explícito
+## Out of scope — explicit
 
-> Lo que **deliberadamente NO** hacemos, aunque parezca cercano. Esta lista evita el *scope creep*
-> y las discusiones futuras ("¿no íbamos a…?"). Si algo es "quizás después", va aquí, no en Dentro.
+> What we **deliberately do NOT** do, even if it seems close. This list avoids *scope creep*
+> and future arguments ("weren't we going to…?"). If something is "maybe later", it goes here, not in In scope.
 
-- _(No-objetivo 1 — y por qué queda fuera.)_
-- _(No-objetivo 2.)_
+- _(Non-goal 1 — and why it stays out.)_
+- _(Non-goal 2.)_
 
 <!--
-EJEMPLO (ficticio, borrar):
- Dentro:  registro de envíos, cálculo de costo por ruta, panel de estado en vivo.
- Fuera:   facturación electrónica (lo hace otro sistema), app móvil nativa (v1 es web),
-          optimización automática de rutas (fase futura, no ahora).
+EXAMPLE (fictional, delete):
+ In:   shipment registration, cost calculation per route, live status panel.
+ Out:  electronic invoicing (another system does it), native mobile app (v1 is web),
+       automatic route optimization (future phase, not now).
 -->
 
-## Supuestos
+## Assumptions
 
-> Lo que damos por cierto para que el proyecto tenga sentido. Si un supuesto cae, el alcance cambia.
+> What we take as true for the project to make sense. If an assumption falls, the scope changes.
 
-- _(Supuesto 1.)_
+- _(Assumption 1.)_
 
-## Restricciones
+## Constraints
 
-> Límites no técnicos que acotan el proyecto: presupuesto, plazos, regulación, privacidad de datos,
-> integraciones obligatorias. (Las restricciones **técnicas** van en `03_stack`.)
+> Non-technical limits that bound the project: budget, deadlines, regulation, data privacy,
+> mandatory integrations. (The **technical** constraints go in `03_stack`.)
 
-- _(Restricción 1.)_
+- _(Constraint 1.)_
 
-## Fronteras del sistema
+## System boundaries
 
-> Con **qué sistemas externos** se integra y quién es dueño de qué dato. Marca dónde termina
-> nuestra responsabilidad. Útil para definir contratos transversales (`spec/contracts/`).
+> Which **external systems** it integrates with and who owns which data. It marks where our
+> responsibility ends. Useful for defining cross-cutting contracts (`spec/contracts/`).
 
-- _(Integración / frontera 1.)_
+- _(Integration / boundary 1.)_

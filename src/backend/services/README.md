@@ -1,4 +1,4 @@
-# src/backend/services — Servicios de dominio
+# src/backend/services — Domain services
 
-Piezas de lógica reutilizables (una responsabilidad clara cada una), sin conocer HTTP.
-Los `use_cases/` las combinan.
+Reusable pieces of logic (one clear responsibility each) that know nothing about HTTP.
+The `use_cases/` combine them.

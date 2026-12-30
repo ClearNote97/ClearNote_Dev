@@ -1,0 +1,31 @@
+# Brings the project up as in development (init.sh) and runs the tests inside the container.
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Full startup (containers, governance, dependencies, migrations)
+        run: bash init.sh
+      - name: Running init.sh again breaks nothing
+        run: bash init.sh
+      - name: Health check
+        run: bash scripts/smoke-test.sh
+      - name: Lint, format and tests (including RLS isolation)
+        run: |
+          docker compose exec -T app-dev bash -euc '
+            uv run ruff check .
+            uv run ruff format --check .
+            TEST_DATABASE_URL="$(uv run python -c "from src.database.connection import database_url_string as u; print(u())")"
+            export TEST_DATABASE_URL
+            uv run pytest -v'

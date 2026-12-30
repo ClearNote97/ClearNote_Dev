@@ -1,4 +1,4 @@
-# infra/nginx — Configuración de Nginx
+# infra/nginx — Nginx configuration
 
-`default.conf` para el servicio opcional de reverse proxy del `docker-compose`. Revisar antes de
-producción (rutas, TLS, headers de seguridad).
+`default.conf` for the optional reverse proxy service in `docker-compose`. Review it before
+production (routes, TLS, security headers).

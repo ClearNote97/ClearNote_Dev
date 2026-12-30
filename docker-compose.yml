@@ -1,30 +1,30 @@
 # =============================================================================
-# ClearNote_Dev - Infraestructura de Datos y Aplicaciones
-# Plantilla Universal: Cambia APP_NAME en .env para renombrar todo el proyecto.
+# ClearNote_Dev - Data and Application Infrastructure
+# Universal Template: change APP_NAME in .env to rename the whole project.
 # =============================================================================
 
 services:
-  # 1. BASE DE DATOS (PostgreSQL 18.4)
+  # 1. DATABASE (PostgreSQL 18.4)
   db:
-    # Imagen PROPIA: Postgres 18 + extensiones de gobernanza (pgaudit, pg_cron).
-    # La imagen oficial NO las trae; se instalan en infra/db/Dockerfile (ver B11).
+    # OWN image: Postgres 18 + governance extensions (pgaudit, pg_cron).
+    # The official image does NOT ship them; they are installed in infra/db/Dockerfile (see B11).
     build:
       context: ./infra/db
       dockerfile: Dockerfile
-    # Sin `image:` explícito: Compose nombra la imagen construida en minúsculas
-    # (<proyecto>-db). Un tag derivado de APP_NAME con mayúsculas sería inválido
-    # para Docker ("repository name must be lowercase").
+    # No explicit `image:`: Compose names the built image in lowercase
+    # (<project>-db). A tag derived from an APP_NAME with capitals would be invalid
+    # for Docker ("repository name must be lowercase").
     container_name: ${APP_NAME:-clearnote}_db
-    # ── INTERRUPTOR DE DB ──────────────────────────────────────────────────────
-    # Este servicio SOLO arranca si el profile "db" está activo. Se controla con
-    # una sola variable en .env:  COMPOSE_PROFILES=db  (enciende) | vacío (sin DB).
-    # Un proyecto sin base de datos deja COMPOSE_PROFILES vacío y NADA más cambia:
-    # el servicio no se crea y compose no da "no such service".
+    # ── DB SWITCH ──────────────────────────────────────────────────────────────
+    # This service ONLY starts if profile "db" is active. It is controlled with
+    # a single variable in .env:  COMPOSE_PROFILES=db  (on) | empty (no DB).
+    # A project without a database leaves COMPOSE_PROFILES empty and NOTHING else changes:
+    # the service is not created and compose does not say "no such service".
     profiles: ["db"]
     restart: unless-stopped
     env_file: [.env]
-    # Precarga de librerías al arrancar el servidor. Sin esto,
-    # `CREATE EXTENSION pgaudit / pg_cron` falla (deben cargarse antes de aceptar conexiones).
+    # Preload of libraries when the server starts. Without this,
+    # `CREATE EXTENSION pgaudit / pg_cron` fails (they must load before accepting connections).
     command:
       - "postgres"
       - "-c"
@@ -35,13 +35,13 @@ services:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_DB: ${DB_NAME:-postgres}
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
-      # PG18+: Estándar de almacenamiento para evitar errores de permisos
+      # PG18+: storage standard to avoid permission errors
       PGDATA: /var/lib/postgresql/data/pgdata
     secrets:
       - db_password
     ports:
-      # Solo desde este equipo (127.0.0.1). DB_HOST_PORT es el puerto en TU máquina: cámbialo si
-      # 5432 está ocupado. Entre contenedores siempre es db:5432 (DB_PORT), no se toca.
+      # Only from this computer (127.0.0.1). DB_HOST_PORT is the port on YOUR machine: change it if
+      # 5432 is taken. Between containers it is always db:5432 (DB_PORT); leave it alone.
       - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
     volumes:
       - db_data:/var/lib/postgresql
@@ -49,23 +49,23 @@ services:
     networks:
       - clearnote_net
     healthcheck:
-      # Verificamos salud usando las variables internas del contenedor
+      # We check health using the container's internal variables
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
 
-  # 1b. TIMESCALEDB (Opcional - Reemplaza al servicio 'db')
-  # Usar cuando el proyecto requiera series de tiempo, datos IoT o analítica temporal.
-  # IMPORTANTE: Comenta el servicio 'db' de arriba antes de descomentar este.
-  # Verificado (PG 18.7 + TimescaleDB 2.32.1): la imagen -ha YA trae pgaudit y pg_cron, así que la
-  # gobernanza (src/database/admin/) corre tal cual, sin imagen propia. Notas:
-  #   * Tag FIJO (Postgres + TimescaleDB), nunca `pg18` flotante. PG18 exige TimescaleDB >= 2.23.
-  #   * La imagen crea la extensión en `public`, y 03_grants le quita ese schema a PUBLIC: quien cree
-  #     hipertablas necesita `GRANT USAGE ON SCHEMA public TO data_owner, app_owner;` (en 03).
-  #   * Licencia: compresión y continuous aggregates van bajo la Timescale License (TSL), que no
-  #     permite ofrecer TimescaleDB como servicio de base de datos a terceros.
+  # 1b. TIMESCALEDB (Optional - replaces the 'db' service)
+  # Use it when the project needs time series, IoT data or temporal analytics.
+  # IMPORTANT: comment out the 'db' service above before you uncomment this one.
+  # Verified (PG 18.7 + TimescaleDB 2.32.1): the -ha image ALREADY ships pgaudit and pg_cron, so
+  # governance (src/database/admin/) runs as is, with no own image. Notes:
+  #   * PINNED tag (Postgres + TimescaleDB), never a floating `pg18`. PG18 requires TimescaleDB >= 2.23.
+  #   * The image creates the extension in `public`, and 03_grants removes that schema from PUBLIC: whoever
+  #     creates hypertables needs `GRANT USAGE ON SCHEMA public TO data_owner, app_owner;` (in 03).
+  #   * License: compression and continuous aggregates are under the Timescale License (TSL), which does not
+  #     allow offering TimescaleDB as a database service to third parties.
   # timescaledb:
   #   image: timescale/timescaledb-ha:pg18.7-ts2.32.1
   #   container_name: ${APP_NAME:-clearnote}_timescaledb
@@ -81,7 +81,7 @@ services:
   #     POSTGRES_USER: ${DB_USER:-postgres}
   #     POSTGRES_DB: ${DB_NAME:-postgres}
   #     POSTGRES_PASSWORD_FILE: /run/secrets/db_password
-  #     # Mismo estándar PG18+ aplicado a TimescaleDB
+  #     # Same PG18+ standard applied to TimescaleDB
   #     PGDATA: /var/lib/postgresql/data/pgdata
   #   secrets: [db_password]
   #   ports: ["127.0.0.1:${DB_HOST_PORT:-5432}:5432"]
@@ -96,7 +96,7 @@ services:
   #     retries: 10
   #     start_period: 30s
 
-  # 2. ORQUESTACION (Prefect - Opcional)
+  # 2. ORCHESTRATION (Prefect - Optional)
   # prefect-server:
   #   image: prefecthq/prefect:3-latest
   #   container_name: ${APP_NAME:-clearnote}_prefect
@@ -109,10 +109,10 @@ services:
   #     db: { condition: service_healthy }
   #   networks: [clearnote_net]
 
-  # 3. TRACKING DE IA (MLflow - Opcional)
-  # Antes de encenderlo, crea su cuenta y su base: pasos en src/analytics/tracking/README.md.
-  # Versión FIJA; "-full" trae el driver de PostgreSQL. No pide clave a quien entra: solo se abre
-  # desde este equipo (127.0.0.1). Detrás de un dominio, agrégalo a --allowed-hosts y ponle acceso.
+  # 3. AI TRACKING (MLflow - Optional)
+  # Before turning it on, create its account and its database: steps in src/analytics/tracking/README.md.
+  # PINNED version; "-full" ships the PostgreSQL driver. It asks no password of whoever enters: it only opens
+  # from this computer (127.0.0.1). Behind a domain, add it to --allowed-hosts and put access control on it.
   # mlflow:
   #   image: ghcr.io/mlflow/mlflow:v3.19.0-full
   #   container_name: ${APP_NAME:-clearnote}_mlflow
@@ -126,8 +126,8 @@ services:
   #       --artifacts-destination /mlflow/artifacts
   #       --allowed-hosts "localhost:*,127.0.0.1:*,mlflow:*"
   #   environment:
-  #     MLFLOW_DISABLE_TELEMETRY: "true"  # si no, envía estadísticas de uso a sus autores
-  #     MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"  # tareas de fondo para IA generativa: gastan memoria
+  #     MLFLOW_DISABLE_TELEMETRY: "true"  # otherwise it sends usage statistics to its authors
+  #     MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"  # background jobs for generative AI: they use memory
   #   secrets: [mlflow_password]
   #   ports: ["127.0.0.1:5000:5000"]
   #   volumes:
@@ -136,9 +136,9 @@ services:
   #     db: { condition: service_healthy }
   #   networks: [clearnote_net]
 
-  # 4. FRONTEND WEB RUNTIME (Reflex - Opcional)
-  # Nota: Reflex descarga su runtime JS (bun) en el primer arranque y necesita `unzip`
-  # en la imagen (agrégalo al .devcontainer/Dockerfile si activas este servicio).
+  # 4. FRONTEND WEB RUNTIME (Reflex - Optional)
+  # Note: Reflex downloads its JS runtime (bun) on first start and needs `unzip`
+  # in the image (add it to .devcontainer/Dockerfile if you enable this service).
   # reflex:
   #   build:
   #     context: .
@@ -150,7 +150,7 @@ services:
   #   env_file: [.env]
   #   environment:
   #     - DATABASE_URL=${DATABASE_URL}
-  #   profiles: ["reflex"]          # opcional: COMPOSE_PROFILES=reflex lo enciende
+  #   profiles: ["reflex"]          # optional: COMPOSE_PROFILES=reflex turns it on
   #   depends_on:
   #     db: { condition: service_healthy, required: false }
   #   ports: ["3000:3000", "8000:8000"]
@@ -158,12 +158,12 @@ services:
   #     - .:/workspaces/${APP_NAME:-clearnote}:cached
   #   networks: [clearnote_net]
   #   working_dir: /workspaces/${APP_NAME:-clearnote}
-  #   # Sus deps (reflex, etc.) van en [dependency-groups] del pyproject (uv/PEP 735),
-  #   # NO en el core → el CI headless queda liviano. Un rebuild pierde los grupos
-  #   # opcionales, así que el servicio los REINSTALA al arrancar (self-sync):
+  #   # Its deps (reflex, etc.) go in the pyproject's [dependency-groups] (uv/PEP 735),
+  #   # NOT in the core → the headless CI stays light. A rebuild loses the optional
+  #   # groups, so the service REINSTALLS them on start (self-sync):
   #   command: sh -c "uv sync --group reflex && reflex run --env dev"
 
-  # 5. FRONTEND DESKTOP/MOBILE RUNTIME (Flet - Opcional)
+  # 5. FRONTEND DESKTOP/MOBILE RUNTIME (Flet - Optional)
   # flet:
   #   build:
   #     context: .
@@ -182,7 +182,7 @@ services:
   #   working_dir: /workspaces/${APP_NAME:-clearnote}
   #   command: flet run --web --port 8550
 
-  # 6. GATEWAY / REVERSE PROXY (Nginx - Opcional)
+  # 6. GATEWAY / REVERSE PROXY (Nginx - Optional)
   # nginx:
   #   image: nginx:alpine
   #   container_name: ${APP_NAME:-clearnote}_proxy
@@ -193,33 +193,33 @@ services:
   #   depends_on: [db]
   #   networks: [clearnote_net]
 
-  # 7. CONTENEDOR DE DESARROLLO (Tu taller)
-  # Configuramos explícitamente el volumen aquí para evitar carpetas vacías.
+  # 7. DEVELOPMENT CONTAINER (Your workshop)
+  # We set the volume explicitly here to avoid empty folders.
   app-dev:
     build:
       context: .
       dockerfile: .devcontainer/Dockerfile
       args:
-        # Pasa tu APP_NAME del .env al Dockerfile para crear el WORKDIR
+        # Passes your APP_NAME from .env to the Dockerfile to create the WORKDIR
         APP_NAME: ${APP_NAME:-project_default}
     container_name: ${APP_NAME:-clearnote}_dev
     env_file: [.env]
     environment:
       - PYTHONDONTWRITEBYTECODE=1
       - PYTHONUNBUFFERED=1
-      # Solo cuentan si enciendes MLflow. Sin la primera, envía estadísticas de uso a sus autores.
+      # They only matter if you turn MLflow on. Without the first one, it sends usage statistics to its authors.
       - MLFLOW_DISABLE_TELEMETRY=true
       - MLFLOW_TRACKING_URI=http://mlflow:5000
     depends_on:
       db:
         condition: service_healthy
-        # required:false → si el profile "db" está apagado (proyecto sin DB),
-        # app-dev arranca igual. Sin esto, depender de un servicio con profile
-        # lo forzaría a encenderse y el interruptor no serviría de nada.
+        # required:false → if profile "db" is off (project without DB),
+        # app-dev starts anyway. Without this, depending on a service with a profile
+        # would force it on and the switch would be useless.
         required: false
-    # 🔥 SOLUCIÓN A CARPETAS VACÍAS:
-    # Montamos la raíz (.) en la ruta dinámica que el Dockerfile espera.
-    # Al definirlo aquí, Docker manda sobre VS Code y asegura la visibilidad.
+    # 🔥 FIX FOR EMPTY FOLDERS:
+    # We mount the root (.) on the dynamic path that the Dockerfile expects.
+    # Defined here, Docker takes precedence over VS Code and guarantees visibility.
     volumes:
       - .:/workspaces/${APP_NAME:-clearnote_dev}:cached
     working_dir: /workspaces/${APP_NAME:-clearnote_dev}
@@ -231,19 +231,19 @@ services:
 
 networks:
   clearnote_net:
-    # Red interna aislada con nombre dinámico
+    # Isolated internal network with a dynamic name
     name: ${APP_NAME:-clearnote}_internal_network
     driver: bridge
 
 volumes:
   db_data:
-    # Volumen persistente único por cada valor de APP_NAME
+    # Persistent volume, unique for each value of APP_NAME
     name: ${APP_NAME:-clearnote}_db_data
 
 secrets:
   db_password:
-    # Ruta al archivo de contraseña en tu host (desarrollo).
-    # En producción, el secreto lo inyecta el orquestador, no este archivo.
+    # Path to the password file on your host (development).
+    # In production, the orchestrator injects the secret, not this file.
     file: ./secrets/db_password.txt
-  # mlflow_password:  # solo con el servicio mlflow
+  # mlflow_password:  # only with the mlflow service
   #   file: ./secrets/mlflow_password.txt

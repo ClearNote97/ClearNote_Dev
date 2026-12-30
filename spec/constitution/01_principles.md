@@ -1,134 +1,135 @@
 <!--
 ====================================================================
- 01 — PRINCIPIOS  ·  Nivel 1 (Constitución)
+ 01 — PRINCIPLES  ·  Level 1 (Constitution)
 --------------------------------------------------------------------
- CONTENIDO FIJO de ClearNote_Dev: estos principios rigen para TODO
- proyecto nacido de esta plantilla. Se tocan poco y con intención;
- cambiarlos es cambiar la doctrina, no configurar un proyecto.
- Si un principio choca con un proyecto puntual, se documenta la
- excepción en un ADR (docs/decisions/), no se borra el principio.
+ FIXED CONTENT of ClearNote_Dev: these principles govern EVERY
+ project born from this template. They are touched rarely and with intent;
+ changing them is changing the doctrine, not configuring a project.
+ If a principle clashes with a specific project, document the
+ exception in an ADR (docs/decisions/); do not delete the principle.
 ====================================================================
 -->
 
-# 01 — Principios (lo no-negociable)
+# 01 — Principles (the non-negotiable)
 
-Estos son los principios que **no se negocian** por conveniencia de una entrega. Cuando haya duda
-sobre cómo actuar, se resuelve a favor de estos principios. El orden es de prioridad: si dos
-principios chocan, gana el de arriba.
+These are the principles that **are not negotiated** for the convenience of a delivery. When in doubt
+about how to act, decide in favor of these principles. The order is the priority: if two
+principles clash, the higher one wins.
 
-## Principio rector: «Claridad es Cariño»
+## Guiding principle: "Claridad es Cariño" (*Clarity is Care*)
 
-Hacer las cosas claras es una forma de cuidar a quien las usa. Hacia aquí apuntan todos los demás: **si algo no se
-entiende a la primera, está sin terminar**. Decide los empates de diseño; no autoriza a saltarse ningún principio.
+Making things clear is a way of caring for the people who use them. All the other principles point here: **if something is not
+understood on first read, it is unfinished**. It decides design ties; it does not authorize skipping any principle.
 
-- Cada pantalla responde **qué pasa, por qué y qué hago ahora**, con la conclusión primero.
-- Ninguna cifra sola, ningún término sin explicar y **una** acción sugerida, no diez.
-- Todo error dice **qué pasó, qué se conservó y qué hacer**, junto a lo que falló y sin culpar. Nada falla en silencio.
-- La seguridad se nota poco: si un control vuelve tedioso el trabajo diario, se **rediseña** el control (no se quita).
-- **Cada spec incluye al menos un criterio de aceptación que compruebe este principio**, y llena su sección
-  **Honestidad**: qué no puede comprobar la persona y cómo se lo demuestra el producto.
+- Each screen answers **what is happening, why, and what do I do now**, with the conclusion first.
+- No figure on its own, no unexplained term, and **one** suggested action, not ten.
+- Every error says **what happened, what was kept and what to do**, next to what failed and without blaming. Nothing fails silently.
+- Security is barely noticed: if a control makes daily work tedious, the control is **redesigned** (not removed).
+- **Each spec includes at least one acceptance criterion that checks this principle**, and fills in its
+  **Honesty** section: what the person cannot check, and how the product proves it to them.
 
-Las reglas completas, para cualquier tipo de producto, están en [`docs/contrato/principios.md`](../../docs/contrato/principios.md). Cómo se aplican a
-pantallas, botones, esperas y nombres está en [`docs/estandar/`](../../docs/estandar/INICIO.md), que detalla esta constitución y nunca
-manda sobre ella.
+The full rules, for any type of product, are in [`docs/contract/principles.md`](../../docs/contract/principles.md). How they apply to
+screens, buttons, waits and names is in [`docs/standard/`](../../docs/standard/START.md), which details this constitution and never
+overrules it.
 
-## 1. Spec-first (el spec manda)
+## 1. Spec-first (the spec rules)
 
-Nada se construye sin que antes exista lo que **debe ser verdad**. El flujo es
-`Constitución → Spec → Plan → Tareas → Implementación`, y la jerarquía de verdad es
-`Constitución > Spec de feature > Plan/Contratos > Tareas > Código`.
+Nothing is built until what **must be true** exists. The flow is
+`Constitution → Spec → Plan → Tasks → Implementation`, and the hierarchy of truth is
+`Constitution > Feature spec > Plan/Contracts > Tasks > Code`.
 
-- **`spec/` es prescriptivo** (lo que debe ser verdad); **`docs/` es descriptivo** (cómo y por qué quedó así).
-  Fallan distinto: si el código ≠ spec, **el código está mal**; si los docs ≠ realidad, **los docs están mal**.
-- No se abre código de una feature sin su `spec.md` (qué + criterios de aceptación).
+- **`spec/` is prescriptive** (what must be true); **`docs/` is descriptive** (how and why it ended up like this).
+  They fail differently: if the code ≠ spec, **the code is wrong**; if the docs ≠ reality, **the docs are wrong**.
+- No code is started for a feature without its `spec.md` (what + acceptance criteria).
 
-## 2. Test-first (el gate)
+## 2. Test-first (the gate)
 
-Nada se da por bueno sin pasar por `tests/`. La verificación es la frontera entre "lo intenté" y "funciona".
+Nothing is accepted as good without going through `tests/`. Verification is the border between "I tried" and "it works".
 
-- Todo **bug** corregido lleva **primero** un test que lo reproduce, y luego el fix.
-- Cobertura mínima por unidad: **happy path + edge cases + estado vacío**.
-- Los tests de **aceptación** (`tests/acceptance/`) validan la feature contra su `spec.md`.
+- Every **bug** that is fixed gets **first** a test that reproduces it, and then the fix.
+- Minimum coverage per unit: **happy path + edge cases + empty state**.
+- The **acceptance** tests (`tests/acceptance/`) validate the feature against its `spec.md`.
 
-## 3. Reproducibilidad (nada "funciona en mi máquina")
+## 3. Reproducibility (nothing "works on my machine")
 
-El entorno es parte del entregable. Cualquiera —humano o agente— debe poder levantar y reproducir.
+The environment is part of the deliverable. Anyone —human or agent— must be able to start it and reproduce it.
 
-- Se trabaja **dentro del contenedor** (Docker + Dev Containers); `uv.lock` **se versiona**.
-- Los cambios de esquema se materializan con **migraciones Alembic**, nunca a mano sobre la DB.
-- Determinismo: sin datos aleatorios ni rutas absolutas en el código.
+- Work happens **inside the container** (Docker + Dev Containers); `uv.lock` **is versioned**.
+- Schema changes are made with **Alembic migrations**, never by hand on the DB.
+- Determinism: no random data and no absolute paths in the code.
 
-## 4. Seguridad por defecto
+## 4. Security by default
 
-La opción segura es la que viene de fábrica; relajarla es una decisión explícita y trazable.
+The safe option is the one that comes built in; relaxing it is an explicit, traceable decision.
 
-- **Cero credenciales en el repo.** Secretos por archivo (`*_FILE` / Docker secrets); `.env` en `.gitignore`;
-  placeholders en `.env.example`. Una clave que se expuso **se cambia**; borrarla no basta
-  ([CB-023](../../docs/estandar/reglas/CB-023.md)).
-- **Least-privilege** en la base de datos: roles acotados, `REVOKE public`, RLS activo (ver `docs/architecture/gobernanza-db.md`).
-- ⭐ **Regla de dos aprobadores:** cualquier cambio que **desactive o altere RLS o auditoría** exige
-  **dos revisores humanos** (branch protection + CODEOWNERS). No hay atajo de una sola persona.
-- **En el producto, lo irreversible se confirma** y dice exactamente qué se pierde. Lo que se puede revertir no pregunta:
-  se hace y ofrece «Deshacer» o papelera, porque una pregunta que sale siempre se acepta sin leer
-  ([CB-011](../../docs/estandar/reglas/CB-011.md)).
-- **El agente sí pide permiso siempre** antes de borrar, publicar o escribir fuera del proyecto ([contrato](../../README_AGENTS.md)).
-- Endpoints de test/debug no llegan a producción, y los datos reales de personas no llegan a las pruebas
-  ([CB-025](../../docs/estandar/reglas/CB-025.md)).
+- **Zero credentials in the repo.** Secrets by file (`*_FILE` / Docker secrets); `.env` in `.gitignore`;
+  placeholders in `.env.example`. A secret that was exposed **is changed**; deleting it is not enough
+  ([CB-023](../../docs/standard/rules/CB-023.md)).
+- **Least privilege** in the database: narrow roles, `REVOKE public`, active RLS (see `docs/architecture/db-governance.md`).
+- ⭐ **Two-approver rule:** any change that **disables or alters RLS or audit** requires
+  **two human reviewers** (branch protection + CODEOWNERS). There is no single-person shortcut.
+- **In the product, what is irreversible is confirmed** and says exactly what will be lost. What can be undone does not ask:
+  it is done and offers "Undo" or a trash bin, because a question that always appears gets accepted without reading
+  ([CB-011](../../docs/standard/rules/CB-011.md)).
+- **The agent does always ask for permission** before deleting, publishing or writing outside the project
+  ([contract](../../README_AGENTS.md)).
+- Test/debug endpoints do not reach production, and real people's data does not reach the tests
+  ([CB-025](../../docs/standard/rules/CB-025.md)).
 
-## 5. Gobernanza de datos explícita
+## 5. Explicit data governance
 
-Los datos no se guardan "y ya": cada tabla declara su naturaleza al nacer.
+Data is not "just stored": each table declares its nature when it is created.
 
-- Al crear una tabla de estado/referencia se decide y documenta: **¿bitemporal?**, **¿PII?**
-  (tratamiento omit/mask/hash), **¿tenant-scoped (RLS)?**.
-- Antes de «¿cómo se trata este dato personal?» va **«¿hace falta guardarlo?»**: sin un para qué, no entra; con él, se dice
-  cuándo se borra ([CB-024](../../docs/estandar/reglas/CB-024.md)).
-- Toda tabla dice **qué representa cada fila** antes de elegir columnas ([CB-018](../../docs/estandar/reglas/CB-018.md)).
-- **Cómo responder «¿bitemporal?»:** se guarda la historia cuando el cambio es real y alguien preguntará por el pasado; un
-  error solo se corrige ([CB-019](../../docs/estandar/reglas/CB-019.md)). Es bitemporal si además importa saber qué
-  decía el sistema en cada momento.
-- La **identidad de los actores** se modela con surrogate (`person_id`) + documentos versionados, para permitir anonimización.
-- La **auditoría** cubre todas las capas con granularidad adecuada (fila / job / bitemporal de gobernanza).
+- When you create a state/reference table, you decide and document: **bitemporal?**, **PII?**
+  (omit/mask/hash treatment), **tenant-scoped (RLS)?**.
+- Before "how is this personal data treated?" comes **"do we need to store it?"**: without a purpose, it does not get in; with
+  one, you state when it is deleted ([CB-024](../../docs/standard/rules/CB-024.md)).
+- Every table says **what each row represents** before its columns are chosen ([CB-018](../../docs/standard/rules/CB-018.md)).
+- **How to answer "bitemporal?":** history is kept when the change is real and someone will ask about the past; a
+  mistake is just corrected ([CB-019](../../docs/standard/rules/CB-019.md)). It is bitemporal if it also matters to know what
+  the system said at each moment.
+- The **identity of the actors** is modeled with a surrogate (`person_id`) + versioned documents, to allow anonymization.
+- The **audit** covers all layers with suitable granularity (row / job / bitemporal for governance).
 
-## 6. Documentación como parte del trabajo (no un extra)
+## 6. Documentation as part of the work (not an extra)
 
-Un cambio no está terminado hasta que es entendible por tu yo futuro y por cualquier agente en una sesión nueva.
+A change is not finished until your future self, and any agent in a new session, can understand it.
 
-- El **README de cada carpeta** explica por qué existe; se mantiene vivo.
-- El **diccionario de datos** (`docs/data-dictionary/`) se actualiza cuando cambia el esquema.
-- Las **decisiones no triviales** se registran como ADR (`docs/decisions/`).
+- The **README of each folder** explains why it exists; it is kept alive.
+- The **data dictionary** (`docs/data-dictionary/`) is updated when the schema changes.
+- **Non-trivial decisions** are recorded as ADRs (`docs/decisions/`).
 
-## 7. Simplicidad — no sobrediseñar
+## 7. Simplicity — no over-engineering
 
-La complejidad se paga siempre; se agrega solo cuando el problema la exige, no "por si acaso".
+Complexity always has a cost; add it only when the problem demands it, not "just in case".
 
-- Los opcionales del stack (frameworks, orquestadores) se **activan cuando se necesitan**, no antes.
-- **Un** framework por rol (una UI, un ORM). No mezclar motores que compiten (ver `03_stack`).
-- Preferir lo explícito y legible sobre lo ingenioso.
-- **Empezar junto y separar después:** otro servicio, base o repositorio exige una razón escrita
-  ([CB-003](../../docs/estandar/reglas/CB-003.md)).
-- **Anti-atasco:** si la complejidad crece sin resolver (2+ intentos fallidos), **parar y replantear** desde
-  otra perspectiva, o pedir conversación. Amontonar complejidad no es progreso.
+- The optional parts of the stack (frameworks, orchestrators) are **activated when they are needed**, not before.
+- **One** framework per role (one UI, one ORM). Do not mix engines that compete (see `03_stack`).
+- Prefer the explicit and readable over the clever.
+- **Start together and split later:** another service, database or repository requires a written reason
+  ([CB-003](../../docs/standard/rules/CB-003.md)).
+- **Anti-stall:** if complexity grows without solving the problem (2+ failed attempts), **stop and rethink** from
+  another perspective, or ask for a conversation. Piling up complexity is not progress.
 
-## 8. Hipermodularidad
+## 8. Hypermodularity
 
-Cada pieza hace **una** cosa, se lee de una sentada, se prueba sola y se cambia sin arrastrar a las demás. La estructura
-de `src/` **no es decorativa: son fronteras.**
+Each piece does **one** thing, is read in one sitting, is tested alone and is changed without dragging the others along. The
+structure of `src/` **is not decorative: it is a set of boundaries.**
 
-- **Tamaño:** archivos de **200 líneas** como máximo (tope duro 250, a lo sumo el 10 % por encima de 200); clases de 150;
-  `app.py` solo arranca (unas 40). Lo hace cumplir `tests/test_estructura.py`.
-- **Respeta las capas de `src/`:** backend (`api` → `use_cases` → `services`), frontend
-  (`components`/`views`/`state`), database (`models`/`repositories`). No se cruzan.
-- **Núcleo puro, con puertos y adaptadores:** la lógica del negocio no importa la UI, la API ni la base de datos.
-  Cambiar el framework de UI o el motor de datos debe tocar **una zona, no todo**. Ese desacople es lo que hace viable
-  el Python-first *abierto* (ver `03_stack`).
-- **Acopla por contrato** (esquemas, `services`), nunca alcanzando "hacia adentro" de otro módulo. Colaboradores, no herencia.
-- La dirección de las capas la vigila `tests/test_capas.py`.
-- **Se divide por responsabilidad, no por líneas,** y solo si el conjunto queda más simple
-  ([módulos y límites](../../docs/estandar/temas/modulos.md)). Pasar de 200 es una alarma para revisar. Convive con el
-  principio 7: más archivos sí, más abstracciones no.
+- **Size:** files of **200 lines** at most (hard cap 250, at most 10% of them above 200); classes of 150;
+  `app.py` only starts the app (about 40). `tests/test_structure.py` enforces it.
+- **Respect the layers of `src/`:** backend (`api` → `use_cases` → `services`), frontend
+  (`components`/`views`/`state`), database (`models`/`repositories`). They do not cross.
+- **Pure core, with ports and adapters:** the business logic does not import the UI, the API or the database.
+  Changing the UI framework or the data engine must touch **one zone, not everything**. That decoupling is what makes
+  the *open* Python-first approach viable (see `03_stack`).
+- **Couple by contract** (schemas, `services`), never by reaching "inside" another module. Collaborators, not inheritance.
+- `tests/test_layers.py` watches the direction of the layers.
+- **Split by responsibility, not by lines,** and only if the whole ends up simpler
+  ([modules and boundaries](../../docs/standard/topics/modules.md)). Going over 200 is an alarm to review. It coexists with
+  principle 7: more files yes, more abstractions no.
 
 ---
 
-> Estos principios son el "cómo" permanente. El "qué" (00_purpose), el "hasta dónde" (02_scope)
-> y el "con qué" (03_stack) se leen a su luz.
+> These principles are the permanent "how". The "what" (00_purpose), the "how far" (02_scope)
+> and the "with what" (03_stack) are read in their light.

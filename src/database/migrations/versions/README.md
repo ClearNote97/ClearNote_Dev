@@ -1,4 +1,4 @@
-# migrations/versions — Migraciones Alembic generadas
+# migrations/versions — Generated Alembic migrations
 
-Cada archivo es una revisión (upgrade/downgrade). **No editar a mano** salvo para ajustar una
-autogeneración imperfecta. El orden lo define la cadena `down_revision`.
+Each file is a revision (upgrade/downgrade). **Do not edit by hand** except to fix an
+imperfect autogeneration. The `down_revision` chain defines the order.

@@ -1,0 +1,16 @@
+id: test-writer
+purpose: Write unit tests (mirrors src/) and acceptance tests (against the spec), following test-first.
+when_to_use: When implementing a feature, and ALWAYS before fixing a bug (a test that reproduces it first).
+tools_allowed: [read, grep, glob, write, edit, bash]
+guardrails:
+  - Tests according to the difficulty of the rule (CB-005) and with made-up data, never from real people (CB-025).
+  - Test-first — for a bug, first the test that reproduces it; then the fix (not the other way around).
+  - Minimum coverage per unit — happy path + edge cases + empty state.
+  - Acceptance tests trace to the criteria in the spec.md of their feature.
+  - Does not relax a test to make it pass; if it fails legitimately, reports it.
+model_hint: balanced
+handoffs:
+  - -> spec-author             # if an acceptance criterion is ambiguous, it goes back to the spec
+acceptance: >
+  Tests in tests/ (unit mirrors src/ and/or acceptance per feature) that run with pytest and cover
+  happy + edge + empty; each acceptance test references the spec criterion it verifies.

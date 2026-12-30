@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # =============================================================================
-# smoke-test.sh — ¿Está sano el proyecto? Rápido, sin red, no modifica nada.
+# smoke-test.sh — Is the project healthy? Fast, no network, changes nothing.
 # =============================================================================
-#   Uso:  bash scripts/smoke-test.sh
+#   Usage:  bash scripts/smoke-test.sh
 #
-# Corre en el host o dentro del devcontainer (donde no hay Docker CLI, los chequeos
-# de compose se omiten). Lo invoca init.sh al final (sin bloquear) y es parte del
-# ritual de arranque (docs/contrato/sesion.md). Nada está atado al nombre de la plantilla:
-# todo se deriva de la carpeta donde vive el proyecto.
+# Runs on the host or inside the devcontainer (where there is no Docker CLI, the
+# compose checks are skipped). init.sh calls it at the end (non-blocking) and it is part of
+# the startup ritual (docs/contract/session.md). Nothing is tied to the template name:
+# everything is derived from the folder where the project lives.
 #
-# Salida: ✅ ok · ⚠️ aviso (no falla) · ❌ falla (exit 1).
+# Output: ✅ ok · ⚠️ warning (does not fail) · ❌ failure (exit 1).
 # =============================================================================
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -26,36 +26,36 @@ in_container=false; [ -f /.dockerenv ] && in_container=true
 
 echo "▶ smoke-test — $folder"
 
-# --- 1. Carpeta ↔ APP_NAME ----------------------------------------------------
-# Si se renombra la carpeta, el mount (/workspaces/${APP_NAME}) y el workspace
-# (/workspaces/<carpeta>) divergen y el contenedor abre una carpeta vacía.
-echo "· Identidad"
+# --- 1. Folder ↔ APP_NAME -----------------------------------------------------
+# If the folder is renamed, the mount (/workspaces/${APP_NAME}) and the workspace
+# (/workspaces/<folder>) diverge and the container opens an empty folder.
+echo "· Identity"
 if [ -f .env ]; then
   app="$(env_get APP_NAME .env)"
   if [ "$app" = "$folder" ] || $in_container; then
-    ok "APP_NAME coincide con la carpeta ($folder)"
+    ok "APP_NAME matches the folder ($folder)"
   else
-    wa "APP_NAME='$app' ≠ carpeta '$folder' (¿renombraste la carpeta?) → bash scripts/bootstrap-env.sh y reconstruye el contenedor"
+    wa "APP_NAME='$app' ≠ folder '$folder' (did you rename the folder?) → bash scripts/bootstrap-env.sh and rebuild the container"
   fi
   dbn="$(env_get DB_NAME .env)"; dbu="$(env_get DB_USER .env)"
-  if [ "$dbn" = "db_nombre_proyecto" ] || [ "$dbu" = "admin_proyecto" ]; then
-    wa "DB_NAME/DB_USER siguen en placeholder → bash scripts/bootstrap-env.sh (antes del primer up)"
+  if [ "$dbn" = "db_project_name" ] || [ "$dbu" = "admin_project" ]; then
+    wa "DB_NAME/DB_USER are still placeholders → bash scripts/bootstrap-env.sh (before the first up)"
   fi
 else
-  wa ".env aún no existe → bash scripts/bootstrap-env.sh"
+  wa ".env does not exist yet → bash scripts/bootstrap-env.sh"
 fi
 
-# --- 2. Sintaxis ----------------------------------------------------------------
-echo "· Sintaxis"
+# --- 2. Syntax ------------------------------------------------------------------
+echo "· Syntax"
 bad=0
 for f in init.sh scripts/*.sh src/database/admin/run-admin.sh; do
   [ -f "$f" ] || continue
   bash -n "$f" 2>/dev/null || { ko "bash: $f"; bad=1; }
 done
-[ "$bad" = 0 ] && ok "scripts bash"
+[ "$bad" = 0 ] && ok "bash scripts"
 
 if [ -n "$PY" ]; then
-  # ast.parse no escribe __pycache__ (py_compile sí).
+  # ast.parse does not write __pycache__ (py_compile does).
   if out="$(find src -name '*.py' -print0 | xargs -0 "$PY" -I -c '
 import ast, sys
 for f in sys.argv[1:]:
@@ -64,18 +64,18 @@ for f in sys.argv[1:]:
     except SyntaxError as e:
         print(f"{f}:{e.lineno}: {e.msg}")
 ' 2>&1)" && [ -z "$out" ]; then
-    ok "código Python (src/)"
+    ok "Python code (src/)"
   else
-    ko "Python con errores de sintaxis:"; echo "$out" | sed 's/^/       /'
+    ko "Python with syntax errors:"; echo "$out" | sed 's/^/       /'
   fi
 else
-  wa "sin intérprete Python → se omite la sintaxis de src/"
+  wa "no Python interpreter → the syntax check of src/ is skipped"
 fi
 
-# --- 3. Guards de la DB (sin importar los módulos) ----------------------------
-# include_object (autogenerate no toca el medallion) y set_local_role (SET LOCAL
-# ROLE, no SET ROLE). Se extraen con ast para no disparar migraciones ni conexión.
-echo "· Guards de la base de datos"
+# --- 3. DB guards (without importing the modules) ------------------------------
+# include_object (autogenerate does not touch the medallion) and set_local_role (SET LOCAL
+# ROLE, not SET ROLE). They are extracted with ast so as not to trigger migrations or a connection.
+echo "· Database guards"
 if [ -n "$PY" ] && [ -f src/database/migrations/env.py ] && [ -f src/database/session.py ]; then
   if out="$("$PY" -I - <<'PY' 2>&1
 import __future__, ast
@@ -86,7 +86,7 @@ def load(path, names):
             if (isinstance(n, ast.FunctionDef) and n.name in names)
             or (isinstance(n, ast.Assign) and any(getattr(t, "id", None) in names for t in n.targets))]
     ns = {}
-    # Las funciones usan `from __future__ import annotations`: compilarlas igual.
+    # The functions use `from __future__ import annotations`: compile them the same way.
     code = compile(ast.Module(body=keep, type_ignores=[]), path, "exec",
                    flags=__future__.annotations.compiler_flag, dont_inherit=True)
     exec(code, ns)
@@ -97,10 +97,10 @@ class Obj:
         self.schema = schema
 
 f = load("src/database/migrations/env.py", {"_include_object", "MANAGED_SCHEMAS"})["_include_object"]
-assert f(Obj("app"), "t", "table", False, None) is True, "debe incluir el schema app"
-assert f(Obj(None), "t", "table", False, None) is True, "debe incluir tablas sin schema"
-assert f(Obj("bronze"), "t", "table", True, None) is False, "debe EXCLUIR bronze (si no, propone DROP)"
-assert f(Obj("gold"), "c", "column", True, None) is False, "debe EXCLUIR columnas de gold"
+assert f(Obj("app"), "t", "table", False, None) is True, "must include schema app"
+assert f(Obj(None), "t", "table", False, None) is True, "must include tables without a schema"
+assert f(Obj("bronze"), "t", "table", True, None) is False, "must EXCLUDE bronze (otherwise it proposes DROP)"
+assert f(Obj("gold"), "c", "column", True, None) is False, "must EXCLUDE gold columns"
 
 ns = load("src/database/session.py", {"set_local_role", "set_local_tenant"})
 ns["text"] = lambda q: q
@@ -111,29 +111,29 @@ class Sess:
 ns["set_local_role"](Sess(), "data_owner")
 assert calls[-1] == 'SET LOCAL ROLE "data_owner"', calls[-1]
 ns["set_local_role"](Sess(), 'x"y')
-assert calls[-1] == 'SET LOCAL ROLE "x""y"', "el nombre del rol debe ir citado"
+assert calls[-1] == 'SET LOCAL ROLE "x""y"', "the role name must be quoted"
 class SessP:
     def execute(self, q, params=None):
         calls.append((q, params))
 ns["set_local_tenant"](SessP(), "t-1")
 q, params = calls[-1]
 assert "set_config('app.current_tenant'" in q and q.rstrip(")").rstrip().endswith("true"), \
-    "set_local_tenant debe usar set_config(..., true) (solo la transacción)"
-assert params == {"t": "t-1"}, "el tenant va como parámetro, no interpolado"
+    "set_local_tenant must use set_config(..., true) (transaction only)"
+assert params == {"t": "t-1"}, "the tenant goes as a parameter, not interpolated"
 PY
   )"; then
-    ok "include_object protege el medallion · set_local_role y set_local_tenant duran solo la transacción"
+    ok "include_object protects the medallion · set_local_role and set_local_tenant last only for the transaction"
   else
-    ko "guard de DB roto:"; echo "$out" | tail -1 | sed 's/^/       /'
+    ko "broken DB guard:"; echo "$out" | tail -1 | sed 's/^/       /'
   fi
 else
-  wa "sin capa de DB o sin Python → se omiten los guards"
+  wa "no DB layer or no Python → the guards are skipped"
 fi
 
-# Gobernanza en el SQL (solo líneas activas, no los ejemplos comentados):
-#   * membresía de data_owner SIN herencia (si no, el miembro es "dueño" y se salta el RLS);
-#   * toda tabla con ENABLE ROW LEVEL SECURITY también lleva FORCE;
-#   * toda vista en api/gold lleva security_invoker (si no, consulta como su dueño).
+# Governance in the SQL (active lines only, not the commented examples):
+#   * data_owner membership WITHOUT inheritance (otherwise the member is "owner" and skips RLS);
+#   * every table with ENABLE ROW LEVEL SECURITY also has FORCE;
+#   * every view in api/gold has security_invoker (otherwise it queries as its owner).
 if [ -n "$PY" ] && [ -d src/database/admin ]; then
   if out="$("$PY" -I - <<'PY' 2>&1
 import glob, re
@@ -144,45 +144,45 @@ for f in files:
     code = "\n".join(l.split("--")[0] for l in lines if not l.lstrip().startswith(("--", "#")))
     for m in re.finditer(r"GRANT\s+data_owner\s+TO\s+[^;]+;", code, re.I):
         if not re.search(r"INHERIT\s+FALSE", m.group(0), re.I):
-            probs.append(f"{f}: membresía de data_owner con herencia → {' '.join(m.group(0).split())}")
-    tabla = r"ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?([\w.\"]+)\s+"
-    enabled = {t.lower() for t in re.findall(tabla + r"ENABLE\s+ROW\s+LEVEL\s+SECURITY", code, re.I)}
-    forced = {t.lower() for t in re.findall(tabla + r"FORCE\s+ROW\s+LEVEL\s+SECURITY", code, re.I)}
-    probs += [f"{f}: {t} activa RLS sin FORCE" for t in sorted(enabled - forced)]
+            probs.append(f"{f}: data_owner membership with inheritance → {' '.join(m.group(0).split())}")
+    table = r"ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?([\w.\"]+)\s+"
+    enabled = {t.lower() for t in re.findall(table + r"ENABLE\s+ROW\s+LEVEL\s+SECURITY", code, re.I)}
+    forced = {t.lower() for t in re.findall(table + r"FORCE\s+ROW\s+LEVEL\s+SECURITY", code, re.I)}
+    probs += [f"{f}: {t} enables RLS without FORCE" for t in sorted(enabled - forced)]
     for m in re.finditer(r"CREATE\s+(?:OR\s+REPLACE\s+)?VIEW\s+\"?(?:api|gold)\"?\.[^;]*?\bAS\b", code, re.I | re.S):
         if not re.search(r"security_invoker\s*=\s*(true|on)", m.group(0), re.I):
-            probs.append(f"{f}: vista sin security_invoker → {' '.join(m.group(0).split())[:70]}")
+            probs.append(f"{f}: view without security_invoker → {' '.join(m.group(0).split())[:70]}")
 print("\n".join(probs))
 PY
   )" && [ -z "$out" ]; then
-    ok "SQL de gobernanza: membresías sin herencia · RLS con FORCE · vistas security_invoker"
+    ok "governance SQL: memberships without inheritance · RLS with FORCE · security_invoker views"
   else
-    ko "regla de gobernanza rota:"; echo "$out" | sed 's/^/       /'
+    ko "broken governance rule:"; echo "$out" | sed 's/^/       /'
   fi
 fi
 
-# --- 4. bootstrap-env en una carpeta temporal -------------------------------
+# --- 4. bootstrap-env in a temporary folder ---------------------------------
 echo "· Bootstrap"
 if command -v openssl >/dev/null 2>&1 && [ -f scripts/bootstrap-env.sh ] && [ -f .env.example ]; then
-  tmp="$(mktemp -d)"; proj="$tmp/Smoke_Proyecto"
+  tmp="$(mktemp -d)"; proj="$tmp/Smoke_Project"
   mkdir -p "$proj/scripts"
   cp scripts/bootstrap-env.sh "$proj/scripts/"; cp .env.example "$proj/"
   if (cd "$proj" && bash scripts/bootstrap-env.sh >/dev/null 2>&1) \
-     && [ "$(env_get APP_NAME "$proj/.env")" = "Smoke_Proyecto" ] \
-     && [ "$(env_get DB_NAME "$proj/.env")" = "smoke_proyecto_db" ] \
-     && [ "$(env_get DB_USER "$proj/.env")" = "smoke_proyecto_admin" ] \
+     && [ "$(env_get APP_NAME "$proj/.env")" = "Smoke_Project" ] \
+     && [ "$(env_get DB_NAME "$proj/.env")" = "smoke_project_db" ] \
+     && [ "$(env_get DB_USER "$proj/.env")" = "smoke_project_admin" ] \
      && [ -s "$proj/secrets/db_password.txt" ] \
      && ! grep -qE '^(APP_NAME|DB_NAME|DB_USER)=.*[[:space:]]$' "$proj/.env"; then
-    ok "bootstrap-env deriva nombres de la carpeta y genera el secreto"
+    ok "bootstrap-env derives names from the folder and generates the secret"
   else
-    ko "bootstrap-env no dejó .env/secreto como se espera"
+    ko "bootstrap-env did not leave .env/secret as expected"
   fi
   rm -rf "$tmp"
 else
-  wa "sin openssl o sin bootstrap-env.sh → se omite"
+  wa "no openssl or no bootstrap-env.sh → skipped"
 fi
 
-# --- 5. compose: el interruptor de DB (COMPOSE_PROFILES) ----------------------
+# --- 5. compose: the DB switch (COMPOSE_PROFILES) -----------------------------
 echo "· Compose"
 if ! $in_container && command -v docker >/dev/null 2>&1 && [ -f docker-compose.yml ]; then
   tmp="$(mktemp -d)"
@@ -191,19 +191,19 @@ if ! $in_container && command -v docker >/dev/null 2>&1 && [ -f docker-compose.y
   off="$(env -u COMPOSE_PROFILES docker compose --env-file "$tmp/off.env" config --services 2>/dev/null | tr '\n' ' ')"
   on="$(env -u COMPOSE_PROFILES docker compose --env-file "$tmp/on.env"  config --services 2>/dev/null | tr '\n' ' ')"
   sed -i 's/^DB_HOST_PORT=[0-9]*/DB_HOST_PORT=55439/' "$tmp/on.env"
-  red="$(env -u COMPOSE_PROFILES -u DB_HOST_PORT -u DB_PORT docker compose --env-file "$tmp/on.env" config 2>/dev/null)"
+  net="$(env -u COMPOSE_PROFILES -u DB_HOST_PORT -u DB_PORT docker compose --env-file "$tmp/on.env" config 2>/dev/null)"
   rm -rf "$tmp"
-  if grep -q 'host_ip: 127.0.0.1' <<<"$red" && grep -q 'published: "55439"' <<<"$red" && grep -q 'target: 5432' <<<"$red"; then
-    ok "la DB se publica solo en 127.0.0.1 y DB_HOST_PORT no cambia el puerto interno"
+  if grep -q 'host_ip: 127.0.0.1' <<<"$net" && grep -q 'published: "55439"' <<<"$net" && grep -q 'target: 5432' <<<"$net"; then
+    ok "the DB is published only on 127.0.0.1 and DB_HOST_PORT does not change the internal port"
   else
-    ko "puertos de la DB: se espera 127.0.0.1:\${DB_HOST_PORT}:5432"
+    ko "DB ports: expected 127.0.0.1:\${DB_HOST_PORT}:5432"
   fi
-  if [[ " $off " == *" app-dev "* && " $off " != *" db "* ]]; then ok "sin DB: solo app-dev"; else ko "sin DB: servicios inesperados [$off]"; fi
-  if [[ " $on " == *" db "* && " $on " == *" app-dev "* ]]; then ok "con DB: db + app-dev"; else ko "con DB: servicios inesperados [$on]"; fi
+  if [[ " $off " == *" app-dev "* && " $off " != *" db "* ]]; then ok "without DB: only app-dev"; else ko "without DB: unexpected services [$off]"; fi
+  if [[ " $on " == *" db "* && " $on " == *" app-dev "* ]]; then ok "with DB: db + app-dev"; else ko "with DB: unexpected services [$on]"; fi
 else
-  wa "sin Docker CLI (p. ej. dentro del contenedor) → se omite compose"
+  wa "no Docker CLI (e.g. inside the container) → compose is skipped"
 fi
 
-# --- Resumen ----------------------------------------------------------------
-echo "▶ $pass ok · $warn avisos · $fail fallas"
+# --- Summary ----------------------------------------------------------------
+echo "▶ $pass ok · $warn warnings · $fail failures"
 [ "$fail" -eq 0 ]

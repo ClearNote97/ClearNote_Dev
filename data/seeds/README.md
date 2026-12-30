@@ -1,17 +1,17 @@
-# data/seeds — Datos semilla
+# data/seeds — Seed data
 
-Datos mínimos y estables para inicializar la aplicación (catálogos base, usuarios de ejemplo).
-Deben ser pequeños y **versionables**. No poner aquí datos reales de cliente ni PII.
+Minimal, stable data to initialize the application (base catalogs, sample users).
+It must be small and **versionable**. Do not put real customer data or PII here.
 
-## Patrón: un seed de credenciales debe CONVERGER al secret file
+## Pattern: a credentials seed must CONVERGE to the secret file
 
-Si agregas un seed que crea un usuario con contraseña (p. ej. un admin inicial), **no lo hagas
-insert-only**. Un seed que solo "inserta si no existe" **ignora cambios posteriores**: si rotas la
-contraseña en `secrets/…` después del primer arranque, el login seguirá fallando porque el hash
-quedó con la **primera** contraseña.
+If you add a seed that creates a user with a password (e.g. an initial admin), **do not make it
+insert-only**. A seed that only "inserts if it does not exist" **ignores later changes**: if you rotate the
+password in `secrets/…` after the first start, the login will keep failing because the hash
+still belongs to the **first** password.
 
-**Regla:** el **secret file es la fuente de verdad** y el seed debe **converger** a él:
-- si el usuario no existe → crearlo con el hash de la contraseña del archivo;
-- si existe pero la contraseña del archivo ya no casa → **re-hashear y actualizar** (y alinear su rol).
+**Rule:** the **secret file is the source of truth** and the seed must **converge** to it:
+- if the user does not exist → create it with the hash of the password in the file;
+- if it exists but the password in the file no longer matches → **re-hash and update** (and align its role).
 
-Así, rotar el secreto se propaga en el siguiente arranque, sin recrear la base.
+This way, a rotated secret takes effect on the next start, without recreating the database.

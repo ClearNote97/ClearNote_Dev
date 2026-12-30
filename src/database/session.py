@@ -1,9 +1,9 @@
-"""Engine y sesiones de base de datos (SQLModel + SQLAlchemy 2).
+"""Database engine and sessions (SQLModel + SQLAlchemy 2).
 
-Fuente única de la conexión para la aplicación (los endpoints/servicios piden
-sesiones aquí). La **resolución de la URL** (APP_ENV, secretos, dev/prod) vive en
-`connection.py` — este módulo solo crea el engine y entrega sesiones, para que la
-app y Alembic (`migrations/env.py`) compartan exactamente la misma lógica.
+Single source of the connection for the application (endpoints/services ask for
+sessions here). **Resolving the URL** (APP_ENV, secrets, dev/prod) lives in
+`connection.py` — this module only creates the engine and hands out sessions, so that the
+app and Alembic (`migrations/env.py`) share exactly the same logic.
 """
 
 from __future__ import annotations
@@ -16,10 +16,10 @@ from sqlmodel import Session
 
 from .connection import build_database_url
 
-# --- Engine: un único pool de conexiones para todo el proceso ---------------
-# `pool_pre_ping` evita usar conexiones muertas (típico tras reinicios del contenedor).
-# `echo` se controla por entorno para depurar SQL sin tocar el código.
-# La URL la resuelve connection.build_database_url() (gira sobre APP_ENV).
+# --- Engine: a single connection pool for the whole process -----------------
+# `pool_pre_ping` avoids using dead connections (typical after container restarts).
+# `echo` is controlled by the environment, to debug SQL without touching the code.
+# The URL is resolved by connection.build_database_url() (it pivots on APP_ENV).
 engine = create_engine(
     build_database_url(),
     pool_pre_ping=True,
@@ -28,11 +28,11 @@ engine = create_engine(
 
 
 def get_session() -> Iterator[Session]:
-    """Dependencia estilo FastAPI: entrega una sesión y garantiza su cierre.
+    """FastAPI-style dependency: hands out a session and guarantees it is closed.
 
-    Uso:
+    Usage:
         @app.get("/items")
-        def listar(session: Session = Depends(get_session)):
+        def list_items(session: Session = Depends(get_session)):
             ...
     """
     with Session(engine) as session:
@@ -40,41 +40,41 @@ def get_session() -> Iterator[Session]:
 
 
 def set_local_role(session: Session, role: str) -> None:
-    """Asume `role` para el RESTO de la transacción actual (se resetea al commit/rollback).
+    """Takes on `role` for the REST of the current transaction (reset on commit/rollback).
 
-    Llámalo como PRIMER statement de la transacción en cada punto de escritura que deba
-    correr como el **dueño de los datos** (p. ej. `data_owner`) — típico al escribir en el
-    medallion bajo gobernanza.
+    Call it as the FIRST statement of the transaction at every write point that must
+    run as the **owner of the data** (e.g. `data_owner`) — typical when writing to the
+    medallion under governance.
 
-    ⚠️ Usa `SET LOCAL ROLE`, **no** `SET ROLE`. Con un pool de conexiones, `SET ROLE` normal
-    queda **pegado** en la conexión física cuando vuelve al pool → la siguiente operación
-    hereda el rol sin querer. `SET LOCAL` se limita a la transacción y se resetea al cerrarla.
+    ⚠️ It uses `SET LOCAL ROLE`, **not** `SET ROLE`. With a connection pool, a normal `SET ROLE`
+    stays **stuck** on the physical connection when it returns to the pool → the next operation
+    inherits the role by accident. `SET LOCAL` is limited to the transaction and reset when it ends.
 
-    Ejemplo:
+    Example:
         with Session(engine) as s:
             set_local_role(s, "data_owner")
-            s.exec(...)      # corre como data_owner
-            s.commit()       # aquí el rol vuelve al usuario base de la conexión
+            s.exec(...)      # runs as data_owner
+            s.commit()       # here the role goes back to the connection's base user
     """
-    safe = '"' + role.replace('"', '""') + '"'  # identificador Postgres citado
+    safe = '"' + role.replace('"', '""') + '"'  # quoted Postgres identifier
     session.execute(text(f"SET LOCAL ROLE {safe}"))
 
 
 def set_local_tenant(session: Session, tenant_id: str) -> None:
-    """Fija el tenant del RLS SOLO para la transacción actual. Único punto autorizado.
+    """Sets the RLS tenant ONLY for the current transaction. The only authorized place.
 
-    Las políticas leen `app.current_tenant` (vía `admin.current_tenant()`). Mismo riesgo que
-    `SET ROLE`: un `SET` de sesión (o `set_config(..., false)`) queda pegado en la conexión del
-    pool y la siguiente petición hereda el tenant anterior. `set_config(..., true)` dura lo que
-    dura la transacción. Ningún otro lugar del código debe fijar `app.current_tenant`.
+    The policies read `app.current_tenant` (via `admin.current_tenant()`). Same risk as
+    `SET ROLE`: a session-level `SET` (or `set_config(..., false)`) stays stuck on the pool
+    connection and the next request inherits the previous tenant. `set_config(..., true)` lasts
+    as long as the transaction. No other place in the code may set `app.current_tenant`.
 
-    Si nadie lo fija, `current_tenant()` es NULL y la política deja cero filas: falla cerrado.
+    If nobody sets it, `current_tenant()` is NULL and the policy returns zero rows: fails closed.
 
-    Ejemplo:
+    Example:
         with Session(engine) as s:
-            set_local_tenant(s, usuario.tenant_id)
-            s.exec(...)      # el RLS filtra por ese tenant
-            s.commit()       # aquí el contexto desaparece
+            set_local_tenant(s, user.tenant_id)
+            s.exec(...)      # RLS filters by that tenant
+            s.commit()       # here the context disappears
     """
     session.execute(
         text("SELECT set_config('app.current_tenant', :t, true)"), {"t": str(tenant_id)}

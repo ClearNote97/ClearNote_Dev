@@ -1,4 +1,4 @@
-# data/storage/mlmodels — Artefactos de modelos
+# data/storage/mlmodels — Model artifacts
 
-Modelos entrenados y sus metadatos (pesos, pipelines serializados). Contenido no versionado;
-la trazabilidad del entrenamiento vive en el tracking de experimentos, no aquí.
+Trained models and their metadata (weights, serialized pipelines). Content is not versioned;
+the traceability of the training lives in the experiment tracking, not here.

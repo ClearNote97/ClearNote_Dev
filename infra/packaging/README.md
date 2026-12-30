@@ -1,21 +1,21 @@
-# `infra/packaging/` — distribuir el producto
+# `infra/packaging/` — distribute the product
 
-Todo lo que convierte el código en algo **que se entrega e instala**: paquete de Python, ejecutable,
-instalador y notas de versión. Las **salidas** van a `build/` y `dist/`, que no se versionan.
+Everything that turns the code into something **you deliver and install**: Python package, executable,
+installer and release notes. The **outputs** go to `build/` and `dist/`, which are not versioned.
 
-| Pieza | Para qué | Herramienta habitual |
+| Piece | What it is for | Usual tool |
 |---|---|---|
-| Paquete de Python (wheel / sdist) | Publicar en PyPI o instalar con `pip`/`uv` | `uv build` (configuración en `pyproject.toml`) |
-| `*.spec` + `launch_*.py` | Ejecutable de escritorio (un archivo o una carpeta) | PyInstaller |
-| `installer/` | Instalador de Windows (accesos, desinstalador, versión) | Inno Setup (`.iss`) |
-| `RELEASE_NOTES.md` | Qué cambia en cada versión, en lenguaje del usuario | — |
-| `package.sh` | Un solo comando que arma todo lo anterior | bash |
+| Python package (wheel / sdist) | Publish on PyPI or install with `pip`/`uv` | `uv build` (configuration in `pyproject.toml`) |
+| `*.spec` + `launch_*.py` | Desktop executable (one file or one folder) | PyInstaller |
+| `installer/` | Windows installer (shortcuts, uninstaller, version) | Inno Setup (`.iss`) |
+| `RELEASE_NOTES.md` | What changes in each version, in the user's language | — |
+| `package.sh` | A single command that builds all of the above | bash |
 
-**Reglas (de un proyecto real con esta estructura):**
+**Rules (from a real project with this structure):**
 
-- **La versión sale de un solo lugar** (`pyproject.toml`) y la leen el ejecutable, el instalador y las notas.
-- **Se verifica lo que se entrega, no lo que se construyó:** el ejecutable se arranca y responde antes de
-  publicarlo (`check_*.sh`), y el instalador se prueba instalando y desinstalando.
-- **Una comprobación que depende del entorno** (versión de una herramienta, banner de un compilador) se prueba
-  en una corrida manual **antes** de etiquetar un release.
-- Si el producto no se distribuye como paquete o ejecutable (por ejemplo, una app web), esta carpeta se borra.
+- **The version comes from a single place** (`pyproject.toml`), and the executable, the installer and the notes read it.
+- **Check what you deliver, not what you built:** the executable is started and responds before it is
+  published (`check_*.sh`), and the installer is tested by installing and uninstalling.
+- **A check that depends on the environment** (version of a tool, banner of a compiler) is tested
+  in a manual run **before** tagging a release.
+- If the product is not distributed as a package or executable (for example, a web app), delete this folder.

@@ -1,1 +1,1 @@
-# tests/analytics — Tests de la lógica analítica. Espeja `src/analytics/`.
+# tests/analytics — Analytical logic tests. Mirrors `src/analytics/`.

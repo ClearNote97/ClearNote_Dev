@@ -1,5 +1,5 @@
-# `infra/packaging/installer/` — instalador de Windows
+# `infra/packaging/installer/` — Windows installer
 
-Script del instalador (`<producto>.iss` para Inno Setup), sus imágenes (`images/`) y la ayuda para fijar la
-versión desde `pyproject.toml`. La versión de Inno Setup instalada en la máquina no se lee del `.exe`
-(reporta `0.0.0.0`): se lee del registro.
+Installer script (`<product>.iss` for Inno Setup), its images (`images/`) and the helper that sets the
+version from `pyproject.toml`. Do not read the version of Inno Setup installed on the machine from the `.exe`
+(it reports `0.0.0.0`): read it from the registry.

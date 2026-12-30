@@ -1,30 +1,30 @@
 -- =============================================================================
--- 03_grants.sql — Grants + default privileges (idempotente)
+-- 03_grants.sql — Grants + default privileges (idempotent)
 -- =============================================================================
--- Matriz completa: docs/architecture/gobernanza-db.md
--- Los dueños (app_owner->app, data_owner->gold/bronze/silver, audit_owner->admin) ya tienen
--- control total por el AUTHORIZATION del schema (02). Aquí otorgamos a los NO-dueños.
--- Principio: empezar desde cero (revoke public) y otorgar EXPLÍCITO. Todo es idempotente.
+-- Full matrix: docs/architecture/db-governance.md
+-- The owners (app_owner->app, data_owner->gold/bronze/silver, audit_owner->admin) already have
+-- full control through the schema AUTHORIZATION (02). Here we grant to the NON-owners.
+-- Principle: start from zero (revoke public) and grant EXPLICITLY. Everything is idempotent.
 -- =============================================================================
 
--- --- 0) Higiene: quitar permisos amplios de PUBLIC ---
+-- --- 0) Hygiene: remove the broad permissions of PUBLIC ---
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
--- Con TimescaleDB (su extensión vive en public), quien cree hipertablas necesita verla:
+-- With TimescaleDB (its extension lives in public), whoever creates hypertables needs to see it:
 -- GRANT USAGE ON SCHEMA public TO data_owner, app_owner;
 
 -- =============================================================================
--- SCHEMA app  (dueño: app_owner)
+-- SCHEMA app  (owner: app_owner)
 -- =============================================================================
 GRANT USAGE ON SCHEMA app TO app_user, data_engineer;
 
--- app_user: DML completo (runtime; sujeto a RLS)
+-- app_user: full DML (runtime; subject to RLS)
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES    IN SCHEMA app TO app_user;
-GRANT USAGE, SELECT                  ON ALL SEQUENCES IN SCHEMA app TO app_user;  -- IDs autoincrementales
+GRANT USAGE, SELECT                  ON ALL SEQUENCES IN SCHEMA app TO app_user;  -- auto-increment IDs
 
--- data_engineer: solo lectura de app (para ingerir a bronze)
+-- data_engineer: read-only on app (to ingest into bronze)
 GRANT SELECT ON ALL TABLES IN SCHEMA app TO data_engineer;
 
--- Tablas/secuencias FUTURAS heredan permisos solas (las crea app_owner en migraciones)
+-- FUTURE tables/sequences inherit permissions on their own (app_owner creates them in migrations)
 ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
   GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO app_user;
 ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
@@ -35,34 +35,34 @@ ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
   REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
 -- =============================================================================
--- SCHEMA gold  (dueño: data_owner) — lo consumen los lectores
+-- SCHEMA gold  (owner: data_owner) — consumed by the readers
 -- =============================================================================
 GRANT USAGE  ON SCHEMA gold TO read_external, read_internal, data_engineer, data_analyst;
 GRANT SELECT ON ALL TABLES IN SCHEMA gold TO read_external, read_internal, data_engineer, data_analyst;
 
--- Objetos FUTUROS de gold heredan SELECT para los lectores y el equipo de datos
+-- FUTURE gold objects inherit SELECT for the readers and the data team
 ALTER DEFAULT PRIVILEGES FOR ROLE data_owner IN SCHEMA gold
   GRANT SELECT ON TABLES TO read_external, read_internal, data_engineer, data_analyst;
 ALTER DEFAULT PRIVILEGES FOR ROLE data_owner IN SCHEMA gold
   REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
--- Nota data-team: data_engineer/data_analyst son miembros de data_owner SIN herencia (01).
---   * LEER: con los grants explícitos de este archivo, sujetos al RLS como cualquier lector.
---   * CREAR / ESCRIBIR el medallion: `SET ROLE data_owner` a propósito (en la app:
---     session.set_local_role). Así el dueño de cada objeto es data_owner y aplica el
---     default-privilege de arriba. Lo que no se otorga aquí, no se tiene "de regalo".
+-- Data team note: data_engineer/data_analyst are members of data_owner WITHOUT inheritance (01).
+--   * READ: with the explicit grants of this file, subject to RLS like any reader.
+--   * CREATE / WRITE the medallion: `SET ROLE data_owner` on purpose (in the app:
+--     session.set_local_role). That way data_owner owns every object and the
+--     default privilege above applies. What is not granted here is not had "for free".
 
 -- =============================================================================
--- SCHEMA bronze / silver (medallion) — descomentar junto con 02
+-- SCHEMA bronze / silver (medallion) — uncomment together with 02
 -- =============================================================================
--- Sin herencia, estos grants son NECESARIOS para leer (ya no son opcionales):
+-- Without inheritance, these grants are NECESSARY to read (they are no longer optional):
 -- GRANT USAGE  ON SCHEMA bronze, silver TO data_engineer, data_analyst;
 -- GRANT SELECT ON ALL TABLES IN SCHEMA bronze TO data_engineer;
 -- GRANT SELECT ON ALL TABLES IN SCHEMA silver TO data_engineer, data_analyst;
 -- ALTER DEFAULT PRIVILEGES FOR ROLE data_owner IN SCHEMA bronze GRANT SELECT ON TABLES TO data_engineer;
 -- ALTER DEFAULT PRIVILEGES FOR ROLE data_owner IN SCHEMA silver GRANT SELECT ON TABLES TO data_engineer, data_analyst;
---   (escribir en bronze/silver: SET ROLE data_owner, como arriba)
+--   (to write into bronze/silver: SET ROLE data_owner, as above)
 
 -- =============================================================================
--- SCHEMA admin: sin grants a terceros (solo audit_owner por AUTHORIZATION; db_admin superusuario).
+-- SCHEMA admin: no grants to third parties (only audit_owner by AUTHORIZATION; db_admin superuser).
 -- =============================================================================

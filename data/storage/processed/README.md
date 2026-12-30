@@ -1,4 +1,4 @@
-# data/storage/processed — Datos procesados (silver)
+# data/storage/processed — Processed data (silver)
 
-Datos ya limpios/normalizados/transformados, listos para análisis o carga a `gold`.
-Contenido no versionado.
+Data already cleaned/normalized/transformed, ready for analysis or for loading into `gold`.
+Content is not versioned.

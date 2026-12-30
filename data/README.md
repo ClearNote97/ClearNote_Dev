@@ -1,10 +1,10 @@
-# data/ — Datos del proyecto (fuera del código)
+# data/ — Project data (outside the code)
 
-Datos que el proyecto consume o produce. **El contenido pesado no se versiona** (ver `.gitignore`);
-sí viajan las carpetas y sus README.
+Data that the project consumes or produces. **Heavy content is not versioned** (see `.gitignore`);
+the folders and their READMEs are.
 
-| Carpeta | Rol |
+| Folder | Role |
 |---|---|
-| `seeds/` | Datos semilla para inicializar/poblar la DB (pequeños, versionables). |
-| `storage/` | Almacenamiento de trabajo: crudos, procesados, modelos, exports. |
-| `tests/` | Datasets pequeños y fijos usados por los tests (fixtures de datos). |
+| `seeds/` | Seed data to initialize/populate the DB (small, versionable). |
+| `storage/` | Working storage: raw, processed, models, exports. |
+| `tests/` | Small, fixed datasets used by the tests (data fixtures). |

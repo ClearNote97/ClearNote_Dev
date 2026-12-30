@@ -1,17 +1,17 @@
-# tests/ — Verificación (el gate)
+# tests/ — Verification (the gate)
 
-Nada se da por bueno sin pasar por aquí. Todo bug corregido lleva primero un test que lo reproduce.
-Cubrir siempre: **happy path + edge cases + estado vacío**.
+Nothing is accepted without passing through here. Every fixed bug first gets a test that reproduces it.
+Always cover: **happy path + edge cases + empty state**.
 
-| Carpeta o archivo | Rol |
+| Folder or file | Role |
 |---|---|
-| `test_estructura.py` | Hipermodularidad: tamaño de archivos y clases. `HEREDADOS` es la lista de lo que solo puede encogerse. |
-| `test_contrato.py` | `README_AGENTS.md` y `docs/contrato/`: enlaces, tamaño y que las reglas de siempre estén a la vista. |
-| `test_estandar.py` | `docs/estandar/`: sin enlaces rotos, reglas sueltas ni archivos largos. |
-| `test_capas.py` | Las capas de `src/` van en una sola dirección. |
-| `backend/` | Tests de la API, servicios y casos de uso. |
-| `frontend/` | Tests de la interfaz. |
-| `database/` | Tests de modelos, repositorios, migraciones y gobernanza. |
-| `analytics/` | Tests de la lógica analítica. |
-| `acceptance/` | Tests de aceptación **por feature**, contra el `spec.md` correspondiente. |
-| `utils/` | Tests de las utilidades de `src/utils` (Polars). |
+| `test_structure.py` | Hypermodularity: size of files and classes. `LEGACY` is the list of what may only shrink. |
+| `test_contract.py` | `README_AGENTS.md` and `docs/contract/`: links, size, and the rules that always apply in plain view. |
+| `test_standard.py` | `docs/standard/`: no broken links, orphan rules or long files. |
+| `test_layers.py` | The layers of `src/` go in one direction only. |
+| `backend/` | Tests for the API, services and use cases. |
+| `frontend/` | Tests for the interface. |
+| `database/` | Tests for models, repositories, migrations and governance. |
+| `analytics/` | Tests for the analytical logic. |
+| `acceptance/` | Acceptance tests **per feature**, against the matching `spec.md`. |
+| `utils/` | Tests for the utilities in `src/utils` (Polars). |

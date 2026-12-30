@@ -1,1 +1,1 @@
-# tests/frontend — Tests de la interfaz. Espeja `src/frontend/`.
+# tests/frontend — Interface tests. Mirrors `src/frontend/`.

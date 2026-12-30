@@ -1,4 +1,4 @@
-# src/backend/api — Endpoints (capa de entrada)
+# src/backend/api — Endpoints (input layer)
 
-Rutas HTTP. Delgadas: validan entrada, llaman a `use_cases/`/`services/` y serializan la salida.
-La lógica de negocio **no** vive aquí. Registrar cada router nuevo en el router principal.
+HTTP routes. Thin: they validate input, call `use_cases/`/`services/` and serialize the output.
+Business logic does **not** live here. Register every new router in the main router.

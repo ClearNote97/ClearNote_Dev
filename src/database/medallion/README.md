@@ -1,18 +1,18 @@
-# src/database/medallion — Warehouse (arquitectura medallion)
+# src/database/medallion — Warehouse (medallion architecture)
 
-El almacén de datos del proyecto, por capas **bronze → silver → gold**. Es **DDL a mano**
-(no modelos SQLModel), así que **el autogenerate de Alembic lo IGNORA** (filtro `include_object`
-en `migrations/env.py`) — nunca propone DROP de estas tablas.
+The project's data warehouse, in layers **bronze → silver → gold**. It is **hand-written DDL**
+(not SQLModel models), so **Alembic autogenerate IGNORES it** (the `include_object` filter
+in `migrations/env.py`) — it never proposes a DROP of these tables.
 
-> Se llama `medallion`, **no** `analytics`, a propósito: *analytics* es análisis/ML y vive en
-> `src/analytics/`. Esto es el **warehouse**, otra cosa.
+> It is called `medallion`, **not** `analytics`, on purpose: *analytics* is analysis/ML and lives in
+> `src/analytics/`. This is the **warehouse**, a different thing.
 
-## Las capas
-- **`bronze/`** — aterrizaje crudo, fiel a la fuente; loaders (archivo→bronze) en `bronze/ingest/`.
-- **`silver/`** — limpieza y estandarización a conceptos canónicos; SPs inter-capa en `silver/procedures/`.
-- **`gold/`** — consumo analítico: `queries/` (OLAP) y `datasets/` (vistas/datasets de `gold`).
+## The layers
+- **`bronze/`** — raw landing, faithful to the source; loaders (file→bronze) in `bronze/ingest/`.
+- **`silver/`** — cleaning and standardization into canonical concepts; inter-layer SPs in `silver/procedures/`.
+- **`gold/`** — analytical consumption: `queries/` (OLAP) and `datasets/` (`gold` views/datasets).
 
-## Frontera database ↔ backend
-Aquí se **define y transforma el dato** (DDL, SPs, loaders). El **comportamiento** de la app
-(servicios, casos de uso, auth, orquestación) va en `src/backend/`.
-Regla: *dato en Postgres → `database`; comportamiento → `backend`.*
+## Boundary database ↔ backend
+Here **data is defined and transformed** (DDL, SPs, loaders). The **behaviour** of the app
+(services, use cases, auth, orchestration) goes in `src/backend/`.
+Rule: *data in Postgres → `database`; behaviour → `backend`.*

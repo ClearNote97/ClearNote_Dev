@@ -1,21 +1,21 @@
-"""Resolución de conexión y SECRETOS — FUENTE ÚNICA DE VERDAD.
+"""Connection and SECRET resolution — SINGLE SOURCE OF TRUTH.
 
-TODO gira sobre **APP_ENV**: `dev` (por defecto) o `prod`. Lo único que cambia
-entre entornos es **dónde vive cada secreto**; el resto se deriva.
+EVERYTHING pivots on **APP_ENV**: `dev` (default) or `prod`. The only thing that changes
+between environments is **where each secret lives**; the rest is derived.
 
-Lo consumen:
-  - `session.py`            → engine + sesiones de la app.
-  - `migrations/env.py`     → Alembic (autogenerate y upgrade).
-  - (variante bash equivalente) `admin/run-admin.sh` e `init.sh`.
+Used by:
+  - `session.py`            → the app's engine + sessions.
+  - `migrations/env.py`     → Alembic (autogenerate and upgrade).
+  - (equivalent bash variant) `admin/run-admin.sh` and `init.sh`.
 
-Reglas (idénticas en Python y en los scripts bash):
-  1. Los secretos se leen SIEMPRE de un ARCHIVO (nunca en claro en el repo).
-     Cada secreto `X` se resuelve por convención, derivada de APP_ENV:
-       dev  → ./secrets/<archivo>            (repo, gitignored)
-       prod → /run/secrets/<nombre>          (lo monta el orquestador/vault)
-     La env var `<X>_FILE` sobreescribe la ruta en cualquier entorno.
-  2. Para la DB: si `DATABASE_URL` viene completa y SIN placeholder, se respeta.
-  3. La URL se arma con `URL.create()` (escapa credenciales; nada de f-strings).
+Rules (identical in Python and in the bash scripts):
+  1. Secrets are ALWAYS read from a FILE (never in plain text in the repo).
+     Each secret `X` is resolved by convention, derived from APP_ENV:
+       dev  → ./secrets/<file>              (repo, gitignored)
+       prod → /run/secrets/<name>           (mounted by the orchestrator/vault)
+     The env var `<X>_FILE` overrides the path in any environment.
+  2. For the DB: if `DATABASE_URL` comes complete and WITHOUT placeholder, it is respected.
+  3. The URL is built with `URL.create()` (escapes credentials; no f-strings).
 """
 
 from __future__ import annotations
@@ -25,34 +25,34 @@ from pathlib import Path
 
 from sqlalchemy import URL
 
-# Raíz del proyecto: connection.py está en src/database/ → subir 2 niveles.
+# Project root: connection.py is in src/database/ → go up 2 levels.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-# Driver sincrónico por defecto (psycopg2, ver requirements.txt).
+# Default synchronous driver (psycopg2, see requirements.txt).
 _DRIVER = "postgresql+psycopg2"
 
 
 def _canon_env(value: str | None) -> str:
-    """Normaliza APP_ENV: 'prod'/'production' → 'prod'; cualquier otra cosa → 'dev'."""
+    """Normalizes APP_ENV: 'prod'/'production' → 'prod'; anything else → 'dev'."""
     return "prod" if (value or "").strip().lower().startswith("prod") else "dev"
 
 
-# Valor canónico del entorno, calculado una vez al importar.
+# Canonical value of the environment, computed once on import.
 APP_ENV: str = _canon_env(os.getenv("APP_ENV"))
 
 
 def is_prod() -> bool:
-    """True si estamos en producción (según APP_ENV)."""
+    """True if we are in production (according to APP_ENV)."""
     return APP_ENV == "prod"
 
 
-# --- Secretos genéricos (reutilizable para DB, SECRET_KEY, API keys, etc.) ----
+# --- Generic secrets (reusable for DB, SECRET_KEY, API keys, etc.) -------------
 def secret_path(env_file_var: str, *, dev_filename: str, prod_name: str) -> str:
-    """Ruta de un secreto, derivada de APP_ENV (o el override `<X>_FILE`).
+    """Path of a secret, derived from APP_ENV (or the `<X>_FILE` override).
 
-    - `env_file_var`: nombre de la env var que puede forzar la ruta (p. ej. 'DB_PASSWORD_FILE').
-    - `dev_filename` : archivo dentro de ./secrets/ en desarrollo (p. ej. 'db_password.txt').
-    - `prod_name`    : nombre del secreto en /run/secrets/ en producción (p. ej. 'db_password').
+    - `env_file_var`: name of the env var that can force the path (e.g. 'DB_PASSWORD_FILE').
+    - `dev_filename` : file inside ./secrets/ in development (e.g. 'db_password.txt').
+    - `prod_name`    : name of the secret in /run/secrets/ in production (e.g. 'db_password').
     """
     override = os.getenv(env_file_var)
     if override:
@@ -69,9 +69,9 @@ def read_secret(
     prod_name: str,
     plain_var: str | None = None,
 ) -> str | None:
-    """Lee el contenido de un secreto por archivo (o de `plain_var` en claro, desaconsejado).
+    """Reads a secret's content from its file (or from plain-text `plain_var`, discouraged).
 
-    Devuelve `None` si no existe el archivo ni la variable en claro (secreto opcional).
+    Returns `None` if neither the file nor the plain variable exists (optional secret).
     """
     path = secret_path(env_file_var, dev_filename=dev_filename, prod_name=prod_name)
     if path and Path(path).is_file():
@@ -79,19 +79,19 @@ def read_secret(
     return os.getenv(plain_var) if plain_var else None
 
 
-# --- Accesos con nombre para los secretos del proyecto ------------------------
+# --- Named accessors for the project's secrets --------------------------------
 def db_password() -> str | None:
-    """Contraseña de la base de datos."""
+    """Database password."""
     return read_secret(
         "DB_PASSWORD_FILE",
         dev_filename="db_password.txt",
         prod_name="db_password",
-        plain_var="DB_PASSWORD",  # último recurso: no recomendado
+        plain_var="DB_PASSWORD",  # last resort: not recommended
     )
 
 
 def app_secret_key() -> str | None:
-    """Clave secreta de la aplicación (firmas de sesión/tokens)."""
+    """Application secret key (session/token signing)."""
     return read_secret(
         "SECRET_KEY_FILE",
         dev_filename="app_secret_key.txt",
@@ -100,7 +100,7 @@ def app_secret_key() -> str | None:
 
 
 def ai_api_key() -> str | None:
-    """API key del proveedor de IA (opcional; None si no está configurada)."""
+    """API key of the AI provider (optional; None if not configured)."""
     return read_secret(
         "AI_API_KEY_FILE",
         dev_filename="ai_api_key.txt",
@@ -108,21 +108,21 @@ def ai_api_key() -> str | None:
     )
 
 
-# --- URL de conexión a la base de datos --------------------------------------
+# --- Database connection URL --------------------------------------------------
 def build_database_url() -> URL | str:
-    """Devuelve la URL de conexión según APP_ENV y su secreto correspondiente."""
-    # 1. URL completa y usable provista por el entorno → se respeta.
+    """Returns the connection URL according to APP_ENV and its matching secret."""
+    # 1. Complete, usable URL provided by the environment → it is respected.
     explicit = os.getenv("DATABASE_URL")
     if explicit and "PASSWORD_HERE" not in explicit:
         return explicit
 
-    # 2. Construcción desde piezas + secreto.
+    # 2. Build it from parts + secret.
     missing = [v for v in ("DB_HOST", "DB_NAME", "DB_USER") if not os.getenv(v)]
     if missing:
         raise RuntimeError(
-            f"Configuración de DB incompleta (falta: {', '.join(missing)}). "
-            "Define DATABASE_URL, o DB_HOST/DB_NAME/DB_USER + el secreto de la "
-            f"contraseña. APP_ENV={APP_ENV}."
+            f"Incomplete DB configuration (missing: {', '.join(missing)}). "
+            "Set DATABASE_URL, or DB_HOST/DB_NAME/DB_USER + the password "
+            f"secret. APP_ENV={APP_ENV}."
         )
 
     return URL.create(
@@ -136,6 +136,6 @@ def build_database_url() -> URL | str:
 
 
 def database_url_string() -> str:
-    """Como `build_database_url()` pero siempre `str` con la contraseña (para Alembic)."""
+    """Like `build_database_url()` but always a `str` with the password (for Alembic)."""
     url = build_database_url()
     return url.render_as_string(hide_password=False) if isinstance(url, URL) else url

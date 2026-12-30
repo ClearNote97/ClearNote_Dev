@@ -1,14 +1,14 @@
-# src/database — Persistencia y gobernanza
+# src/database — Persistence and governance
 
-Todo lo relativo a la base de datos.
+Everything about the database.
 
-| Carpeta | Rol |
+| Folder | Role |
 |---|---|
-| `admin/` | **Gobernanza**: roles, schemas, grants, RLS, audit, mantenimiento (SQL idempotente). |
-| `app/` | Modelos (SQLModel) y repositorios del schema transaccional `app`. |
-| `medallion/` | Warehouse por capas: `bronze` → `silver` → `gold` (DDL a mano, fuera de Alembic). |
-| `migrations/` | Entorno **Alembic**; las migraciones generadas van a `versions/`. |
+| `admin/` | **Governance**: roles, schemas, grants, RLS, audit, maintenance (idempotent SQL). |
+| `app/` | Models (SQLModel) and repositories of the transactional schema `app`. |
+| `medallion/` | Layered warehouse: `bronze` → `silver` → `gold` (hand-written DDL, outside Alembic). |
+| `migrations/` | **Alembic** environment; generated migrations go to `versions/`. |
 
-> **`connection.py`** es la **fuente única** de la resolución de conexión (gira sobre `APP_ENV`, secreto por
-> archivo, dev/prod). Lo consumen `session.py` (engine + `get_session`) y `migrations/env.py` (Alembic), para que
-> app y migraciones nunca diverjan. Los scripts `admin/run-admin.sh` e `init.sh` replican la misma lógica en bash.
+> **`connection.py`** is the **single source** for resolving the connection (it pivots on `APP_ENV`, secret from
+> a file, dev/prod). `session.py` (engine + `get_session`) and `migrations/env.py` (Alembic) use it, so that
+> app and migrations never diverge. The scripts `admin/run-admin.sh` and `init.sh` replicate the same logic in bash.

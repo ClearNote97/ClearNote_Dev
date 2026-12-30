@@ -1,24 +1,24 @@
-# `assets/` — todo lo visual del proyecto
+# `assets/` — all the project's visuals
 
-Imágenes, logos, íconos, fuentes y diagramas que usan **los entregables y la documentación**
-(README, informes, presentaciones, notebooks). Un solo lugar para no tenerlos regados por el repo.
+Images, logos, icons, fonts and diagrams used by **the deliverables and the documentation**
+(README, reports, presentations, notebooks). A single place so they are not scattered around the repo.
 
-| Carpeta | Qué va |
+| Folder | What goes there |
 |---|---|
-| `marca/` | Logo(s) en sus variantes (claro, oscuro, ícono) y la paleta de la marca del proyecto o del cliente |
-| `imagenes/` | Fotos, capturas y portadas que se reutilizan |
-| `iconos/` | Íconos sueltos (SVG de preferencia) |
-| `fuentes/` | Tipografías que el proyecto incrusta (con su licencia al lado) |
-| `diagramas/` | Diagramas del proyecto: flujo de trabajo, arquitectura (SVG de preferencia: se ve nítido en GitHub y VS Code) |
+| `brand/` | Logo(s) in their variants (light, dark, icon) and the color palette of the project's or client's brand |
+| `images/` | Photos, screenshots and covers that get reused |
+| `icons/` | Standalone icons (SVG preferred) |
+| `fonts/` | Fonts the project embeds (with their license next to them) |
+| `diagrams/` | Project diagrams: workflow, architecture (SVG preferred: sharp on GitHub and VS Code) |
 
-> **No confundir con los estáticos de la app.** Lo que la interfaz sirve en tiempo de
-> ejecución (CSS, imágenes de la UI) vive con el frontend, en `src/frontend/`. Aquí va lo
-> visual del **proyecto**: documentación, marca, presentaciones, instalador.
+> **Don't confuse these with the app's static files.** What the interface serves at
+> runtime (CSS, UI images) lives with the frontend, in `src/frontend/`. Here goes the
+> **project's** visuals: documentation, brand, presentations, installer.
 
-**Reglas:**
+**Rules:**
 
-- **SVG antes que PNG** cuando se pueda: pesa poco, escala sin perder nitidez y se puede editar.
-- **Nombres en minúscula y con guiones** (`logo-claro.svg`, `flujo-trabajo.svg`), sin espacios.
-- **Licencias:** una fuente o una imagen de terceros va con su licencia o su fuente al lado (`fuentes/LICENCIAS.md`).
-- **Material del cliente:** si es confidencial y el repo es público, va en `.gitignore` (como `.env`), no aquí.
-- Lo que **genera** el análisis (gráficos de resultados) no va aquí: va al flujo `sandbox/ → output/`.
+- **SVG before PNG** when possible: it is light, scales without losing sharpness and can be edited.
+- **Lowercase, hyphenated names** (`logo-light.svg`, `workflow.svg`), no spaces.
+- **Licenses:** a third-party font or image goes with its license or source next to it (`fonts/LICENSES.md`).
+- **Client material:** if it is confidential and the repo is public, it goes in `.gitignore` (like `.env`), not here.
+- What the analysis **generates** (result charts) does not go here: it follows the `sandbox/ → output/` flow.

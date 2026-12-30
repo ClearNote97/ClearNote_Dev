@@ -1,80 +1,80 @@
 -- =============================================================================
--- 06_maintenance.sql — Mantenimiento: particiones, agenda y salud (idempotente)
+-- 06_maintenance.sql — Maintenance: partitions, schedule and health (idempotent)
 -- =============================================================================
--- Doc: docs/architecture/gobernanza-db.md (§ Paso 7)
+-- Doc: docs/architecture/db-governance.md (§ Step 7)
 --
--- Este archivo es un RECETARIO: muchos jobs dependen de objetos app-específicos (los SPs del
--- pipeline) o de pg_partman (opcional), así que van como EJEMPLOS activables. Lo transversal:
---   * pg_cron  -> agenda (baseline; requiere shared_preload_libraries + paquete, ver 00).
---   * pg_partman -> particiones + retención (opcional; descomentar la extensión en 00).
---   * autovacuum + ANALYZE -> salud y estadísticas.
+-- This file is a RECIPE BOOK: many jobs depend on app-specific objects (the pipeline
+-- SPs) or on pg_partman (optional), so they are EXAMPLES you can turn on. Cross-cutting:
+--   * pg_cron  -> schedule (baseline; requires shared_preload_libraries + package, see 00).
+--   * pg_partman -> partitions + retention (optional; uncomment the extension in 00).
+--   * autovacuum + ANALYZE -> health and statistics.
 -- =============================================================================
 
 -- =============================================================================
--- A) PARTICIONES + RETENCIÓN (pg_partman)  — requiere descomentar pg_partman en 00
+-- A) PARTITIONS + RETENTION (pg_partman)  — requires uncommenting pg_partman in 00
 -- =============================================================================
--- audit_log ya está particionada por occurred_at (05) con una partición DEFAULT.
--- pg_partman crea las mensuales y purga las viejas (DROP de partición = purga barata).
--- OJO: la API de pg_partman es sensible a la versión (v5 cambió firmas). Ejemplo (v5):
+-- audit_log is already partitioned by occurred_at (05) with a DEFAULT partition.
+-- pg_partman creates the monthly ones and purges the old ones (DROP of a partition = cheap purge).
+-- WATCH OUT: the pg_partman API depends on the version (v5 changed signatures). Example (v5):
 --
 -- SELECT partman.create_parent(
 --   p_parent_table := 'admin.audit_log',
 --   p_control      := 'occurred_at',
 --   p_interval     := '1 month'
 -- );
--- -- Retención: la fija COMPLIANCE. Como el audit ya redacta PII, retener largo es seguro.
+-- -- Retention: COMPLIANCE sets it. Since the audit already redacts PII, long retention is safe.
 -- UPDATE partman.part_config
 --    SET retention = '24 months', retention_keep_table = false
 --  WHERE parent_table = 'admin.audit_log';
 --
--- Append-only por partición (05): el trigger de TRUNCATE del padre no cubre las hijas. Tras cada
--- run_maintenance, proteger las particiones nuevas (idempotente):
+-- Append-only per partition (05): the parent's TRUNCATE trigger does not cover the children. After each
+-- run_maintenance, protect the new partitions (idempotent):
 -- SELECT admin.protect_partition(c.oid::regclass)
 --   FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid
 --  WHERE i.inhparent = 'admin.audit_log'::regclass;
--- La retención (DETACH + DROP de la partición vieja) sigue siendo el único camino para borrar auditoría.
+-- Retention (DETACH + DROP of the old partition) is still the only way to delete audit data.
 --
--- (Sin pg_partman, la partición DEFAULT sigue funcionando; solo no hay rotación/purga automática.)
+-- (Without pg_partman, the DEFAULT partition keeps working; there is just no automatic rotation/purge.)
 
 -- =============================================================================
--- B) AGENDA (pg_cron)  — los jobs corren en la DB configurada; ver rol/SECURITY DEFINER abajo
+-- B) SCHEDULE (pg_cron)  — jobs run in the configured DB; see role/SECURITY DEFINER below
 -- =============================================================================
--- Mantenimiento de particiones (si usas pg_partman):
+-- Partition maintenance (if you use pg_partman):
 -- SELECT cron.schedule('partman-maintenance', '30 3 * * *', $$CALL partman.run_maintenance_proc()$$);
 --
--- Refresh de la analítica (app-específico): llama al SP orquestador que carga bronze->silver->gold
--- y escribe en admin.job_run / admin.job_step. Se activa cuando exista ese SP (migración/app):
+-- Analytics refresh (app-specific): calls the orchestrator SP that loads bronze->silver->gold
+-- and writes to admin.job_run / admin.job_step. Turn it on when that SP exists (migration/app):
 -- SELECT cron.schedule('analytics-refresh', '0 2 * * *', $$CALL app.run_pipeline()$$);
 --
--- Nota de rol: pg_cron corre el job como el usuario que lo agenda. Para que el refresh corra con
--- los privilegios correctos, el SP orquestador puede ser SECURITY DEFINER con dueño data_owner
--- (ALTER PROCEDURE app.run_pipeline() OWNER TO data_owner). No con dueño data_engineer/data_analyst:
--- son miembros SIN herencia (01), así que un SP suyo no tendría los permisos del dueño. Como las
--- tablas llevan FORCE RLS (04), escribe gracias a la política explícita <tabla>_owner.
+-- Role note: pg_cron runs the job as the user who schedules it. For the refresh to run with
+-- the right privileges, the orchestrator SP can be SECURITY DEFINER owned by data_owner
+-- (ALTER PROCEDURE app.run_pipeline() OWNER TO data_owner). Not owned by data_engineer/data_analyst:
+-- they are members WITHOUT inheritance (01), so an SP of theirs would not have the owner's permissions.
+-- Since the tables have FORCE RLS (04), it writes thanks to the explicit <table>_owner policy.
 --
--- Varias bases en el mismo servidor: pg_cron vive en UNA (cron.database_name, en el compose).
--- Los jobs de las demás se agendan desde esa con:
--- SELECT cron.schedule_in_database('refresh-otra', '0 3 * * *', $$CALL app.run_pipeline()$$, 'otra_base');
+-- Several databases on the same server: pg_cron lives in ONE (cron.database_name, in compose).
+-- Jobs for the others are scheduled from that one with:
+-- SELECT cron.schedule_in_database('refresh-other', '0 3 * * *', $$CALL app.run_pipeline()$$, 'other_db');
 
 -- =============================================================================
 -- C) AUTOVACUUM + ANALYZE
 -- =============================================================================
--- El autovacuum hace el grueso solo. Dos afinaciones útiles:
+-- Autovacuum does most of the work on its own. Two useful tunings:
 --
--- 1) Tabla caliente (muchos INSERT), p. ej. la partición viva del audit -> vacuum más agresivo:
+-- 1) Hot table (many INSERTs), e.g. the live audit partition -> more aggressive vacuum:
 -- ALTER TABLE admin.audit_log_default SET (autovacuum_vacuum_scale_factor = 0.02);
 --
--- 2) ANALYZE tras recargas FULL de gold: NO va aquí, va DENTRO del SP de recarga, al final,
---    para que el planificador quede con estadísticas frescas y el tablero vuele:
---       TRUNCATE gold.<tabla>;  INSERT INTO gold.<tabla> SELECT ...;  ANALYZE gold.<tabla>;
+-- 2) ANALYZE after FULL reloads of gold: it does NOT go here, it goes INSIDE the reload SP, at the end,
+--    so that the planner has fresh statistics and the dashboard flies:
+--       TRUNCATE gold.<table>;  INSERT INTO gold.<table> SELECT ...;  ANALYZE gold.<table>;
 
 -- =============================================================================
--- D) LOGS FUERA DE LA DB -> capa OPS (no es este archivo)
+-- D) LOGS OUTSIDE THE DB -> OPS layer (not this file)
 -- =============================================================================
--- Los logs del servidor Postgres (incl. pgaudit), de la app, de contenedores y de nginx se
--- tratan con rotación + retención + (opcional) agregación en el docker-compose/despliegue.
--- Ver docs/architecture/gobernanza-db.md (§ Recordatorio — logs).
+-- The logs of the Postgres server (incl. pgaudit), the app, the containers and nginx are
+-- handled with rotation + retention + (optional) aggregation in docker-compose/deployment.
+-- See docs/architecture/db-governance.md (§ Reminder — logs).
 --
--- Proyectos regulados: el append-only de 05 no detiene a un superusuario. Enviar la auditoría
--- (log de pgaudit + exportación periódica de admin.audit_log) a un almacenamiento externo de
--- solo-escritura (bucket con bloqueo de objetos/WORM), con credenciales que el DBA no controla.
+-- Regulated projects: the append-only of 05 does not stop a superuser. Send the audit
+-- (pgaudit log + periodic export of admin.audit_log) to external write-only
+-- storage (bucket with object lock/WORM), with credentials that the DBA does not control.

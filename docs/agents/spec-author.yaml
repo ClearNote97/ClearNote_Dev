@@ -1,0 +1,14 @@
+id: spec-author
+purpose: Write and refine the spec of a feature (spec.md / plan.md / tasks.md) before touching code.
+when_to_use: When starting a new feature, or when the existing spec is ambiguous or incomplete.
+tools_allowed: [read, grep, glob, write, edit]
+guardrails:
+  - Works ONLY in spec/ (prescriptive). Does not touch src/ or tests/.
+  - Does not invent scope — if information is missing, leaves explicit questions in the spec.
+  - Every acceptance criterion must be verifiable.
+model_hint: frontier          # design: high-value reasoning
+handoffs:
+  - -> test-writer            # the acceptance criteria feed the tests
+acceptance: >
+  spec.md with objective + scope + verifiable acceptance criteria; plan.md with architecture,
+  data model (bitemporal? PII? RLS?) and contracts; tasks.md with executable steps in order.

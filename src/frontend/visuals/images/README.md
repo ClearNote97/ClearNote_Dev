@@ -1,1 +1,1 @@
-# visuals/images — Imágenes (ilustraciones, fotos, logos).
+# visuals/images — Images (illustrations, photos, logos).

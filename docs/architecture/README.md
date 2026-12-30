@@ -1,9 +1,9 @@
-# docs/architecture — Diseño del sistema y gobernanza
+# docs/architecture — System design and governance
 
-El *cómo y por qué* de la arquitectura. Documentos clave:
+The *how and why* of the architecture. Key documents:
 
-- **`gobernanza-db.md`** — diseño completo de gobernanza de datos: roles (least-privilege),
-  schemas (medallion), extensiones, grants, RLS, trío de auditoría, mantenimiento.
-- **`multi-tenancy.md`** — multi-tenancy jerárquico (árbol de tenants, política de subárbol, `ltree`).
+- **`db-governance.md`** — full data governance design: roles (least privilege),
+  schemas (medallion), extensions, grants, RLS, the audit trio, maintenance.
+- **`multi-tenancy.md`** — hierarchical multi-tenancy (tenant tree, subtree policy, `ltree`).
 
-> Léelos **antes** de tocar la base de datos. Las políticas RLS por tabla nacen en su migración.
+> Read them **before** you touch the database. The RLS policies of each table are created in that table's migration.

@@ -1,3 +1,3 @@
-# src/frontend/services — Servicios del front
+# src/frontend/services — Frontend services
 
-Cliente de la API del backend y utilidades de datos (fetching, caché, transformación de respuestas).
+Backend API client and data utilities (fetching, caching, response transformation).

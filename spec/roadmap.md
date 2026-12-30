@@ -1,34 +1,34 @@
 <!--
 ====================================================================
- ROADMAP  ·  spec/ (fuera de la Constitución)
+ ROADMAP  ·  spec/ (outside the Constitution)
 --------------------------------------------------------------------
- POR-PROYECTO. El roadmap NO es constitución: cambia con frecuencia
- mientras el propósito, los principios y el stack permanecen. Por eso
- vive aquí y no en spec/constitution/.
- Ordena las features (spec/features/NNN_...) en el tiempo; se lee contra
- el propósito (00) y el alcance (02).
+ PER PROJECT. The roadmap is NOT constitution: it changes often
+ while the purpose, the principles and the stack remain. That is why
+ it lives here and not in spec/constitution/.
+ It orders the features (spec/features/NNN_...) in time; it is read against
+ the purpose (00) and the scope (02).
 ====================================================================
 -->
 
 # Roadmap
 
-> Qué se construye, en qué orden y por qué ese orden. Cada hito debería aterrizar en una o más
-> features (`spec/features/NNN_...`). Mantener corto y realista; el detalle vive en cada feature.
+> What gets built, in what order and why that order. Each milestone should land in one or more
+> features (`spec/features/NNN_...`). Keep it short and realistic; the detail lives in each feature.
 
-## Ahora (en curso)
+## Now (in progress)
 
-- [ ] _(Feature / hito actual.)_
+- [ ] _(Current feature / milestone.)_
 
-## Siguiente
+## Next
 
-- [ ] _(Lo próximo, ya priorizado.)_
+- [ ] _(What comes next, already prioritized.)_
 
-## Después (backlog priorizado)
+## Later (prioritized backlog)
 
-- [ ] _(Ideas aceptadas, aún sin fecha.)_
+- [ ] _(Accepted ideas, no date yet.)_
 
-## Fuera por ahora
+## Out for now
 
-> Lo que se decidió NO hacer todavía (enlaza con `02_scope` → Fuera). Evita re-discutir.
+> What was decided NOT to do yet (links to `02_scope` → Out of scope). Avoids re-discussing.
 
 - _(…)_

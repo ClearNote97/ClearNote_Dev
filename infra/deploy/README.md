@@ -1,19 +1,19 @@
-# `infra/deploy/` — desplegar a un servidor
+# `infra/deploy/` — deploy to a server
 
-Lo necesario para llevar la app a un entorno real (pruebas o producción). Lo de desarrollo vive en el
-`docker-compose.yml` de la raíz; aquí va lo que cambia al desplegar.
+What you need to take the app to a real environment (testing or production). The development setup lives in the
+`docker-compose.yml` at the root; what changes when you deploy goes here.
 
-| Pieza | Para qué |
+| Piece | What it is for |
 |---|---|
-| `docker-compose.prod.yml` | Servicios de producción: sin montajes de código, sin puertos de depuración, con reinicio automático |
-| `proxy/` | Configuración del proxy inverso (TLS, dominios, cabeceras) |
-| `deploy.sh` / `rollback.sh` | Desplegar una versión fijada y volver a la anterior |
-| `CHECKLIST.md` | Qué se verifica antes y después de cada despliegue |
+| `docker-compose.prod.yml` | Production services: no code mounts, no debug ports, with automatic restart |
+| `proxy/` | Reverse proxy configuration (TLS, domains, headers) |
+| `deploy.sh` / `rollback.sh` | Deploy a pinned version and go back to the previous one |
+| `CHECKLIST.md` | What is checked before and after each deployment |
 
-**Reglas:**
+**Rules:**
 
-- **Ningún secreto aquí.** Los valores salen del `.env` del servidor o de su gestor de secretos; en el repo
-  solo va la **referencia** por nombre.
-- **Se despliega una versión fijada** (etiqueta o commit), nunca «lo último».
-- `APP_ENV=prod` decide dónde viven los secretos (ver `src/database/connection.py`).
-- Si el proyecto no se despliega a un servidor (por ejemplo, una app de escritorio), esta carpeta se borra.
+- **No secrets here.** The values come from the server's `.env` or its secret manager; only the
+  **reference** by name goes in the repo.
+- **You deploy a pinned version** (tag or commit), never "the latest".
+- `APP_ENV=prod` decides where the secrets live (see `src/database/connection.py`).
+- If the project is not deployed to a server (for example, a desktop app), delete this folder.
