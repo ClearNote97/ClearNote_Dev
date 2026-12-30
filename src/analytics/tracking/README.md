@@ -21,7 +21,8 @@ aplicación: a producción va el modelo ya entrenado, no este servicio.
    docker compose up -d mlflow
    ```
 
-3. **Instala** la librería (`bash init.sh`) y abre <http://localhost:5000>.
+3. **Instala** la librería dentro del contenedor y abre <http://localhost:5000>. En un proyecto nuevo, `bash init.sh`; si ya existe
+   `pyproject.toml`, `uv add -r requirements.txt` (ahí `init.sh` ya no lee `requirements.txt`).
 
 En el código, `MLFLOW_TRACKING_URI` ya apunta al servicio:
 

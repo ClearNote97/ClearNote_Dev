@@ -7,7 +7,8 @@
 #    lo exige. Evita usar Polars y Pandas como motor principal simultaneamente.
 # 3. No descomentes frameworks que compitan entre si (Flet vs Reflex).
 # 4. Comenta/Descomenta segun el tipo de solucion que vayas a construir.
-# 5. Ejecuta `uv lock && uv sync` despues de modificar.
+# 5. Despues de modificar: `bash init.sh` en un proyecto nuevo. Si ya existe
+#    pyproject.toml, `uv add -r requirements.txt` (para quitar: `uv remove <paquete>`).
 # =============================================================================
 
 # --- PAQUETE POLARS: DATOS, ARCHIVOS Y ANALITICA (DEFAULT) ---
