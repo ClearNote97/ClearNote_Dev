@@ -46,18 +46,23 @@ GRANT  EXECUTE ON FUNCTION admin.current_tenant()
 -- =============================================================================
 -- MULTI-TENANCY MODULE — reference of what the MIGRATION adds (NOT run here)
 -- =============================================================================
--- 1) Extension + tenant tree table:
---      CREATE EXTENSION IF NOT EXISTS ltree;
+-- tests/database/test_tenant_module.py runs these very lines: if you change them, it tells you.
+--
+-- 1) Extension (as superuser) + tenant tree table (as app_owner). ltree goes in `app`, not in `public`:
+--    the function in 2) only looks in the schemas of its search_path.
+--      CREATE EXTENSION IF NOT EXISTS ltree SCHEMA app;
+--      SET ROLE app_owner;
 --      CREATE TABLE app.tenants (
 --        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 --        parent_id uuid REFERENCES app.tenants(id),
---        path ltree NOT NULL,
+--        path app.ltree NOT NULL,
 --        name text NOT NULL
 --        -- (+ bitemporal columns: valid_from/valid_to, recorded_at/superseded_at)
 --      );
 --      CREATE INDEX ON app.tenants USING gist (path);   -- fast subtree
+--      RESET ROLE;
 --
--- 2) Subtree helper (SECURITY DEFINER: readers do NOT access app.tenants;
+-- 2) Subtree helper, as superuser (SECURITY DEFINER: readers do NOT access app.tenants;
 --    it reads the tree "in the name of app_owner" to compute the subtree of whoever asks):
 --      CREATE OR REPLACE FUNCTION admin.current_subtree()
 --      RETURNS SETOF uuid LANGUAGE sql STABLE
@@ -69,9 +74,9 @@ GRANT  EXECUTE ON FUNCTION admin.current_tenant()
 --      ALTER FUNCTION admin.current_subtree() OWNER TO app_owner;   -- minimal owner, not superuser
 --      REVOKE EXECUTE ON FUNCTION admin.current_subtree() FROM PUBLIC;
 --      GRANT  EXECUTE ON FUNCTION admin.current_subtree()
---        TO app_user, read_external, read_internal, data_engineer, data_analyst;
+--        TO app_user, data_owner, read_external, read_internal, data_engineer, data_analyst;
 --
--- 3) Policy per table (in the migration of EACH table with a tenant):
+-- 3) Policy per table (in the migration of EACH table with a tenant, as its owner):
 --    -- operational (app):
 --      ALTER TABLE app.<table> ENABLE ROW LEVEL SECURITY;
 --      ALTER TABLE app.<table> FORCE  ROW LEVEL SECURITY;

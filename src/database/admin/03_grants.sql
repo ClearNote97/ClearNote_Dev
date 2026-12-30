@@ -64,5 +64,5 @@ ALTER DEFAULT PRIVILEGES FOR ROLE data_owner IN SCHEMA gold
 --   (to write into bronze/silver: SET ROLE data_owner, as above)
 
 -- =============================================================================
--- SCHEMA admin: no grants to third parties (only audit_owner by AUTHORIZATION; db_admin superuser).
+-- SCHEMA admin: no grants to third parties (only audit_owner by AUTHORIZATION; and the server's superuser).
 -- =============================================================================

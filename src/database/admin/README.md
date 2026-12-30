@@ -14,7 +14,8 @@
 | `05_audit_triggers.sql` | Three-part audit (audit_log, job_run/step, governance_registry). |
 | `06_maintenance.sql` | Maintenance (pg_partman, pg_cron, ANALYZE). |
 
-> ⭐ Changes to RLS or audit require **two approvers**.
+> ⭐ Changes to RLS or audit require **two approvers**. It is off until you follow the steps in
+> [`.github/CODEOWNERS`](../../../.github/CODEOWNERS).
 >
 > **How it is applied:** in dev, `./init.sh` (root) pipes it into the `db` container. In prod/CI,
 > `APP_ENV=prod ./run-admin.sh` (a single switch, `APP_ENV`, decides where the secret lives; see `../connection.py`).

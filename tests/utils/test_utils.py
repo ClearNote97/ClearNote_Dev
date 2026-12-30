@@ -1,6 +1,7 @@
 """Utilities in src/utils (Polars): normal case, edge cases and empty."""
 
 from datetime import date, datetime
+from decimal import Decimal
 
 import polars as pl
 import pytest
@@ -67,15 +68,29 @@ def test_invalid_date():
     assert x(out) == [date(2026, 2, 1), None, None]
 
 
+def test_a_two_digit_year_is_rejected():
+    """Regression: 03/04/26 was read as year 26."""
+    with pytest.raises(ValueError, match="1 of 1"):
+        format_dates(col(["03/04/26"]), ["x"], date_format="%d/%m/%Y")
+
+
+def test_cleans_categories():
+    out = strip_whitespace(pl.DataFrame({"c": pl.Series([" a", "b "], dtype=pl.Categorical)}))
+    assert out["c"].to_list() == ["a", "b"]
+
+
 # --- Numbers --------------------------------------------------------------------
 def test_integers():
     out = format_int(col(["1", " 2 ", "3.0", None, str(2**60 + 1)]), ["x"])
     assert out["x"].dtype == pl.Int64
     assert x(out) == [1, 2, 3, None, 2**60 + 1]
     assert x(format_int(col([1.0, None]), ["x"])) == [1, None]
+    assert x(format_int(col([Decimal("2.00"), None]), ["x"])) == [2, None]
 
 
-@pytest.mark.parametrize("values", [["1", "x"], ["1", "1.5"], ["1", ""], [1.0, 1.5]])
+@pytest.mark.parametrize(
+    "values", [["1", "x"], ["1", "1.5"], ["1", ""], [1.0, 1.5], [Decimal("1.0"), Decimal("1.5")]]
+)
 def test_a_bad_integer_does_not_pass_silently(values):
     with pytest.raises(ValueError, match="1 of 2"):
         format_int(col(values), ["x"])

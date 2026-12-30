@@ -14,7 +14,7 @@ Roster this project needs. The *how* of the format and the materialization is in
 |---|---|---|---|
 | [`spec-author`](./spec-author.yaml) | Write/refine the `spec.md` · `plan.md` · `tasks.md` of a feature. | `frontier` | read, grep, glob, write, edit |
 | [`backend-builder`](./backend-builder.yaml) | Implement API/services/use_cases from the plan. | `balanced` | read, grep, glob, edit, write, bash |
-| [`frontend-builder`](./frontend-builder.yaml) | Build the UI (Reflex/Flet): views, components, state. | `balanced` | read, grep, glob, edit, write |
+| [`frontend-builder`](./frontend-builder.yaml) | Build the UI (framework chosen in `03_stack`): views, components, state. | `balanced` | read, grep, glob, edit, write |
 | [`migration-writer`](./migration-writer.yaml) | Alembic migrations from model changes, governance-aware. | `balanced` | read, grep, edit, write, bash |
 | [`test-writer`](./test-writer.yaml) | Unit + acceptance tests (test-first), against the spec. | `balanced` | read, grep, glob, write, edit, bash |
 

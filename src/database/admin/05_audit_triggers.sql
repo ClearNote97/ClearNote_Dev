@@ -2,7 +2,7 @@
 -- 05_audit_triggers.sql — Three-part audit (idempotent)
 -- =============================================================================
 -- Run as SUPERUSER (like 00): it uses SET ROLE audit_owner and CREATE EVENT TRIGGER.
--- Doc: docs/architecture/db-governance.md (§ Step 6)
+-- Doc: docs/architecture/db-governance.md (§ Audit)
 --
 -- Three records, three purposes (all in admin, append-only):
 --   (a) admin.audit_log        -> DATA changes (app, row) with PII redacted. Monotemporal.
@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS admin.governance_registry (
   object_identity text,
   command_tag     text,
   actor           text,
-  rule_snapshot   jsonb,                             -- TODO: enrich from the catalog (pg_policies, etc.)
+  rule_snapshot   jsonb,                             -- the rule as it was left (policy, or RLS state)
   valid_from      timestamptz NOT NULL DEFAULT now(),
   valid_to        timestamptz,
   recorded_at     timestamptz NOT NULL DEFAULT now(),
@@ -139,12 +139,12 @@ BEGIN
     SELECT column_name, strategy FROM admin.pii_columns
     WHERE schema_name = p_schema AND table_name = p_table AND superseded_at IS NULL  -- current version
   LOOP
-    IF out ? r.column_name THEN
+    IF out ->> r.column_name IS NOT NULL OR (r.strategy = 'omit') THEN   -- an empty value has nothing to hide
       IF    r.strategy = 'omit' THEN out := out - r.column_name;
       ELSIF r.strategy = 'mask' THEN out := jsonb_set(out, ARRAY[r.column_name], '"***"');
       ELSIF r.strategy = 'hash' THEN
         out := jsonb_set(out, ARRAY[r.column_name],
-                 to_jsonb('h:' || encode(digest(out ->> r.column_name, 'sha256'), 'hex')));
+                 to_jsonb('h:' || encode(sha256(convert_to(out ->> r.column_name, 'UTF8')), 'hex')));
       END IF;
     END IF;
   END LOOP;
@@ -185,15 +185,32 @@ BEGIN
 END $fn$;
 -- Usage (in the migration of each audited table): SELECT admin.enable_audit('app.sales');
 
--- --- Governance capture for the event trigger (SECURITY DEFINER) -------------
+-- --- Governance capture for the event triggers (SECURITY DEFINER) ------------
+-- One function, two moments: ddl_command_end sees what is created or altered; sql_drop, what is
+-- dropped (a policy also disappears when its table is dropped).
 CREATE OR REPLACE FUNCTION admin.fn_governance_capture()
 RETURNS event_trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = admin, pg_temp AS $fn$
-DECLARE r record;
 BEGIN
-  FOR r IN SELECT * FROM pg_event_trigger_ddl_commands() LOOP
+  IF TG_EVENT = 'sql_drop' THEN
     INSERT INTO admin.governance_registry(change_type, object_identity, command_tag, actor)
-    VALUES (r.command_tag, r.object_identity, r.command_tag, session_user);
-  END LOOP;
+    SELECT 'DROP POLICY', object_identity, TG_TAG, session_user
+    FROM pg_event_trigger_dropped_objects() WHERE object_type = 'policy';
+    RETURN;
+  END IF;
+
+  INSERT INTO admin.governance_registry(change_type, object_identity, command_tag, actor, rule_snapshot)
+  SELECT d.command_tag, d.object_identity, d.command_tag, session_user,
+         CASE d.classid
+           WHEN 'pg_class'::regclass THEN
+             (SELECT jsonb_build_object('rls_enabled', relrowsecurity, 'rls_forced', relforcerowsecurity)
+              FROM pg_class WHERE oid = d.objid)
+           WHEN 'pg_policy'::regclass THEN
+             (SELECT jsonb_build_object('command', polcmd, 'permissive', polpermissive,
+                       'roles', polroles::regrole[]::text[],
+                       'using', pg_get_expr(polqual, polrelid), 'check', pg_get_expr(polwithcheck, polrelid))
+              FROM pg_policy WHERE oid = d.objid)
+         END
+  FROM pg_event_trigger_ddl_commands() d;
 END $fn$;
 
 -- --- "Single pane" view ------------------------------------------------------
@@ -206,10 +223,13 @@ CREATE OR REPLACE VIEW admin.v_execution_timeline AS
   UNION ALL
   SELECT js.started_at, 'job_step', NULL, js.sp_name, js.status FROM admin.job_step js;
 
--- Data operators write THEIR execution log (a controlled exception in admin).
+-- Data operators, and the procedures owned by data_owner (06), write THEIR execution log.
 GRANT USAGE ON SCHEMA admin TO data_engineer, data_analyst;
-GRANT SELECT, INSERT, UPDATE ON admin.job_run, admin.job_step TO data_engineer, data_analyst;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA admin TO data_engineer, data_analyst;
+GRANT SELECT, INSERT, UPDATE ON admin.job_run, admin.job_step TO data_owner, data_engineer, data_analyst;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA admin TO data_owner, data_engineer, data_analyst;
+
+RESET ROLE;  -- back to superuser: the event triggers require it, and the REVOKE also reaches functions
+             -- of other owners (the subtree helper of the tenants module)
 
 -- Admin functions: nobody runs them "by default" (PUBLIC). Only what is needed is granted:
 -- table owners plug the audit into their own tables (enable_audit creates a trigger on
@@ -217,26 +237,25 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA admin TO data_engineer, data_anal
 REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA admin FROM PUBLIC;
 GRANT  EXECUTE ON FUNCTION admin.enable_audit(regclass), admin.fn_audit() TO app_owner, data_owner;
 
-RESET ROLE;  -- back to superuser for the event trigger (requires superuser)
-
--- --- Event trigger: writes governance_registry on its own --------------------
+-- --- Event triggers: write governance_registry on their own -------------------
 -- NOTE: event triggers do NOT support CREATE/ALTER/DROP ROLE (roles are GLOBAL objects
 -- of the cluster, not of the database) → they can NOT go in WHEN TAG (PostgreSQL rejects it:
 -- "event triggers are not supported for CREATE ROLE"). Role changes are recorded by hand
 -- in admin.governance_registry (or by the process that applies them under the 2-approver rule).
 DROP EVENT TRIGGER IF EXISTS trg_governance;
 CREATE EVENT TRIGGER trg_governance ON ddl_command_end
-  WHEN TAG IN ('CREATE POLICY','ALTER POLICY','DROP POLICY',
-               'GRANT','REVOKE','ALTER TABLE')
+  WHEN TAG IN ('CREATE POLICY','ALTER POLICY','GRANT','REVOKE','ALTER TABLE')
+  EXECUTE FUNCTION admin.fn_governance_capture();
+DROP EVENT TRIGGER IF EXISTS trg_governance_drop;
+CREATE EVENT TRIGGER trg_governance_drop ON sql_drop
   EXECUTE FUNCTION admin.fn_governance_capture();
 
 -- =============================================================================
 -- Notes / known debt (to not oversell):
 --   * TRUNCATE: fn_audit is FOR EACH ROW (I/U/D). To audit TRUNCATE, add a separate FOR EACH
 --     STATEMENT trigger (or record it through job_step in full reloads of gold).
---   * rule_snapshot: today it stays NULL; enrich it by reading the catalog (pg_policies/pg_proc) by command_tag.
---   * GRANT/REVOKE do not always expose rows in pg_event_trigger_ddl_commands(); capturing them may require
---     specific handling. The command_tag is recorded.
+--   * GRANT/REVOKE: PostgreSQL does not say which object or role they touched; only the command, who ran it
+--     and when are recorded. The full statement is in the pgaudit log.
 --   * Bitemporality: the columns are there; the logic to "close the previous version" (superseded_at/valid_to)
 --     is implemented in the migration/process that manages each state table.
 --   * Append-only has a limit: it protects against mistakes and against the application roles, NOT

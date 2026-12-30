@@ -13,5 +13,5 @@ One file per non-trivial decision: `NNNN-short-title.md`. Minimum format:
 
 > An **exception to the [standard](../standard/START.md)** is also a decision: cite the rule code (`CB-NNN`).
 
-> Governance decisions that are already closed are described in `docs/architecture/db-governance.md`;
-> turn them into ADRs here when formal traceability is useful.
+> The template's own governance decisions are in
+> [`db-governance.md`](../architecture/db-governance.md); your project's go here.

@@ -32,7 +32,7 @@ echo "▶ smoke-test — $folder"
 echo "· Identity"
 if [ -f .env ]; then
   app="$(env_get APP_NAME .env)"
-  if [ "$app" = "$folder" ] || $in_container; then
+  if [ "$app" = "$folder" ]; then
     ok "APP_NAME matches the folder ($folder)"
   else
     wa "APP_NAME='$app' ≠ folder '$folder' (did you rename the folder?) → bash scripts/bootstrap-env.sh and rebuild the container"

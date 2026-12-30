@@ -1,0 +1,19 @@
+# Two approvers for changes to access rules and audit (principle 4 of the constitution).
+#
+# THIS IS OFF until you do the three steps. A template cannot turn it on for you: it depends on
+# your repository and your team.
+#
+#   1. Uncomment the lines below and replace @your-org/data-governance with your team, or with two
+#      or more people who have write access.
+#   2. In GitHub: Settings > Branches > add a rule for `main` with "Require a pull request before
+#      merging", "Required approvals: 2" and "Require review from Code Owners".
+#      GitHub offers this in public repositories; in private ones it depends on your plan.
+#   3. Check it: open a pull request that touches one of these paths. It must not let you merge.
+#
+# The number of approvals applies to the whole branch, not only to these paths.
+#
+# /src/database/admin/                    @your-org/data-governance
+# /src/database/migrations/versions/      @your-org/data-governance
+# /src/database/medallion/                @your-org/data-governance
+# /tests/database/                        @your-org/data-governance
+# /.github/                               @your-org/data-governance

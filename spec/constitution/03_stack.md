@@ -53,7 +53,7 @@ Activate them by uncommenting in `requirements.txt` / `docker-compose.yml`. **Ne
 | GraphQL API | Strawberry | Instead of, or alongside, REST — with judgment. |
 | Analytics / ML | scikit-learn, xgboost, statsmodels, **MLflow** | According to complexity; artifacts go to `data/storage/mlmodels/`. |
 | Orchestration | **Prefect** | For pipelines with retries/monitoring. |
-| Time series | **TimescaleDB** | Separate service in compose; activate only if there are time series. |
+| Time series | **TimescaleDB** | Another image inside the `db` service (steps in compose); only if there are time series. |
 | Reverse proxy | **Nginx** | Config in `infra/nginx/`; review TLS before production. |
 | pandas (legacy) | pandas, numpy, xlrd | **Compatibility only**; never as the main engine next to Polars. |
 
@@ -85,7 +85,8 @@ These do not depend on taste but on the principles (01); they apply as soon as t
 - **One** DataFrame engine as standard and **one** UI framework active at a time. _(If they are used.)_
 - The DB schema changes **only via Alembic**; governance is applied with the idempotent SQL in
   `src/database/admin/` (see `docs/architecture/db-governance.md`). _(If the project uses Postgres.)_
-- If the project adds **Node.js/TypeScript**, the package manager is **pnpm** with the contract's supply-chain defenses.
+- If the project adds **Node.js/TypeScript**, the package manager is **pnpm**, with install scripts blocked and
+  packages at least 24 hours old (`.npmrc`: `ignore-scripts=true`, `minimum-release-age=1440`).
 
 ---
 

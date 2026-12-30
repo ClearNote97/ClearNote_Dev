@@ -98,7 +98,9 @@ def _text_to_datetime(series: pl.Series, date_format: str) -> pl.Series:
             *(attempts if date_format == "ISO8601" else []),
             text.str.to_date(date_only, strict=False).cast(pl.Datetime("us")),
         ]
-    return series.to_frame("x").select(pl.coalesce(attempts)).to_series()
+    date = pl.coalesce(attempts)
+    # With %Y, "03/04/26" is read as year 26: it is a two-digit year, not a date
+    return series.to_frame("x").select(pl.when(date.dt.year() >= 1000).then(date)).to_series()
 
 
 def format_datetime(
@@ -158,8 +160,10 @@ def format_int(
         number = _to_number(series, decimal)
         if number.dtype == pl.String:
             number = number.str.replace(r"\.0*$", "")  # "2.0" is an integer; "1.5" is not
-        elif number.dtype.is_float():
-            whole = number.is_finite() & (number.floor() == number)
+        elif number.dtype.is_float() or number.dtype.is_decimal():
+            whole = (number.floor() == number).fill_null(False)
+            if number.dtype.is_float():
+                whole &= number.is_finite().fill_null(False)
             number = number.to_frame("x").select(pl.when(whole).then(pl.col("x"))).to_series()
         return _report(series, number.cast(pl.Int64, strict=False), "integer", errors)
 

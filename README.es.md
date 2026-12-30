@@ -123,7 +123,7 @@ cd mi-proyecto
 
 ### 4. Inicializa tu propio repositorio *(opcional)*
 ```bash
-git init
+git init -b main
 git add .
 git commit -m "Proyecto inicial basado en la plantilla ClearNote_Dev"
 ```
@@ -305,7 +305,7 @@ Las **reglas de negocio** se aplican en 3 capas: el **modelo** (reglas de forma 
 Además del contrato de colaboración (`README_AGENTS.md`), la plantilla declara **qué agentes especialistas
 necesita**, de forma **agnóstica de herramienta**, en [`docs/agents/`](./docs/agents/) — es *SDD aplicado a los
 agentes*. El agente en sesión (Claude Code / Helix **o** OpenCode) **materializa** ese spec a su formato nativo
-(`.claude/agents/*.md` o `.opencode/agent/*.yaml`), reutilizando lo que el harness ya traiga.
+(`.claude/agents/*.md` o `.opencode/agent/*.md`), reutilizando lo que el harness ya traiga.
 
 Tres familias, alineadas con los tipos de trabajo del [contrato](./docs/contract/practices.md):
 

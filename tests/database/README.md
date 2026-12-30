@@ -2,7 +2,9 @@
 
 ## Governance, tested with data
 
-- `test_rls_isolation.py` — who sees which rows. · `test_audit.py` — what gets recorded and that it cannot be deleted.
+- `test_rls_isolation.py` — who sees which rows. · `test_audit.py` and `test_audit_details.py` — what gets recorded and that
+  it cannot be deleted. · `test_tenant_module.py` — the tenants example of `04_rls_policies.sql`.
+- `test_connection.py` — where each secret comes from, and that nothing works as superuser.
 - `conftest.py` — the connection and the transaction that is rolled back. · `rls_helpers.py` — shared helpers.
 
 It checks against a real PostgreSQL that the wall built by `src/database/admin/` holds: memberships without

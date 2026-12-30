@@ -38,10 +38,11 @@ If you are going to work with subagents, **materialize them into your native for
 
 - **SDD rules:** nothing is built without a spec. The flow is **Constitution → Spec → Plan → Tasks → Implementation**.
   `spec/` is **prescriptive** (what MUST be true); `docs/` is **descriptive** (how it ended up and why), except
-  `docs/contract/` and `docs/standard/`, which give rules.
+  `docs/contract/`, `docs/standard/` and `docs/agents/`, which give rules.
 - **Data governance:** read `docs/architecture/db-governance.md` + `multi-tenancy.md` **before** touching the DB.
   Each table's RLS policies **are born in its migration**, not in a loose file.
 - ⭐ **Two-approver rule:** any change that **disables or alters RLS or auditing** requires **2 human reviewers**.
+  GitHub enforces it only after the steps in [`.github/CODEOWNERS`](./.github/CODEOWNERS).
 - **Secrets, access and personal data:** [`docs/standard/topics/security.md`](./docs/standard/topics/security.md). **Predictive
   models:** [`docs/standard/topics/predictive-models.md`](./docs/standard/topics/predictive-models.md).
 - **Data conventions from the start:** when creating a state/reference table, ask *"is it bitemporal?"*

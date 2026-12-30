@@ -5,18 +5,18 @@ used, which tools they may touch, their limits and the model **level**. The agen
 (Claude Code / Helix **or** OpenCode) **reads this spec and materializes** its native config.
 
 > **It is SDD applied to agents.** `docs/agents/` is **prescriptive** (the source of truth); the native
-> configs (`.claude/agents/*.md`, `.opencode/agent/*.yaml`) are its **implementation**. If they diverge, the
+> configs (`.claude/agents/*.md`, `.opencode/agent/*.md`) are its **implementation**. If they diverge, the
 > config is wrong → it is regenerated from here.
 
 ```
    docs/agents/*.yaml  ──"materialize"──►  .claude/agents/*.md    (Claude Code / Helix)
-   (agnostic)                          └►  .opencode/agent/*.yaml (OpenCode)
+   (agnostic)                          └►  .opencode/agent/*.md (OpenCode)
 ```
 
-## The 3 families of the roster (they mirror the contract's 3 types of work)
+## The 3 families of the roster
 
-The roster (see [`_index.md`](./_index.md)) is organized in **three families**, aligned with the three types of
-work in the contract (`docs/contract/practices.md`):
+The roster (see [`_index.md`](./_index.md)) is organized in **three families**, aligned with the two types of
+work in the contract (applications and data) plus its research flag (`docs/contract/practices.md`):
 
 1. **Core — app development (always active).** Coordination (`lead-architect`), SDD cycle
    (`spec-author`, `backend-builder`, `frontend-builder`, `migration-writer`, `test-writer`), review

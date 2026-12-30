@@ -22,7 +22,7 @@ principles:
   - "No credentials in the repo: roles are created without passwords; provisioned at deploy via Docker secrets / vault."
   - "Idempotent SQL: extensions IF NOT EXISTS, functions CREATE OR REPLACE, roles in DO-blocks (CREATE ROLE has no IF NOT EXISTS)."
   - "admin/ = one-time bootstrap; migrations/ (Alembic) = ongoing table evolution, INCLUDING each table's RLS policy (born with its table)."
-  - "TWO human approvers for any change that DISABLES or ALTERS RLS or audit (enforced in the repo: branch protection + CODEOWNERS)."
+  - "TWO human approvers for any change that DISABLES or ALTERS RLS or audit (a process rule, OFF until the steps in .github/CODEOWNERS are done)."
 
 # --- SQL files, in execution order (00..06). All idempotent. ---
 files:
@@ -65,22 +65,22 @@ files:
   - filename: "04_rls_policies.sql"
     exec_order: 4
     purpose: >
-      Cross-cutting RLS: the tenant-context helper (admin.current_tenant) and subtree helper
-      (admin.subtree, via ltree), enable RLS and the SINGLE subtree policy on app + gold.
-      Per-table policies live in migrations (born with their table). Multi-tenancy is a MODULE:
+      Cross-cutting RLS: only the tenant-context helper (admin.current_tenant). The subtree helper
+      (admin.current_subtree, via ltree) and the per-table policies live in migrations (born with
+      their table); this file has them as a commented reference. Multi-tenancy is a MODULE:
       mono-tenant projects can skip it. See multi-tenancy.md.
     notes: "Owner bypasses RLS -> app runs as a NON-owner role. ENABLE always goes with FORCE ROW LEVEL SECURITY (mandatory; the smoke test enforces it)."
 
   - filename: "05_audit_triggers.sql"
     exec_order: 5
     purpose: >
-      The three-part audit (all in admin, append-only):
+      The three-part audit (all in admin; job_run/job_step are updated, the other two are not rewritten):
       (a) admin.audit_log — DATA changes on app (row-level), old/new JSONB with PII redaction
           via admin.pii_columns (omit/mask/hash, bitemporal). Trigger fn_audit is SECURITY DEFINER,
           owned by audit_owner; the real user comes from app.current_user_id / app.current_tenant.
       (b) admin.job_run + admin.job_step — analytics EXECUTION (run -> child SPs), to pinpoint the failed step.
       (c) admin.governance_registry — BITEMPORAL ledger of RULE changes (policies/grants/roles),
-          auto-populated by a DDL event trigger; visibility only, NO enforcement.
+          auto-populated by DDL event triggers; visibility only, NO enforcement.
       Plus the view admin.v_execution_timeline (single pane).
     notes: "audit_log is monotemporal (event log); governance_registry and pii_columns are bitemporal (state)."
 
@@ -98,9 +98,9 @@ run_script:
   purpose: >
     Idempotent runner: executes admin/[0-9][0-9]_*.sql in numeric order with ON_ERROR_STOP=1.
     Dev: reads DATABASE_URL from .env. Prod: build DATABASE_URL from a *_FILE secret (see the script header).
-  notes: "Never embed credentials. Do NOT run it inside this template; run it once a real project is initialized."
+  notes: "Never embed credentials. In dev, init.sh applies the same files; use this runner in prod and CI."
 
-# --- CI checks ---
+# --- Recommended checks (the template runs smoke_run and tests/database; the rest is up to the project) ---
 ci_checks:
   - name: "sql_lint"
     tool: "sqlfluff / pgformatter"
@@ -111,7 +111,7 @@ ci_checks:
   - name: "smoke_run"
     tool: "ephemeral Postgres in CI: apply 00..06 and assert schemas/roles/policies exist"
   - name: "two_approver_rule"
-    tool: "branch protection + CODEOWNERS"
+    tool: "branch protection + CODEOWNERS (off by default: steps in .github/CODEOWNERS)"
     purpose: "Changes to admin/, RLS or audit require TWO human approvers."
 
 # --- Secrets ---

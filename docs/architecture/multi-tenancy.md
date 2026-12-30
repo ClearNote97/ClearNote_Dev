@@ -26,12 +26,11 @@ There is **a single** visibility rule:
 2. **Transaction context** — after authenticating the user, the app sets it on each request with
    `session.set_local_tenant(s, tenant_id)` (`set_config(..., true)`: it lasts only for the transaction). It is the
    **only** authorized point.
-3. **Function `admin.subtree(tenant)`** — returns the tenant and all its descendants (via `ltree`, fast and indexed with GiST).
+3. **Function `admin.current_subtree()`** — returns the session's tenant and all its descendants (via `ltree`, fast and
+   indexed with GiST). It is created in the module's migration; the text is ready in `04_rls_policies.sql`.
 4. **Single RLS policy** (in `app` and `gold`):
    ```sql
-   USING (tenant_id <@ (SELECT path FROM app.tenants
-                        WHERE id = current_setting('app.current_tenant')::uuid))
-   -- or equivalent: tenant_id IN (SELECT id FROM admin.subtree(current_setting('app.current_tenant')::uuid))
+   USING (tenant_id IN (SELECT admin.current_subtree()))
    ```
 
 ## Example
@@ -70,6 +69,9 @@ platform
 
 It is a **module that is ready and documented, not forced.** A **single-tenant** project can leave it out. For
 multi-customer apps (the typical case), you enable: the `app.tenants` table + the `ltree` extension + the subtree policy.
+
+> The app works as `app_user`, also in development, because RLS does not apply to a superuser. See
+> [which account each thing connects with](./db-governance.md#which-account-each-thing-connects-with).
 
 ## The three rules that hold up the wall
 

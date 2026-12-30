@@ -1,7 +1,7 @@
 -- =============================================================================
 -- 01_create_roles.sql — Roles (idempotent, NO passwords)
 -- =============================================================================
--- Run as db_admin/superuser. CREATE ROLE has no IF NOT EXISTS -> DO-blocks.
+-- Run as the server's superuser (POSTGRES_USER of the image). CREATE ROLE has no IF NOT EXISTS -> DO-blocks.
 --
 -- Principles:
 --   * owner != runtime (the app runs with a NON-owner role so that RLS really applies).

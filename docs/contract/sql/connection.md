@@ -10,7 +10,7 @@
 | SQL Server | `MSSQL_` | `MSSQL_HOST`, `MSSQL_PORT`, `MSSQL_NAME`, `MSSQL_USER`, `MSSQL_PASSWORD` |
 | SSH tunnel | `SSH_` | `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_PASSWORD` — separate group, only when the engine goes through a tunnel |
 
-And in `src/db/connection.py`, **one engine per database engine, with its own name**: `get_engine_postgres()`, `get_engine_mssql()`, etc. Never a generic `get_engine()` that mixes origins.
+And in `src/db/connection.py`, **one SQLAlchemy engine per database, with its own name**: `get_engine_postgres()`, `get_engine_mssql()`, etc. Never a generic `get_engine()` that mixes origins.
 
 > **`NAME` and `PORT` are optional.** In PostgreSQL and Oracle, `URL.create()` omits `None` values without trouble. **SQL Server
 > is the exception:** without `NAME` (typical against a **DataWarehouse** with no fixed database), `URL.create()` with `mssql+pyodbc`

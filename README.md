@@ -125,7 +125,7 @@ cd my-project
 
 ### 4. Initialize your own repository *(optional)*
 ```bash
-git init
+git init -b main
 git add .
 git commit -m "Initial project based on the ClearNote_Dev template"
 ```
@@ -305,7 +305,7 @@ Frontend → api/ → schemas/ → use_cases/ → repositories/ → models/ + DB
 Besides the collaboration contract (`README_AGENTS.md`), the template declares **which specialist agents it
 needs**, in a **tool-agnostic** way, in [`docs/agents/`](./docs/agents/) — it is *SDD applied to
 agents*. The agent in session (Claude Code / Helix **or** OpenCode) **materializes** that spec into its native format
-(`.claude/agents/*.md` or `.opencode/agent/*.yaml`), reusing whatever the harness already provides.
+(`.claude/agents/*.md` or `.opencode/agent/*.md`), reusing whatever the harness already provides.
 
 Three families, aligned with the types of work in the [contract](./docs/contract/practices.md):
 

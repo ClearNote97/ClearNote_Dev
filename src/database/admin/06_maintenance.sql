@@ -1,7 +1,7 @@
 -- =============================================================================
 -- 06_maintenance.sql — Maintenance: partitions, schedule and health (idempotent)
 -- =============================================================================
--- Doc: docs/architecture/db-governance.md (§ Step 7)
+-- Doc: docs/architecture/db-governance.md (§ Maintenance)
 --
 -- This file is a RECIPE BOOK: many jobs depend on app-specific objects (the pipeline
 -- SPs) or on pg_partman (optional), so they are EXAMPLES you can turn on. Cross-cutting:
@@ -73,7 +73,7 @@
 -- =============================================================================
 -- The logs of the Postgres server (incl. pgaudit), the app, the containers and nginx are
 -- handled with rotation + retention + (optional) aggregation in docker-compose/deployment.
--- See docs/architecture/db-governance.md (§ Reminder — logs).
+-- See docs/architecture/db-governance.md (§ Logs outside the database).
 --
 -- Regulated projects: the append-only of 05 does not stop a superuser. Send the audit
 -- (pgaudit log + periodic export of admin.audit_log) to external write-only

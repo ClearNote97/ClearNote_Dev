@@ -44,11 +44,16 @@ deps_uv() {
   elif [ -f pyproject.toml ]; then
     uv lock && uv sync
   elif [ -f requirements.txt ]; then
-    uv init --no-package --no-workspace . && rm -f main.py && uv add -r requirements.txt
+    uv init --no-package --no-workspace . && rm -f main.py
+    # If the install fails, the new pyproject.toml stays empty and the next run would say "ready".
+    uv add -r requirements.txt || { rm -f pyproject.toml uv.lock; return 1; }
   else
     echo "No requirements.txt or pyproject.toml: nothing to install."
   fi
 }
+
+# Value of a .env variable, without its comment.
+env_value() { grep -E "^$1=" .env 2>/dev/null | cut -d= -f2- | sed 's/#.*//' | tr -d '[:space:]' || true; }
 
 # --- Does this project have an active DB? (autodetection) ----------------------
 # It covers: `db` service commented out/removed, profile "db" off
@@ -59,9 +64,18 @@ uses_db() {
     # DEVCONTAINER: we probe the DB port (host:port from .env), resolvable through
     # Docker's internal network. No answer → no DB.
     local h p
-    h="$(grep -E '^DB_HOST=' .env 2>/dev/null | cut -d= -f2- | tr -d '[:space:]')"; h="${h:-db}"
-    p="$(grep -E '^DB_PORT=' .env 2>/dev/null | cut -d= -f2- | tr -d '[:space:]')"; p="${p:-5432}"
-    timeout 3 bash -c ">/dev/tcp/$h/$p" 2>/dev/null
+    h="$(env_value DB_HOST)"; h="${h:-db}"
+    p="$(env_value DB_PORT)"; p="${p:-5432}"
+    timeout 3 bash -c ">/dev/tcp/$h/$p" 2>/dev/null && return 0
+    # On in .env but not answering is NOT "a project without a database": stop and say so.
+    case ",$(env_value COMPOSE_PROFILES)," in
+      *,db,*)
+        echo "✋ The database is on (COMPOSE_PROFILES=db) but $h:$p does not answer." >&2
+        echo "   Check the 'db' service and DB_HOST/DB_PORT in .env, and run init.sh again." >&2
+        echo "   Project without a database: leave COMPOSE_PROFILES empty." >&2
+        exit 1 ;;
+    esac
+    return 1
   else
     # HOST: is there a running container of the 'db' service?
     [ -n "$($COMPOSE ps -q db 2>/dev/null)" ]
@@ -92,8 +106,8 @@ bash scripts/bootstrap-env.sh
 
 # Preflight: the DB naming on the first `up` cannot be undone without recreating the
 # volume. If DB_NAME/DB_USER are still placeholders, abort with a clear message.
-_dbn="$(grep -E '^DB_NAME=' .env 2>/dev/null | cut -d= -f2- | sed 's/#.*//' | tr -d '[:space:]')"
-_dbu="$(grep -E '^DB_USER=' .env 2>/dev/null | cut -d= -f2- | sed 's/#.*//' | tr -d '[:space:]')"
+_dbn="$(env_value DB_NAME)"
+_dbu="$(env_value DB_USER)"
 if [ "$_dbn" = "db_project_name" ] || [ "$_dbu" = "admin_project" ]; then
   echo "✋ DB_NAME/DB_USER are still placeholders ($_dbn / $_dbu)." >&2
   echo "   Postgres names the database on the FIRST 'up' and it cannot be undone without recreating the volume." >&2
@@ -122,7 +136,8 @@ $COMPOSE exec -T app-dev sh -lc '
   elif [ -f pyproject.toml ]; then
     uv lock && uv sync
   elif [ -f requirements.txt ]; then
-    uv init --no-package --no-workspace . && rm -f main.py && uv add -r requirements.txt
+    uv init --no-package --no-workspace . && rm -f main.py
+    uv add -r requirements.txt || { rm -f pyproject.toml uv.lock; exit 1; }
   fi'
 
 if uses_db; then
@@ -141,7 +156,7 @@ fi
 # done
 
 echo
-echo "✅ Database ready. Service status:"
+echo "✅ Development environment ready. Service status:"
 $COMPOSE ps
 
 echo

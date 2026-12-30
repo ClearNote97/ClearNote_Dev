@@ -3,8 +3,9 @@
 - The connection URL is resolved by `src/database/connection.py` (SINGLE SOURCE: it pivots
   on `APP_ENV`, reads the secret from the file, dev/prod) — the SAME one the app uses
   in `session.py`. So Alembic and the app never diverge.
-- Migrations run as the **owner** of the tables (e.g. `app_owner`); the Alembic
-  history lives in schema `app`, not in `public`.
+- Migrations run as `app_owner`, the **owner** of the tables: that way `app_user` receives its permissions on
+  its own. What needs a superuser (an extension) goes between `RESET ROLE` and `SET ROLE app_owner`.
+  The Alembic history lives in schema `app`, not in `public`.
 - `target_metadata = SQLModel.metadata` so that `--autogenerate` sees the models.
 - Boundary: `admin/` is bootstrap (run by `run-admin.sh` / `init.sh`); the **evolution
   of tables** lives here, including the **per-table RLS policies** (born with their table).
@@ -26,7 +27,7 @@ _ROOT = Path(__file__).resolve().parents[3]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from src.database.connection import build_database_url, database_url_string
+from src.database.connection import avoid_superuser, build_database_url, database_url_string
 
 # Import your models here so that autogenerate detects them, for example:
 # from src.database.app.models import *
@@ -58,6 +59,11 @@ def _include_object(obj, name, type_, reflected, compare_to):
     return True
 
 
+def _include_name(name, type_, _parent_names):
+    """Autogenerate does not even look at the schemas of others (app_owner cannot enter them)."""
+    return type_ != "schema" or name is None or name in MANAGED_SCHEMAS
+
+
 def run_migrations_offline() -> None:
     """Generates the SQL without connecting (--sql mode)."""
     context.configure(
@@ -67,6 +73,7 @@ def run_migrations_offline() -> None:
         dialect_opts={"paramstyle": "named"},
         version_table_schema=VERSION_TABLE_SCHEMA,
         include_schemas=True,
+        include_name=_include_name,
         include_object=_include_object,
     )
     with context.begin_transaction():
@@ -76,12 +83,14 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     """Applies the migrations by connecting to the database (engine from connection.py)."""
     connectable = create_engine(build_database_url(), poolclass=pool.NullPool)
+    avoid_superuser(connectable, "app_owner")
     with connectable.connect() as connection:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
             version_table_schema=VERSION_TABLE_SCHEMA,
             include_schemas=True,
+            include_name=_include_name,
             include_object=_include_object,
         )
         with context.begin_transaction():

@@ -4,6 +4,10 @@
 
 # --- ENVIRONMENT AND SECRETS ---
 .env
+.env.*
+!.env.example
+*.key
+*.pem
 secrets/*
 !secrets/README.md
 
@@ -46,7 +50,8 @@ data/tests/*.pdf
 # --- MLFLOW ---
 mlruns/
 
-# --- LOCAL DATABASE ---
+# --- LOCAL DATABASE AND BACKUPS ---
+*.dump
 *.sqlite
 *.db
 

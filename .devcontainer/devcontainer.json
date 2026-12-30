@@ -20,7 +20,6 @@
   // - The other optional services are enabled through their line in docker-compose.yml.
   "runServices": [
     "app-dev"
-    // "timescaledb",     // Alternative to 'db' for time series (TimescaleDB, PG18)
     // "prefect-server",  // Orchestration/flow platform (Prefect 3)
     // "mlflow",          // Model tracking (MLflow)
     // "reflex",          // Frontend web runtime (Reflex)

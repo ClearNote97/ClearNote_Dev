@@ -67,7 +67,8 @@ The safe option is the one that comes built in; relaxing it is an explicit, trac
   ([CB-023](../../docs/standard/rules/CB-023.md)).
 - **Least privilege** in the database: narrow roles, `REVOKE public`, active RLS (see `docs/architecture/db-governance.md`).
 - ⭐ **Two-approver rule:** any change that **disables or alters RLS or audit** requires
-  **two human reviewers** (branch protection + CODEOWNERS). There is no single-person shortcut.
+  **two human reviewers**. There is no single-person shortcut. GitHub enforces it only after you turn it on:
+  the steps are in [`.github/CODEOWNERS`](../../.github/CODEOWNERS).
 - **In the product, what is irreversible is confirmed** and says exactly what will be lost. What can be undone does not ask:
   it is done and offers "Undo" or a trash bin, because a question that always appears gets accepted without reading
   ([CB-011](../../docs/standard/rules/CB-011.md)).

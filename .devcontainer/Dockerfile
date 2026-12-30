@@ -1,7 +1,7 @@
 # -----------------------------------------------------------------------------
 # DOCKERFILE - ClearNote_Dev (Development Environment)
 # -----------------------------------------------------------------------------
-# We use a modern Python base image (3.14 alpha/experimental or stable).
+# Python 3.14 (stable), pinned to an exact version.
 # The 'slim-bookworm' variant offers a perfect balance between size and stability (Debian 12).
 FROM python:3.14.5-slim-bookworm
 

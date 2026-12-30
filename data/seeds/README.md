@@ -14,4 +14,6 @@ still belongs to the **first** password.
 - if the user does not exist → create it with the hash of the password in the file;
 - if it exists but the password in the file no longer matches → **re-hash and update** (and align its role).
 
-This way, a rotated secret takes effect on the next start, without recreating the database.
+This way, a rotated secret takes effect without recreating the database, **as long as the seed runs again**: by default Postgres
+runs this folder only the first time it creates the database. For a seed that must converge, turn on the seeds block
+at the end of `init.sh`, which runs them on every start of the environment.

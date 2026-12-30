@@ -32,7 +32,7 @@ In full, with their rules: [principles.md](./docs/contract/principles.md).
 8. **Reproducible:** `uv.lock` is versioned, and it is added to the commit by path, never with `git add -A`.
 9. **Decisions live in `docs/`,** including what was ruled out ("we don't do X, because…"). My memory points there, with no separate
    copy. Reopening one requires new evidence.
-10. **Language:** I work in the client's language. I infer it from how they write; if it isn't clear, I ask at the start of the
+10. **Language:** I work in your language. I infer it from how you write; if it isn't clear, I ask at the start of the
     session.
 
 ## When starting a session
@@ -56,7 +56,7 @@ In full, with their rules: [principles.md](./docs/contract/principles.md).
 | Deliver a product or close a version | [audits.md](./docs/contract/audits.md) |
 | Reduce what the agent explores in a large repo (optional) | [code-map.md](./docs/contract/code-map.md) |
 
-**What takes precedence:** the constitution, if the project has one; then this page; then the topics and the standard. If two
+**What takes precedence:** the constitution and the feature specs, if the project has them; then this page; then the topics and the standard. If two
 conflict, I say so. An exception is recorded as a decision, with its reason.
 
 ## Before saying "done"

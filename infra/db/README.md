@@ -20,4 +20,4 @@ The `db` service in `docker-compose.yml` builds it (`build: { context: ./infra/d
 run anything by hand: `docker compose up` builds it the first time.
 
 > To change the Postgres version, edit the `FROM` here **and** the `postgresql-NN-*` package.
-> If you activate TimescaleDB instead, repeat this pattern on the Timescale image.
+> With TimescaleDB this image is not used: its own already ships both extensions. Steps in `docker-compose.yml`.

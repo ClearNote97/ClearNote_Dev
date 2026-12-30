@@ -30,10 +30,16 @@ set -euo pipefail
 ADMIN_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(cd "$ADMIN_DIR/../../.." && pwd)"
 
-# Load .env if present (dev). In prod the orchestrator injects these vars.
-if [ -f "$PROJECT_ROOT/.env" ]; then
-  set -a; . "$PROJECT_ROOT/.env"; set +a
-fi
+# DEV: .env completes what is missing; what you set on the command line wins.
+# PROD: .env is NOT read (it is the development one): the orchestrator, or you, set the variables.
+case "${APP_ENV:-}" in
+  [Pp][Rr][Oo][Dd]*) ;;
+  *) if [ -f "$PROJECT_ROOT/.env" ]; then
+       from_shell="$(export -p)"
+       set -a; . "$PROJECT_ROOT/.env"; set +a
+       eval "$from_shell"
+     fi ;;
+esac
 
 APP_ENV="${APP_ENV:-dev}"
 
@@ -51,7 +57,7 @@ esac
 if [ -n "${DATABASE_URL:-}" ] && ! printf '%s' "$DATABASE_URL" | grep -q 'PASSWORD_HERE'; then
   PSQL_TARGET="$DATABASE_URL"
 else
-  : "${DB_USER:?DB_USER is required}" "${DB_HOST:?DB_HOST is required}" "${DB_NAME:?DB_NAME is required}"
+  : "${DB_USER:?is missing (in prod .env is not read: set DB_HOST, DB_NAME and DB_USER)}" "${DB_HOST:?is missing}" "${DB_NAME:?is missing}"
   [ -f "$DB_PASSWORD_FILE" ] || { echo "secret file not found: $DB_PASSWORD_FILE" >&2; exit 1; }
   export PGHOST="$DB_HOST" PGPORT="${DB_PORT:-5432}" PGUSER="$DB_USER" PGDATABASE="$DB_NAME"
   export PGPASSWORD="$(cat "$DB_PASSWORD_FILE")"
@@ -59,6 +65,7 @@ else
 fi
 
 echo "== admin bootstrap ($APP_ENV): applying governance SQL in order =="
+psql ${PSQL_TARGET:+"$PSQL_TARGET"} -v ON_ERROR_STOP=1 -Atc "SELECT '   database: ' || current_database() || ' · server: ' || coalesce(host(inet_server_addr()), 'local') || ' · user: ' || current_user"
 shopt -s nullglob
 for f in "$ADMIN_DIR"/[0-9][0-9]_*.sql; do
   echo "---- EXEC: $(basename "$f")"

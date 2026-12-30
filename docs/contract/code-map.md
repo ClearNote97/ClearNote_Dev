@@ -5,14 +5,14 @@
 
 **The problem:** in every session, the agent starts blind and **re-explores** the repo before touching anything — exploratory reads that cost time and tokens (exactly what the *brief before spawn* doctrine tries to avoid).
 
-**What [`graft`](https://github.com/trailhq/graft) does:** it builds a graph of the code **once** and writes it as **linked markdown** (one node per system/API/concept). The agent **reads that map** instead of rediscovering. It is **descriptive, auto-generated, always fresh** documentation → it complements your `docs/` ([documentation](./folders-and-docs.md)); it does **not** replace your prescriptive specifications or this contract.
+**What [`graft`](https://www.npmjs.com/package/@nanonets/graft) does:** it builds a graph of the code **once** and writes it as **linked markdown** (one node per system/API/concept). The agent **reads that map** instead of rediscovering. It is **descriptive, auto-generated, always fresh** documentation → it complements your `docs/` ([documentation](./folders-and-docs.md)); it does **not** replace your prescriptive specifications or this contract.
 
 ## Where it runs — on the HOST, not in the container
 `graft` is a **file** tool (it parses with tree-sitter), not a runtime tool: it does not need Python, the DB or the container. Since the workspace is **bind-mounted** in the container (the files are the same bytes on host and container), the `graft/` it generates is visible **from both sides at once**. Run it in **WSL, against the repo root** — no `docker exec`.
 
 ## Installation — choose one (the dev decides)
 ```bash
-# A) Temporary, no global installation (respects the npm doctrine: nothing global that persists):
+# A) Temporary, no global installation (nothing global that persists):
 DO_NOT_TRACK=1 npx @nanonets/graft@<pinned-version> init
 
 # B) Global, if you use it daily:

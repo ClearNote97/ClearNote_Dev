@@ -13,9 +13,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."   # project root (scripts/ hangs from the root)
 
-# .env from the example if missing.
-[ -f .env ] || cp .env.example .env
-
 # Idempotent setter: replaces ONLY the value (keeps the inline comment) and leaves
 # no trailing spaces. If the key does not exist, it adds it.
 set_env() {
@@ -29,6 +26,12 @@ set_env() {
 
 # APP_NAME = folder name (the ${APP_NAME} mount and the workspace never diverge).
 folder="$(basename "$PWD")"
+if ! [[ "$folder" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]]; then
+  echo "✋ The folder name '$folder' does not work for Docker or .env." >&2
+  echo "   Rename it with letters without accents, numbers, '-', '_' or '.', without spaces, and try again." >&2
+  exit 1
+fi
+[ -f .env ] || cp .env.example .env   # from the example if missing
 set_env APP_NAME "$folder"
 
 # DB_NAME/DB_USER: if they are still placeholders, derive a slug from the folder

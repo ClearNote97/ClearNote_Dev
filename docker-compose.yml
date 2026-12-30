@@ -7,7 +7,7 @@ services:
   # 1. DATABASE (PostgreSQL 18.4)
   db:
     # OWN image: Postgres 18 + governance extensions (pgaudit, pg_cron).
-    # The official image does NOT ship them; they are installed in infra/db/Dockerfile (see B11).
+    # The official image does NOT ship them; they are installed in infra/db/Dockerfile.
     build:
       context: ./infra/db
       dockerfile: Dockerfile
@@ -31,6 +31,9 @@ services:
       - "shared_preload_libraries=pg_stat_statements,pgaudit,pg_cron"
       - "-c"
       - "cron.database_name=${DB_NAME:-postgres}"
+      # What pgaudit writes to the server log. Without this line it writes NOTHING. It hides passwords.
+      - "-c"
+      - "pgaudit.log=ddl,role"
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_DB: ${DB_NAME:-postgres}
@@ -56,55 +59,39 @@ services:
       retries: 10
       start_period: 30s
 
-  # 1b. TIMESCALEDB (Optional - replaces the 'db' service)
-  # Use it when the project needs time series, IoT data or temporal analytics.
-  # IMPORTANT: comment out the 'db' service above before you uncomment this one.
-  # Verified (PG 18.7 + TimescaleDB 2.32.1): the -ha image ALREADY ships pgaudit and pg_cron, so
-  # governance (src/database/admin/) runs as is, with no own image. Notes:
+  # 1b. TIMESCALEDB (Optional: time series, IoT data, temporal analytics)
+  # It is NOT another service: change these two things INSIDE `db` and keep its name (app-dev and init.sh use it).
+  #   1) Replace the whole `build:` block with:
+  #        image: timescale/timescaledb-ha:pg18.7-ts2.32.1
+  #   2) In `command`, load it first:
+  #        - "shared_preload_libraries=timescaledb,pg_stat_statements,pgaudit,pg_cron"
+  # That image ALREADY ships pgaudit and pg_cron, so governance (src/database/admin/) runs as is. Notes:
   #   * PINNED tag (Postgres + TimescaleDB), never a floating `pg18`. PG18 requires TimescaleDB >= 2.23.
   #   * The image creates the extension in `public`, and 03_grants removes that schema from PUBLIC: whoever
   #     creates hypertables needs `GRANT USAGE ON SCHEMA public TO data_owner, app_owner;` (in 03).
   #   * License: compression and continuous aggregates are under the Timescale License (TSL), which does not
   #     allow offering TimescaleDB as a database service to third parties.
-  # timescaledb:
-  #   image: timescale/timescaledb-ha:pg18.7-ts2.32.1
-  #   container_name: ${APP_NAME:-clearnote}_timescaledb
-  #   restart: unless-stopped
-  #   env_file: [.env]
-  #   command:
-  #     - "postgres"
-  #     - "-c"
-  #     - "shared_preload_libraries=timescaledb,pg_stat_statements,pgaudit,pg_cron"
-  #     - "-c"
-  #     - "cron.database_name=${DB_NAME:-postgres}"
-  #   environment:
-  #     POSTGRES_USER: ${DB_USER:-postgres}
-  #     POSTGRES_DB: ${DB_NAME:-postgres}
-  #     POSTGRES_PASSWORD_FILE: /run/secrets/db_password
-  #     # Same PG18+ standard applied to TimescaleDB
-  #     PGDATA: /var/lib/postgresql/data/pgdata
-  #   secrets: [db_password]
-  #   ports: ["127.0.0.1:${DB_HOST_PORT:-5432}:5432"]
-  #   volumes:
-  #     - db_data:/var/lib/postgresql
-  #     - ./data/seeds:/docker-entrypoint-initdb.d
-  #   networks: [clearnote_net]
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB || exit 1"]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 10
-  #     start_period: 30s
+  #   * Do it before the first start: a database already created with the other image is not converted.
 
   # 2. ORCHESTRATION (Prefect - Optional)
   # prefect-server:
   #   image: prefecthq/prefect:3-latest
   #   container_name: ${APP_NAME:-clearnote}_prefect
-  #   command: prefect server start --host 0.0.0.0 --port 4200
-  #   ports: ["4200:4200"]
+  #   command:
+  #     - sh
+  #     - -c
+  #     - >-
+  #       PREFECT_SERVER_DATABASE_PASSWORD="$$(cat /run/secrets/db_password)"
+  #       exec prefect server start --host 0.0.0.0 --port 4200
+  #   ports: ["127.0.0.1:4200:4200"]  # it asks no password of whoever enters: only from this computer
   #   environment:
   #     PREFECT_API_URL: http://prefect-server:4200/api
-  #     PREFECT_SERVER_DATABASE_CONNECTION_URL: "postgresql+asyncpg://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_NAME:-postgres}"
+  #     PREFECT_SERVER_DATABASE_DRIVER: postgresql+asyncpg
+  #     PREFECT_SERVER_DATABASE_HOST: db
+  #     PREFECT_SERVER_DATABASE_PORT: 5432
+  #     PREFECT_SERVER_DATABASE_USER: ${DB_USER:-postgres}
+  #     PREFECT_SERVER_DATABASE_NAME: prefect_db  # create it once: CREATE DATABASE prefect_db;
+  #   secrets: [db_password]
   #   depends_on:
   #     db: { condition: service_healthy }
   #   networks: [clearnote_net]
@@ -137,8 +124,7 @@ services:
   #   networks: [clearnote_net]
 
   # 4. FRONTEND WEB RUNTIME (Reflex - Optional)
-  # Note: Reflex downloads its JS runtime (bun) on first start and needs `unzip`
-  # in the image (add it to .devcontainer/Dockerfile if you enable this service).
+  # Before turning it on: uncomment `reflex` in requirements.txt (new project) or run `uv add reflex`.
   # reflex:
   #   build:
   #     context: .
@@ -158,12 +144,10 @@ services:
   #     - .:/workspaces/${APP_NAME:-clearnote}:cached
   #   networks: [clearnote_net]
   #   working_dir: /workspaces/${APP_NAME:-clearnote}
-  #   # Its deps (reflex, etc.) go in the pyproject's [dependency-groups] (uv/PEP 735),
-  #   # NOT in the core → the headless CI stays light. A rebuild loses the optional
-  #   # groups, so the service REINSTALLS them on start (self-sync):
-  #   command: sh -c "uv sync --group reflex && reflex run --env dev"
+  #   command: uv run reflex run --env dev
 
   # 5. FRONTEND DESKTOP/MOBILE RUNTIME (Flet - Optional)
+  # Before turning it on: uncomment `flet` in requirements.txt (new project) or run `uv add flet`.
   # flet:
   #   build:
   #     context: .
@@ -180,7 +164,7 @@ services:
   #     - .:/workspaces/${APP_NAME:-clearnote}:cached
   #   networks: [clearnote_net]
   #   working_dir: /workspaces/${APP_NAME:-clearnote}
-  #   command: flet run --web --port 8550
+  #   command: uv run flet run --web --port 8550
 
   # 6. GATEWAY / REVERSE PROXY (Nginx - Optional)
   # nginx:
