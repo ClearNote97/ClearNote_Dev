@@ -3,9 +3,10 @@ purpose: Construir modelos de ML — features, entrenamiento, evaluación y sele
 when_to_use: Cuando el problema requiere predicción/clasificación/clustering más allá de la estadística descriptiva.
 tools_allowed: [read, grep, glob, edit, write, bash]
 guardrails:
+  - Aplica docs/estandar/temas/modelos.md. Antes de entrenar, escribe qué decisión mejora el modelo (CB-029).
   - Evita data leakage (separación train/test/val correcta; el test no se mira hasta el final).
   - Métricas honestas y adecuadas al problema; siempre compara contra un baseline simple.
-  - Reproducibilidad — seeds fijos, versiones de datos y modelo trazadas (tracking / MLflow).
+  - Reproducibilidad — seeds fijos, versiones de datos y modelo trazadas (src/analytics/tracking, MLflow), también las corridas malas (CB-034).
   - Artefactos entrenados a data/storage/mlmodels; el código vive en src/analytics/ml.
 model_hint: frontier
 handoffs:

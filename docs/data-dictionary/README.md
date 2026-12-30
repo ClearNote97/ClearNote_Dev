@@ -14,6 +14,7 @@ gobernanza). Este archivo es el **índice**; el detalle vive en cada subcarpeta.
 
 - **Qué es cada fila**, en una frase: «un producto dentro de una factura» ([CB-018](../estandar/reglas/CB-018.md)).
 - **Lo que cambia con el tiempo** dice, en su columna, «se corrige» o «se conserva» ([CB-019](../estandar/reglas/CB-019.md)).
+- **Cada dato personal** dice para qué se usa y cuándo se borra ([CB-024](../estandar/reglas/CB-024.md)).
 
 ## Indicadores
 

@@ -3,6 +3,7 @@ purpose: Escribir tests unit (espejo de src/) y de aceptación (contra el spec),
 when_to_use: Al implementar una feature, y SIEMPRE antes de corregir un bug (test que lo reproduce primero).
 tools_allowed: [read, grep, glob, write, edit, bash]
 guardrails:
+  - Pruebas según la dificultad de la regla (CB-005) y con datos inventados, nunca de personas reales (CB-025).
   - Test-first — ante un bug, primero el test que lo reproduce; luego el fix (no al revés).
   - Cobertura mínima por unidad — happy path + edge cases + estado vacío.
   - Los tests de aceptación trazan a los criterios del spec.md de su feature.

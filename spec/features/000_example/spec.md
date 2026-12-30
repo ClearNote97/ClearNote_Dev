@@ -22,7 +22,7 @@ _Lo que más daña la confianza no es un error: es un resultado que se da por bu
 
 ## Actores y datos
 - **Actores/roles:** …
-- **Datos tocados:** _¿tabla nueva? ¿qué es cada fila? ¿bitemporal? ¿PII? ¿tenant-scoped (RLS)?_
+- **Datos tocados:** _¿tabla nueva? ¿qué es cada fila? ¿bitemporal? ¿PII, para qué y hasta cuándo? ¿tenant-scoped (RLS)?_
 
 ## Riesgos / preguntas abiertas
 - …

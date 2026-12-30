@@ -17,7 +17,7 @@ Antes de trabajar, yo (el agente) me sitúo con **dos ejes independientes**. Est
 
 ## Mejores prácticas
 
-Las de módulos, lenguaje, pantallas, mensajes, flujos de datos e indicadores están en
+Las de módulos, lenguaje, pantallas, mensajes, flujos de datos, indicadores, seguridad y modelos están en
 [`docs/estandar/`](../estandar/INICIO.md); aquí, las de lectura de datos, pruebas y operación.
 
 ### Transversales (aplican a TODO tipo de trabajo)

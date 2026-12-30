@@ -63,7 +63,8 @@ El entorno es parte del entregable. Cualquiera —humano o agente— debe poder 
 La opción segura es la que viene de fábrica; relajarla es una decisión explícita y trazable.
 
 - **Cero credenciales en el repo.** Secretos por archivo (`*_FILE` / Docker secrets); `.env` en `.gitignore`;
-  placeholders en `.env.example`.
+  placeholders en `.env.example`. Una clave que se expuso **se cambia**; borrarla no basta
+  ([CB-023](../../docs/estandar/reglas/CB-023.md)).
 - **Least-privilege** en la base de datos: roles acotados, `REVOKE public`, RLS activo (ver `docs/architecture/gobernanza-db.md`).
 - ⭐ **Regla de dos aprobadores:** cualquier cambio que **desactive o altere RLS o auditoría** exige
   **dos revisores humanos** (branch protection + CODEOWNERS). No hay atajo de una sola persona.
@@ -71,7 +72,8 @@ La opción segura es la que viene de fábrica; relajarla es una decisión explí
   se hace y ofrece «Deshacer» o papelera, porque una pregunta que sale siempre se acepta sin leer
   ([CB-011](../../docs/estandar/reglas/CB-011.md)).
 - **El agente sí pide permiso siempre** antes de borrar, publicar o escribir fuera del proyecto ([contrato](../../README_AGENTS.md)).
-- Endpoints de test/debug no llegan a producción.
+- Endpoints de test/debug no llegan a producción, y los datos reales de personas no llegan a las pruebas
+  ([CB-025](../../docs/estandar/reglas/CB-025.md)).
 
 ## 5. Gobernanza de datos explícita
 
@@ -79,6 +81,8 @@ Los datos no se guardan "y ya": cada tabla declara su naturaleza al nacer.
 
 - Al crear una tabla de estado/referencia se decide y documenta: **¿bitemporal?**, **¿PII?**
   (tratamiento omit/mask/hash), **¿tenant-scoped (RLS)?**.
+- Antes de «¿cómo se trata este dato personal?» va **«¿hace falta guardarlo?»**: sin un para qué, no entra; con él, se dice
+  cuándo se borra ([CB-024](../../docs/estandar/reglas/CB-024.md)).
 - Toda tabla dice **qué representa cada fila** antes de elegir columnas ([CB-018](../../docs/estandar/reglas/CB-018.md)).
 - **Cómo responder «¿bitemporal?»:** se guarda la historia cuando el cambio es real y alguien preguntará por el pasado; un
   error solo se corrige ([CB-019](../../docs/estandar/reglas/CB-019.md)). Es bitemporal si además importa saber qué

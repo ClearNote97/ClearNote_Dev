@@ -3,6 +3,9 @@
 > El **CÓMO**. Debe poder leerse y ejecutarse sin adivinar. Enlaza al `spec.md`.
 
 ## Arquitectura
+_¿La regla de negocio es **simple** o **complicada**, y por qué? De eso dependen las capas y las pruebas
+([CB-005](../../../docs/estandar/reglas/CB-005.md))._
+
 _Componentes tocados (frontend / backend / database / analytics) y cómo se conectan._
 
 ## Modelo de datos

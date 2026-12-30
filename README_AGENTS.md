@@ -50,7 +50,7 @@ Completos, con sus reglas: [principios.md](./docs/contrato/principios.md).
 | Crear carpetas o archivos, documentar o decidir dónde va algo | [carpetas-y-docs.md](./docs/contrato/carpetas-y-docs.md) |
 | Leer datos, escribir pruebas, manejar permisos de usuarios, operar o hacer commits | [practicas.md](./docs/contrato/practicas.md) |
 | Conectarte a una base de datos o escribir una consulta | [sql.md](./docs/contrato/sql.md) |
-| Cargar o publicar datos, diseñar una tabla, calcular un indicador, partir un módulo, nombrar algo o diseñar una pantalla, un gráfico, un botón o un mensaje | [estandar/INICIO.md](./docs/estandar/INICIO.md) |
+| Cargar o publicar datos, diseñar una tabla, calcular un indicador, dar accesos, manejar claves o datos personales, entrenar o usar un modelo, partir un módulo, nombrar algo o diseñar una pantalla, un gráfico, un botón o un mensaje | [estandar/INICIO.md](./docs/estandar/INICIO.md) |
 | Entregar un producto o cerrar una versión | [auditorias.md](./docs/contrato/auditorias.md) |
 | Reducir lo que el agente explora en un repo grande (opcional) | [mapa-de-codigo.md](./docs/contrato/mapa-de-codigo.md) |
 
