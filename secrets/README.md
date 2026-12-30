@@ -7,6 +7,7 @@ por el orquestador, no desde aquí.
 - `db_password.txt` — contraseña de la DB (dev).
 - `app_secret_key.txt` — clave de la app (dev).
 - `ai_api_key.txt` — API key de IA (dev, opcional).
+- `mlflow_password.txt` — cuenta de MLflow en la DB (opcional; se crea en `src/analytics/tracking/README.md`).
 
 ## Convención (gira sobre `APP_ENV`)
 

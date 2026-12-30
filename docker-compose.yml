@@ -110,12 +110,26 @@ services:
   #   networks: [clearnote_net]
 
   # 3. TRACKING DE IA (MLflow - Opcional)
+  # Antes de encenderlo, crea su cuenta y su base: pasos en src/analytics/tracking/README.md.
+  # Versión FIJA; "-full" trae el driver de PostgreSQL. No pide clave a quien entra: solo se abre
+  # desde este equipo (127.0.0.1). Detrás de un dominio, agrégalo a --allowed-hosts y ponle acceso.
   # mlflow:
-  #   image: ghcr.io/mlflow/mlflow:latest
+  #   image: ghcr.io/mlflow/mlflow:v3.19.0-full
   #   container_name: ${APP_NAME:-clearnote}_mlflow
-  #   ports: ["5000:5000"]
+  #   restart: unless-stopped
+  #   command:
+  #     - sh
+  #     - -c
+  #     - >-
+  #       PGPASSWORD="$$(cat /run/secrets/mlflow_password)" exec mlflow server --host 0.0.0.0 --workers 1
+  #       --backend-store-uri postgresql://mlflow@db:5432/mlflow_db
+  #       --artifacts-destination /mlflow/artifacts
+  #       --allowed-hosts "localhost:*,127.0.0.1:*,mlflow:*"
   #   environment:
-  #     - MLFLOW_BACKEND_STORE_URI=postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/mlflow_db
+  #     MLFLOW_DISABLE_TELEMETRY: "true"  # si no, envía estadísticas de uso a sus autores
+  #     MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"  # tareas de fondo para IA generativa: gastan memoria
+  #   secrets: [mlflow_password]
+  #   ports: ["127.0.0.1:5000:5000"]
   #   volumes:
   #     - ./data/storage/mlmodels:/mlflow/artifacts
   #   depends_on:
@@ -193,6 +207,9 @@ services:
     environment:
       - PYTHONDONTWRITEBYTECODE=1
       - PYTHONUNBUFFERED=1
+      # Solo cuentan si enciendes MLflow. Sin la primera, envía estadísticas de uso a sus autores.
+      - MLFLOW_DISABLE_TELEMETRY=true
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
     depends_on:
       db:
         condition: service_healthy
@@ -228,3 +245,5 @@ secrets:
     # Ruta al archivo de contraseña en tu host (desarrollo).
     # En producción, el secreto lo inyecta el orquestador, no este archivo.
     file: ./secrets/db_password.txt
+  # mlflow_password:  # solo con el servicio mlflow
+  #   file: ./secrets/mlflow_password.txt

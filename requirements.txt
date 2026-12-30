@@ -91,7 +91,7 @@ openpyxl>=3.1.5
 # scikit-learn>=1.5.0     # Clasificacion, regresion, clustering y pipelines.
 # xgboost>=2.0.0          # Gradient Boosting de alto rendimiento.
 # statsmodels>=0.14.0     # Estadistica avanzada, econometria y series de tiempo.
-# mlflow>=2.14.0          # Tracking, registro y ciclo de vida de modelos.
+# mlflow>=3.16            # Registro de experimentos y modelos (src/analytics/tracking/README.md). Trae pandas.
 
 # --- HTTP / COMUNICACION EXTERNA (OPCIONAL) ---
 # Cliente HTTP moderno y asincrono; recomendado para APIs externas.
