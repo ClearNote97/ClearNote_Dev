@@ -52,7 +52,7 @@ In full, with their rules: [principles.md](./docs/contract/principles.md).
 | Create folders or files, document, or decide where something goes | [folders-and-docs.md](./docs/contract/folders-and-docs.md) |
 | Read data, write tests, handle user permissions, operate or commit | [practices.md](./docs/contract/practices.md) |
 | Connect to a database or write a query | [sql.md](./docs/contract/sql.md) |
-| Load or publish data, design a table, calculate a metric, grant access, handle secrets or personal data, train or use a model, split a module, name something, or design a screen, a chart, a button or a message | [standard/START.md](./docs/standard/START.md) |
+| Load or publish data, design a table, calculate a metric, grant access, handle secrets or personal data, train or use a model, split a module, prepare or update an environment, name something, or design a screen, a chart, a button or a message | [standard/START.md](./docs/standard/START.md) |
 | Deliver a product or close a version | [audits.md](./docs/contract/audits.md) |
 | Reduce what the agent explores in a large repo (optional) | [code-map.md](./docs/contract/code-map.md) |
 

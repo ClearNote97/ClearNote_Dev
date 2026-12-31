@@ -22,6 +22,7 @@ the project's constitution, they take precedence: say so and follow what they sa
 | design a table, or calculate a metric, a percentage or a balance | [Data model and metrics](./topics/data-model.md) |
 | grant access; handle secrets, personal data, backups, libraries or logs | [Security and personal data](./topics/security.md) |
 | train, evaluate, deliver or monitor a model | [Predictive models](./topics/predictive-models.md) |
+| install programs, prepare or update an environment, or replace a configuration | [Environments and installation](./topics/environments.md) |
 | name a screen, column, function or metric; write a text or a glossary | [Language](./topics/language.md) |
 
 If your task is not in the table, "Always" is enough: the standard does not have a rule for it yet.
