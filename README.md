@@ -30,8 +30,9 @@
 (**VS Code + Dev Containers + Docker + `uv`**), following **Spec-Driven Development (SDD)**: design and
 documentation guide the code, not the other way around.
 
-Two principles guide it: **"Claridad es Cariño"** (*Clarity is Care*: what you deliver is understood on first read) and
-**hypermodularity** (small, single-purpose pieces, each with its test). They are in
+Three principles guide it: **"Claridad es Cariño"** (*Clarity is Care*: what you deliver is understood on first read),
+**hypermodularity** (small, single-purpose pieces, each with its test) and **"Espera lo mejor y prepárate para lo peor"**
+(*Expect the Best, Prepare for the Worst*: the everyday path is easy, and each failure covered is tested by provoking it). They are in
 [`principles.md`](./docs/contract/principles.md). How to apply them, with the source of each rule,
 is in [`docs/standard/`](./docs/standard/START.md).
 
@@ -210,7 +211,7 @@ ClearNote_Dev/
 ├── spec/                        # 📜 what MUST be true (prescriptive)
 │   ├── constitution/            #   Level 1 — the layer that governs everything
 │   │   ├── 00_purpose.md        #     why it exists (mission + problem + for whom)
-│   │   ├── 01_principles.md     #     the NON-negotiables (Claridad es Cariño, spec-first, test-first, security, hypermodularity…)
+│   │   ├── 01_principles.md     #     the NON-negotiables (Claridad es Cariño, spec-first, test-first, security, hypermodularity, prepared for failure…)
 │   │   ├── 02_scope.md          #     what is in and what is NOT
 │   │   └── 03_stack.md          #     technical foundation and constraints
 │   ├── roadmap.md               #   where it is heading (living plan)

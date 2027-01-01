@@ -51,6 +51,17 @@ def test_what_always_applies_is_not_hidden_behind_a_link():
     assert not [key for key in ALWAYS if key not in section]
 
 
+def test_every_principle_is_named_at_the_entrances():
+    """Each one is written in full once, in principles.md; the entrances name them all."""
+    principles = (ROOT / "principles.md").read_text(encoding="utf-8")
+    headings = re.findall(r"^## (?:💛|🧩|🌤️) ([^(\n]+)", principles, re.MULTILINE)
+    names = [h.strip() for h in headings]
+    assert len(names) == 3
+    for file in (START_PAGE, REPO / "AGENTS.md", REPO / "docs" / "standard" / "START.md"):
+        text = file.read_text(encoding="utf-8")
+        assert not [n for n in names if n not in text], f"a principle is missing in {file.name}"
+
+
 def test_nobody_cites_the_contract_by_number():
     """Topics have names: a "§7" would point to a section that no longer exists."""
     assert not [f.name for f in (START_PAGE, *TOPICS) if re.search(r"§\s?\d", f.read_text("utf-8"))]

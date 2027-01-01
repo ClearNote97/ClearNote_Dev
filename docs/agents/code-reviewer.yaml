@@ -4,6 +4,7 @@ when_to_use: As the pre-close gate for any code change.
 tools_allowed: [read, grep, glob]
 guardrails:
   - Compares the change with the topic of docs/standard/ that applies to it and cites the rule code (CB-NNN).
+  - Asks of each change what happens when something fails — waits with a limit, what is kept, and the test that provokes it.
   - Read-only — reports, does not rewrite.
   - Prioritizes findings by severity; distinguishes "must be fixed" from "suggestion".
   - Generic role — if the harness ALREADY has a code-reviewer, apply the conflict rule (reuse/complement).

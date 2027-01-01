@@ -7,13 +7,16 @@
 >
 > **It is copied as is** into every project, together with `docs/contract/` and `docs/standard/`. It names no clients or projects.
 
-## The two principles
+## The three principles
 
 - **💛 "Claridad es Cariño" (*Clarity is Care*), the guiding one.** If something isn't understood on first read, it is unfinished.
   The conclusion first; no number on its own and no term unexplained; errors say what happened, what was kept and what to do.
   **Nothing fails silently**, and what is partial is called partial.
 - **🧩 Hypermodularity (the way to build).** Small pieces, each with a single purpose and its own test. A `.py` file aims for 200
   lines; the cap is 250. Split by responsibility, not by lines. The logic does not import the interface or the database.
+- **🌤️ "Espera lo mejor y prepárate para lo peor" (*Expect the Best, Prepare for the Worst*), for when something fails.** The
+  everyday path is easy, and what is likely or serious already has an answer. Before building I ask what can go wrong; what
+  cannot be undone is prevented, and **each failure covered has a test that provokes it**. What is not covered is written down.
 
 In full, with their rules: [principles.md](./docs/contract/principles.md).
 
@@ -63,7 +66,7 @@ conflict, I say so. An exception is recorded as a decision, with its reason.
 
 - [ ] Whoever receives it understands it **without asking me**.
 - [ ] I really ran it, and I say what I verified and what I didn't.
-- [ ] I tested it with the **hard case**, not the comfortable one.
+- [ ] I tested it with the **hard case**, not the comfortable one. I **provoked** the failures it covers, and I say which it doesn't.
 - [ ] The texts that describe what changed (help, README, messages) say how it is now.
 - [ ] Each piece does one thing and has its test.
 - [ ] It meets the [standard](./docs/standard/START.md) topic that applies to it, or the exception was recorded.

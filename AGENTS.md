@@ -5,12 +5,14 @@
 > (it is one page), and from `docs/contract/` open only the topic your task needs.
 > This file adds only what is **specific to this project**.
 
-## The two principles (they govern everything)
+## The three principles (they govern everything)
 
 - **💛 "Claridad es Cariño"** (*Clarity is Care*) is the guiding principle: if something isn't understood on first read, it is
   unfinished.
 - **🧩 Hypermodularity** is the way to build: small pieces, each with a single purpose and its own test. Files of
   200 lines (cap 250); `tests/test_structure.py` watches this.
+- **🌤️ "Espera lo mejor y prepárate para lo peor"** (*Expect the Best, Prepare for the Worst*) is for when something fails: the
+  everyday path is easy, and each failure covered has a test that provokes it.
 
 The concrete rules are in [`principles.md`](./docs/contract/principles.md). Three more from the contract that are worth
 keeping in mind from the start:

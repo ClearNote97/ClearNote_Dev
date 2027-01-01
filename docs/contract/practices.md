@@ -23,7 +23,7 @@ Those for modules, language, screens, messages, data flows, metrics, security an
 ### Cross-cutting (they apply to EVERY type of work)
 
 - **Reproducibility** — a universal standard, not only for data: versioned `uv.lock`, fixed seeds, deterministic environment. If `uv.lock` changes, it is committed.
-- **Tests** — ALWAYS essential for rigor, in every type of work. Every fixed bug has a **test that reproduces it before the fix**; cover happy path + edge case + empty case.
+- **Tests** — ALWAYS essential for rigor, in every type of work. Every fixed bug has a **test that reproduces it before the fix**; cover happy path + edge case + empty case, and **provoke each failure the piece says it covers** ([third principle](./principles.md)).
 - **A fix is tested with the hard case.** Before calling it done: does this test fail with the old code? And with a
   shorter, larger or stranger input? If a fix breaks an old test, read the test against what was
   agreed before touching the code: sometimes the test is the one that is wrong.

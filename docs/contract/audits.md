@@ -8,7 +8,7 @@ all **results taken as good when they are not**.
   two cases **I propose it**; convening it is a stage and waits for your "go ahead" ([stages](./session.md)).
 - **Who:** two boards of up to five experts (how it is made · what the person receives) and three conciliators
   in a chain (truth → value for the person → doctrine). **"Claridad es Cariño" (*Clarity is Care*) has a seat on both
-  boards** and also binds the report.
+  boards** and also binds the report. The board on how it is made also provokes the failures: what happens when something fails.
 - **What you get:** what improved, what is not true yet and what you need to decide, in simple words.
 - **The decisions are yours.** What you already decided goes in as a constraint and is not proposed again.
 

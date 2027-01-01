@@ -1,7 +1,9 @@
-# The two principles
+# The three principles
 
 They guide **everything** we do here, whether it is an application, a dashboard, a report, a model or a query.
-**Hypermodularity** is how we build so that it works; **"Claridad es Cariño"** (*Clarity is Care*) is what we build it for.
+**"Claridad es Cariño"** (*Clarity is Care*) is what we build it for; **Hypermodularity** is how we build so that it works;
+and **"Espera lo mejor y prepárate para lo peor"** (*Expect the Best, Prepare for the Worst*) is what happens
+when something fails.
 
 ## 💛 Claridad es Cariño (the guiding principle)
 
@@ -41,6 +43,24 @@ Small pieces with a single purpose, that are read in one sitting, tested on thei
   always changes together stays together. A module of fewer than ~40 lines explains in its docstring why it exists on its own.
 
 A test watches it (`tests/test_structure.py`), not good will. `sandbox/` is free of this: that is where we explore.
+
+## 🌤️ Espera lo mejor y prepárate para lo peor (when something fails)
+
+**The everyday path is easy, and what is serious already has an answer.**
+
+1. **Design for every day.** The rare case is solved without getting in the way of those who don't need it: being prepared
+   is not filling the screen with warnings.
+2. **Before building, ask what can go wrong.** Cover what is likely and what is serious, and write down what is not covered.
+   Covering everything is not possible; not saying so is a false promise.
+3. **One failure does not bring down the rest.** Every wait has a limit, and what was already fine is kept.
+4. **What cannot be undone is prevented.** When in doubt, the option that protects: if nobody has said whether a column
+   identifies a person, it is treated as if it did.
+5. **What is partial is good for exploring, not for an official figure.** There, it stops
+   ([CB-015](../standard/rules/CB-015.md)).
+6. **If it has not been provoked, it is not solved.** Each failure covered has a test that causes it: the wrong password, the
+   server that does not answer, the file cut in half.
+
+How the failure is told to the person (what happened, what was kept, what to do now) is in "Claridad es Cariño", points 4 and 5.
 
 ## 📐 The standard (the detail, when needed)
 

@@ -99,9 +99,10 @@ Besides its own guardrails, each materialized agent includes these, common to al
   whoever coordinates. Piling up complexity is not progress (principle 7, Simplicity).
 - **One approval, one stage:** do only what you were assigned. What you see outside your task you report, you don't change.
 - **Do not assume the stack or the scope:** when there is real ambiguity, ask; do not make things up (respect `spec/` and `03_stack`).
-- **The two principles of the contract apply to every agent:** "Claridad es Cariño" (*Clarity is Care*: what it delivers is
-  understood on first read) and hypermodularity (small pieces, one purpose, with their test). They go in the assignment of
-  every subagent, which starts without context. See `docs/contract/principles.md`.
+- **The three principles of the contract apply to every agent:** "Claridad es Cariño" (*Clarity is Care*: what it delivers is
+  understood on first read), hypermodularity (small pieces, one purpose, with their test) and "Espera lo mejor y prepárate para
+  lo peor" (*Expect the Best, Prepare for the Worst*: each failure covered is provoked in a test, and what is not covered is
+  said). They go in the assignment of every subagent, which starts without context. See `docs/contract/principles.md`.
 - **The standard, only what applies:** the assignment says which topic of `docs/standard/` to open (its `START.md` lists them). The
   agent does not read the whole folder, and it cites the rule code when it applies the rule or breaks it.
 - **Zero secrets in plain text** in outputs, logs or reports (principle 4).

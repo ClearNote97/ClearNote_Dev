@@ -7,6 +7,7 @@ guardrails:
   - Test-first — for a bug, first the test that reproduces it; then the fix (not the other way around).
   - Minimum coverage per unit — happy path + edge cases + empty state.
   - Acceptance tests trace to the criteria in the spec.md of their feature.
+  - Provokes each failure the piece says it covers (timeout, cut file, wrong password); what has no test is reported as not covered.
   - Does not relax a test to make it pass; if it fails legitimately, reports it.
 model_hint: balanced
 handoffs:

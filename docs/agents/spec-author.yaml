@@ -6,6 +6,7 @@ guardrails:
   - Works ONLY in spec/ (prescriptive). Does not touch src/ or tests/.
   - Does not invent scope — if information is missing, leaves explicit questions in the spec.
   - Every acceptance criterion must be verifiable.
+  - Fills in "What can go wrong" (principle 9) — what is likely and what is serious, and what is left uncovered.
 model_hint: frontier          # design: high-value reasoning
 handoffs:
   - -> test-writer            # the acceptance criteria feed the tests

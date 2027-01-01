@@ -28,8 +28,9 @@ Plantilla **insignia** para construir **aplicaciones full-stack en Python** de f
 (**VS Code + Dev Containers + Docker + `uv`**), siguiendo **Spec-Driven Development (SDD)**: el diseño y la
 documentación guían el código, no al revés.
 
-Dos principios la orientan: **«Claridad es Cariño»** (lo que se entrega se entiende a la primera) e
-**hipermodularidad** (piezas pequeñas, de un solo propósito, con su prueba). Están en
+Tres principios la orientan: **«Claridad es Cariño»** (lo que se entrega se entiende a la primera),
+**hipermodularidad** (piezas pequeñas, de un solo propósito, con su prueba) y **«Espera lo mejor y prepárate para lo peor»**
+(lo de todos los días es fácil, y cada falla cubierta se prueba provocándola). Están en
 [`principles.md`](./docs/contract/principles.md). El detalle de cómo aplicarlos,
 con la fuente de cada regla, está en [`docs/standard/`](./docs/standard/START.md).
 
@@ -208,7 +209,7 @@ ClearNote_Dev/
 ├── spec/                        # 📜 lo que DEBE ser verdad (prescriptivo)
 │   ├── constitution/            #   Nivel 1 — la capa que gobierna todo
 │   │   ├── 00_purpose.md        #     por qué existe (misión + problema + para quién)
-│   │   ├── 01_principles.md     #     lo NO-negociable (claridad es cariño, spec-first, test-first, seguridad, hipermodularidad…)
+│   │   ├── 01_principles.md     #     lo NO-negociable (claridad es cariño, spec-first, test-first, seguridad, hipermodularidad, listos para las fallas…)
 │   │   ├── 02_scope.md          #     qué está dentro y qué NO
 │   │   └── 03_stack.md          #     fundación técnica y restricciones
 │   ├── roadmap.md               #   hacia dónde va (planificación viva)

@@ -130,6 +130,18 @@ structure of `src/` **is not decorative: it is a set of boundaries.**
   ([modules and boundaries](../../docs/standard/topics/modules.md)). Going over 200 is an alarm to review. It coexists with
   principle 7: more files yes, more abstractions no.
 
+## 9. "Espera lo mejor y prepárate para lo peor" (*Expect the Best, Prepare for the Worst*)
+
+The everyday path is easy, and what is serious already has an answer **before** it happens.
+
+- **Each spec says what can go wrong:** what is likely and what is serious, what happens then, and what is **not** covered.
+- **One failure does not bring down the rest:** every outside call (database, API, file) has a time limit, and what was
+  already fine is kept.
+- **What cannot be undone is prevented;** when in doubt, the option that protects (principle 4).
+- **What is partial is not published as official:** the load stops ([CB-015](../../docs/standard/rules/CB-015.md)).
+- **If it has not been provoked, it is not solved:** each failure covered has a test that causes it (principle 2).
+- It coexists with principle 7: we prepare for what is likely or serious, not for everything imaginable.
+
 ---
 
 > These principles are the permanent "how". The "what" (00_purpose), the "how far" (02_scope)
