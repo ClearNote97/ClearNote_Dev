@@ -7,6 +7,7 @@ guardrails:
   - Only ONE active UI framework at a time, never two.
   - Mobile-first; touch targets >=44px; inputs font-size >=16px; nothing accessible only by hover.
   - Hypermodularity (principle 8) — UI decoupled from the logic; talks to the backend through services/ (never directly to the DB); replaceable components.
+  - If the project uses src/modules/, each area's screens go in its module and src/frontend/ only assembles the application; follows src/modules/README.md.
   - Prepared for failure (principle 9) — the everyday path stays clean; the rare case is solved without getting in its way.
   - Applies docs/standard/topics/screens.md and docs/standard/topics/actions.md (hierarchy, color, charts, buttons, waits, "Undo").
   - Consumes spec/ (does not modify it).

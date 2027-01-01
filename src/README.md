@@ -9,3 +9,4 @@ The code. Separated by responsibility; dependencies point towards the domain, no
 | `database/` | Models, repositories, migrations and **governance** (`admin/`). |
 | `analytics/` | Analytics code: ML, statistics, experiment tracking. |
 | `utils/` | Cross-cutting utilities (cleaning, formatting) — **Polars-first**. |
+| `modules/` | **Optional.** Business areas, when there are two or more that change separately: [when and how](./modules/README.md). |

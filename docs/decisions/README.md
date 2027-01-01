@@ -14,4 +14,5 @@ One file per non-trivial decision: `NNNN-short-title.md`. Minimum format:
 > An **exception to the [standard](../standard/START.md)** is also a decision: cite the rule code (`CB-NNN`).
 
 > The template's own governance decisions are in
-> [`db-governance.md`](../architecture/db-governance.md); your project's go here.
+> [`db-governance.md`](../architecture/db-governance.md). [`ADR-0001`](./0001-optional-modules.md) also comes with it: it
+> explains the optional modules of `src/`. Your project's go here, from `0002` on.

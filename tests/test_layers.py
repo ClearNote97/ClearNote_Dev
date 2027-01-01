@@ -4,9 +4,13 @@ Inside the frontend and the backend, a module imports its own layer or the ones 
 ones above. Between zones: the interface reaches the backend only through `frontend/services` and
 never the database; the database knows no one; the logic (use_cases, services) does not import the
 API or UI framework.
+
+With modules (src/modules/, optional) the same order applies inside each one. A module uses from another
+only what its `__init__.py` publishes, and never in a circle. Only the entrances know the modules.
 """
 
 import ast
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
 import pytest
@@ -31,6 +35,13 @@ MUST_NOT_KNOW = {  # zone: zones it cannot import
     "utils": {"frontend", "backend", "database", "analytics"},
 }
 LOGIC = {("backend", "use_cases"), ("backend", "services")}
+# What a module offers in its __init__.py: backend only, without its API
+PUBLISHED = ("published", "")
+PUBLISHABLE = {("backend", layer) for layer in ("schemas", "services", "use_cases")}
+ENTRANCES = {  # the only ones outside that know the modules, and what they take from them
+    ("frontend", "app"): {("frontend", "views")},
+    ("backend", "api"): {("backend", "api"), PUBLISHED},
+}
 FRAMEWORKS = {"fastapi", "starlette", "reflex", "flet"}  # add your project's own (03_stack)
 
 
@@ -51,17 +62,35 @@ def imported(text: str, module: str, is_package: bool) -> set[str]:
     return names
 
 
-def zone_and_layer(module: str) -> tuple[str, str]:
-    """`src.frontend.views.home` → ("frontend", "views"). Outside src: ("", "")."""
-    parts = [*module.split("."), "", ""]
-    return (parts[1], parts[2]) if parts[0] == "src" else ("", "")
+def place(name: str) -> tuple[str, str, str]:
+    """(business module, zone, layer). `src.frontend.views.home` → ("", "frontend", "views")."""
+    parts = [*name.split("."), "", "", "", ""]
+    if parts[0] != "src":
+        return ("", "", "")
+    if parts[1] == "modules" and parts[2]:
+        inside = (parts[3], parts[4]) if parts[3] in LEVELS else PUBLISHED
+        return (parts[2], *inside)
+    return ("", parts[1], parts[2])
+
+
+def breaks_a_module(here: tuple[str, str, str], there: tuple[str, str, str]) -> bool:
+    """Whether an import goes around what a module publishes, or ties a module to an entrance."""
+    (owner, *mine), (other, *theirs) = here, there
+    mine, theirs = tuple(mine), tuple(theirs)
+    if other and other != owner:
+        return theirs != PUBLISHED if owner else theirs not in ENTRANCES.get(mine, set())
+    if owner and mine == PUBLISHED:
+        return theirs != ("", "") and not (other and theirs in PUBLISHABLE)
+    return bool(owner) and not other and theirs in ENTRANCES
 
 
 def crossings(module: str, text: str, is_package: bool = False) -> list[str]:
-    zone, layer = zone_and_layer(module)
+    here = place(module)
+    _, zone, layer = here
     bad = []
     for name in sorted(imported(text, module, is_package)):
-        other_zone, other_layer = zone_and_layer(name)
+        there = place(name)
+        _, other_zone, other_layer = there
         levels = LEVELS.get(zone, {})
         goes_up = (
             zone == other_zone
@@ -69,21 +98,47 @@ def crossings(module: str, text: str, is_package: bool = False) -> list[str]:
             and other_layer in levels
             and levels[other_layer] < levels[layer]
         )
-        skips = (zone, other_zone) == ("frontend", "backend") and layer != "services"
+        to_backend = other_zone in {"backend", "published"}
+        skips = zone == "frontend" and layer != "services" and to_backend
         framework = (zone, layer) in LOGIC and name.split(".")[0] in FRAMEWORKS
-        if goes_up or skips or framework or other_zone in MUST_NOT_KNOW.get(zone, set()):
+        forbidden = other_zone in MUST_NOT_KNOW.get(zone, set())
+        if goes_up or skips or framework or forbidden or breaks_a_module(here, there):
             bad.append(f"{module} imports {name}")
     return bad
 
 
-def test_no_layer_imports_upwards():
-    bad = []
-    for path in SRC.rglob("*.py"):
-        parts = path.relative_to(SRC.parent).with_suffix("").parts
+def sources(src: Path) -> list[tuple[str, str, bool]]:
+    """(full name, text, is it a package) of each Python file."""
+    found = []
+    for path in sorted(src.rglob("*.py")):
+        parts = path.relative_to(src.parent).with_suffix("").parts
         is_package = parts[-1] == "__init__"
-        module = ".".join(parts[:-1] if is_package else parts)
-        bad += crossings(module, path.read_text(encoding="utf-8"), is_package)
-    assert bad == []
+        name = ".".join(parts[:-1] if is_package else parts)
+        found.append((name, path.read_text(encoding="utf-8"), is_package))
+    return found
+
+
+def circle(files: list[tuple[str, str, bool]]) -> list[str]:
+    """The business modules that depend on each other in a circle, or an empty list."""
+    uses: dict[str, set[str]] = {}
+    for name, text, is_package in files:
+        owner = place(name)[0]
+        others = {place(other)[0] for other in imported(text, name, is_package)}
+        if owner:
+            uses.setdefault(owner, set()).update(others - {"", owner})
+    try:
+        TopologicalSorter(uses).prepare()
+    except CycleError as error:
+        return error.args[1]
+    return []
+
+
+def test_no_layer_imports_upwards():
+    assert [bad for source in sources(SRC) for bad in crossings(*source)] == []
+
+
+def test_no_modules_depend_in_a_circle():
+    assert circle(sources(SRC)) == []
 
 
 @pytest.mark.parametrize(

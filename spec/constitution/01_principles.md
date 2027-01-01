@@ -126,6 +126,8 @@ structure of `src/` **is not decorative: it is a set of boundaries.**
   the *open* Python-first approach viable (see `03_stack`).
 - **Couple by contract** (schemas, `services`), never by reaching "inside" another module. Collaborators, not inheritance.
 - `tests/test_layers.py` watches the direction of the layers.
+- **Several business areas:** with two or more that change separately, each one is a module in `src/modules/` with the same
+  layers, and it uses from another only what that one publishes ([when and how](../../src/modules/README.md)).
 - **Split by responsibility, not by lines,** and only if the whole ends up simpler
   ([modules and boundaries](../../docs/standard/topics/modules.md)). Going over 200 is an alarm to review. It coexists with
   principle 7: more files yes, more abstractions no.

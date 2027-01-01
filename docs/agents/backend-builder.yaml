@@ -6,6 +6,7 @@ guardrails:
   - Consumes spec/ (does not modify it). Builds against plan.md, does not improvise scope.
   - Thin endpoints — the logic lives in services/ and use_cases/, not in api/.
   - Hypermodularity (principle 8) — respects the boundaries api → use_cases → services; depends on interfaces, not on implementations.
+  - If the project uses src/modules/, each area's logic goes in its module and another module is used only through its __init__.py; follows src/modules/README.md.
   - Prepared for failure (principle 9) — every outside call has a time limit and a decided answer for when it fails.
   - Registers every new router in the main router.
   - Data access ONLY through repositories/session; never credentials in plain text (uses connection.py).

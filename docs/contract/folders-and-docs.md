@@ -26,6 +26,10 @@ infra/      → install and publish: images, proxy and the items below.
   packaging/  → distribute the product (package, executable, installer). Deleted if it doesn't apply.
   deploy/     → deploy to a server (production compose, proxy). Deleted if it doesn't apply.
 ```
+**Several business areas in one software:** if there are two or more that change separately, each one goes in
+`src/modules/<module>/`, which repeats the skeleton of `src/` with the same names and only the folders it uses. The database
+stays single and outside. With one area, `src/` is enough.
+
 **No `output/`:** the deliverable is the code / the running app. Analytics outputs go to their own home
 (the `gold` DB, `data/storage/`), **never** to a single folder or inside `src/`.
 

@@ -235,12 +235,13 @@ ClearNote_Dev/
 │   ├── database/                #   admin (SQL gobernanza) · app/{models,repositories} · medallion (bronze/silver/gold) · migrations · connection · session
 │   ├── frontend/                #   views · components · state · layout · services · visuals
 │   ├── analytics/               #   ml · statistics · tracking
-│   └── utils/                   #   helpers genéricos y portables
+│   ├── utils/                   #   helpers genéricos y portables
+│   └── modules/                 #   opcional: una carpeta por área del negocio, cuando hay dos o más
 │
 ├── tests/                       # ✅ verifica el spec
 │   ├── backend/ … database/ … frontend/ … analytics/ … utils/   (unit — espejo de src/)
 │   ├── acceptance/              #   "prueba de fuego" por feature (traza a spec/features/NNN)
-│   └── test_structure.py · test_layers.py · test_standard.py · test_contract.py   (vigilan tamaño, capas, estándar y contrato)
+│   └── test_structure.py · test_layers.py · test_modules.py · test_standard.py · test_contract.py   (vigilan tamaño, capas, módulos, estándar y contrato)
 │
 ├── data/                        # 📦 datos (contenido no versionado): seeds · storage/{raw,processed,exports,mlmodels} · tests
 ├── sandbox/                     # 🔬 explorar: experimentos (no van a git) · notebooks/ (sí van)
